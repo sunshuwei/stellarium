@@ -103,6 +103,12 @@ private:
 	bool isDarkConstellation = false;
 
 	/**
+	 * @brief Adds the required-field marker to all labels of required input fields.
+	 *        Must be called after every (re)translation of the UI.
+	 */
+	void markRequiredFieldLabels();
+
+	/**
 	 * @brief Checks whether the current data is enough for the constellation to be saved.
 	 */
 	bool canConstellationBeSaved() const;
@@ -111,11 +117,6 @@ private:
 	 * @brief Saves the constellation data as an object in the current sky culture.
 	 */
 	void saveConstellation();
-
-	/**
-	 * @brief Resets and closes the dialog.
-	 */
-	void cancel();
 
 	/**
 	 * @brief Updates the state of the artwork.

@@ -103,6 +103,10 @@ public:
 	//! The name of region following the United Nations geoscheme UN~M49 https://unstats.un.org/unsd/methodology/m49/
 	//! For skycultures of worldwide applicability (mostly those adhering to IAU constellation borders), use "World".
 	QJsonArray region;
+	//! Sentinel begin year meaning "unknown/irrelevant" (earlier than any real historical date).
+	static constexpr int unknownBeginTime = -100000;
+	//! Sentinel end year meaning "up to the present", rendered as "∞" in the GUI.
+	static constexpr int presentEndTime = 9146;
 	//! Earliest available year
 	int beginTime;
 	//! Latest available year
@@ -381,6 +385,7 @@ private:
 	QString descriptionMarkdownToNarration(const QString& markdown, const QString& descrPath);
 	// We don't use QHash/QMap because we want to preserve order of constellations as listed in the description file
 	std::vector<std::pair<QString/*constellation*/, QString/*description*/>> getConstellationsDescriptions(QString consSection) const;
+	std::vector<std::pair<QString/*asterism*/, QString/*description*/>> getAsterismsDescriptions(QString asterSection) const;
 	QString convertMarkdownLevel2Section(const QString& markdown, const QString& sectionName,
 	                                     qsizetype bodyStartPos, qsizetype bodyEndPos, const StelTranslator& trans);
 	QString convertMarkdownLevel2SectionNarration(const QString& markdown, const QString& sectionName,
@@ -402,7 +407,9 @@ private:
 
 public:
 	//! Convert input in Markdown style to formatted HTML
-	static QString markdownToHTML(QString input);
+	//! @param input the Markdown text to convert
+	//! @param preserveConstellationLinks if true, constellation links will be preserved; if false, only the text will be shown
+	static QString markdownToHTML(QString input, bool preserveConstellationLinks = true);
 private:
 	//! Restyle a few style annotations
 	static void applyStyleToMarkdown(QString& string);

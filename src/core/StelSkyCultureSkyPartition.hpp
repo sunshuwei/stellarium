@@ -41,6 +41,8 @@ class QJsonObject;
 //! "context": "western zodiac sign", // optional, improvements for localization support
 //! "partitions": [ 12, 30, 60],
 //! "extent": 8,
+//! "start_offset": 0, // optional, direct longitude offset (degrees) from 0 point
+//! "label_latitude": -10, // optional, custom latitude for label display (degrees)
 //! "names": [ { "symbol": "\u2648", "native": "Aries",       "english": "Ram"},
 //! 	       { "symbol": "\u2649", "native": "Taurus",      "english": "Bull"},
 //! 	       { "symbol": "\u264A", "native": "Gemini",      "english": "Twins"},
@@ -155,15 +157,24 @@ public:
 	//! For Lunar systems, it is usually only STATION or, with partitions, STATION:part
 	//! with @param narration true, create a speech-friendly longer string.
 	QString getLongitudeCoordinate(Vec3d &eqPos, bool narration=false) const;
+	//! @return the list of HIP numbers defining start of mansions (Chinese style)
+	QList<int> getLinkStars() const { return linkStars; }
+	//! @return the list of names for the partitions
+	QList<StelObject::CulturalName> getNames() const { return names; }
 
 private:
 	void drawCap(StelPainter &sPainter, const SphericalCap& viewPortSphericalCap, double latDeg) const;
 	void drawMansionCap(StelPainter &sPainter, const SphericalCap& viewPortSphericalCap, double latDeg, double lon1, double lon2) const;
+	//! Compute the shift between the zero point of the coordinate axis and the zero point of the cultural scale
+	//! (from "start_offset", or from a single "link" star). Also required by getLongitudeCoordinate(),
+	//! which is why it runs in update() and not only when the partitions are drawn.
+	void updateOffsetFromAries();
 	//void drawLabels(StelPainter &sPainter) const;
 
 	StelCore::FrameType frameType;         //!< Useful seem only: FrameObservercentricEclipticOfDate (e.g. Zodiac), FrameEquinoxEqu (e.g. Chin. Lunar Mansions)
 	QList<int> partitions;                 //!< A partition into [0] large parts of [1] smaller parts of [2] smaller parts... Currently only 2-part zodiacs [12, 30] or nakshatras [27, 4] are in use.
 	StelObject::CulturalName name;         //!< Full culture-sensitive naming support: name of the system.
+	QString nameContext;                   //!< Translation context for the name of the system
 	QList<StelObject::CulturalName> names; //!< Full culture-sensitive naming support: names of the first-grade partition.
 	QStringList symbols;                   //!< A list of very short or optimally 1-char Unicode strings with representative symbols usable as abbreviations.	
 	QList<double> extent;                  //!< (degrees) If only one element (usual case), the displayed partition zone runs so far north and south of the center line.
@@ -176,7 +187,9 @@ private:
 	double offset;                         //!< the longitude (degrees) in the respective culturalpartition which is defined by linkStar
 	double eclObl;                         //!< Ecliptical obliquity (computed in update(), also consumed in getLongitudeCoordinate())
 	double offsetFromAries;                //!< (degrees) resulting deviation between ecliptical longitude (or RA) of date and "cultural longitude" (or RA) of date.
-	QString context;				//!< A context data for localization support
+	QString context;                       //!< A context data for localization support
+	double labelLatitude;                  //!< (degrees) Custom latitude for labels. If NaN, use default calculation.
+	double customOffset;                   //!< (degrees) Custom offset from Aries (direct longitude offset)
 };
 //! @typedef StelSkyCultureSkyPartitionP
 //! Shared pointer on a StelSkyCultureSkyPartition with smart pointers

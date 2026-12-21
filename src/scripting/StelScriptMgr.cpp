@@ -468,7 +468,7 @@ StelScriptMgr::StelScriptMgr(QObject *parent): QObject(parent)
 	// This is enough for a simple Array access for a QVector<int> input or return type (e.g. Calendars plugin)
 	qScriptRegisterSequenceMetaType<QVector<int>>(engine); // no longer needed with QJSEngine!
 #endif
-	connect(&StelApp::getInstance(), SIGNAL(aboutToQuit()), this, SLOT(stopScript()), Qt::DirectConnection);
+	connect(&StelApp::getInstance(), &StelApp::aboutToQuit, this, &StelScriptMgr::stopScript, Qt::DirectConnection);
 
 	// Scripting images
 	ScreenImageMgr* scriptImages = new ScreenImageMgr();
@@ -493,6 +493,10 @@ StelScriptMgr::StelScriptMgr(QObject *parent): QObject(parent)
 
 	// For accessing star scale, twinkle etc.
 	objectValue = engine->newQObject(StelApp::getInstance().getCore()->getSkyDrawer());
+	// Preserve the old script entry point after removing the C++ slot.
+	// FIXME: maybe it's better to remove it?
+	objectValue.setProperty("getBortleScaleIndex", engine->evaluate(
+		"(function(api) { return function() { return api.getBortleScaleIndex(); }; })(core)"));
 	engine->globalObject().setProperty("StelSkyDrawer", objectValue);
 
 	setScriptRate(1.0);

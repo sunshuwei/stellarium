@@ -79,6 +79,7 @@ SET(stellarium_lib_SRCS
      core/StelSkyCultureSkyPartition.hpp
      core/StelTextureMgr.cpp
      core/StelTextureMgr.hpp
+     core/StelTextureLoadQueue.hpp
      core/StelTexture.cpp
      core/StelTexture.hpp
      core/StelTextureTypes.hpp
@@ -97,6 +98,8 @@ SET(stellarium_lib_SRCS
      core/StelIniParser.hpp
      core/StelUtils.cpp
      core/StelUtils.hpp
+     core/StelVersion.hpp
+     "${CMAKE_CURRENT_BINARY_DIR}/StelVersion.cpp"
      core/StelTranslator.cpp
      core/StelTranslator.hpp
      core/VecMath.hpp
@@ -195,6 +198,8 @@ SET(stellarium_lib_SRCS
      core/modules/ConstellationMgr.hpp
      core/modules/CoordObject.cpp
      core/modules/CoordObject.hpp
+     core/modules/CustomDataObject.cpp
+     core/modules/CustomDataObject.hpp
      core/modules/CustomObject.cpp
      core/modules/CustomObject.hpp
      core/modules/CustomObjectMgr.cpp
@@ -514,14 +519,17 @@ ENDIF()
 SET(STELLARIUM_QT_LIBRARIES Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::OpenGL Qt${QT_VERSION_MAJOR}::Concurrent Qt${QT_VERSION_MAJOR}::Gui ${STEL_GLES_LIBS} Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg Qt${QT_VERSION_MAJOR}::Charts Qt${QT_VERSION_MAJOR}::Positioning)
 
 IF(Qt6_FOUND)
-# Qt6 needs SvgWidgets, for Qt5 it's included in Svg
+     # Qt6 needs SvgWidgets, for Qt5 it's included in Svg
      LIST(APPEND STELLARIUM_QT_LIBRARIES Qt6::SvgWidgets)
+     IF(Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
+          LIST(APPEND STELLARIUM_QT_LIBRARIES Qt6::GuiPrivate)
+     ENDIF()
 ENDIF()
 
 IF(NOT USE_BUNDLED_QTCOMPRESS)
      SET(STELLARIUM_QT_LIBRARIES ${STELLARIUM_QT_LIBRARIES} Qt${QT_VERSION_MAJOR}::GuiPrivate)
 ENDIF()
-IF(APPLE AND Qt6_FOUND)
+IF(MACOS AND Qt6_FOUND)
      SET(STELLARIUM_QT_LIBRARIES ${STELLARIUM_QT_LIBRARIES} Qt${QT_VERSION_MAJOR}::DBus)
 ENDIF()
 IF(ENABLE_MEDIA)
@@ -551,8 +559,9 @@ IF(ENABLE_SCRIPTING)
           SET(STELLARIUM_QT_LIBRARIES ${STELLARIUM_QT_LIBRARIES} Qt5::Script)
      ENDIF(ENABLE_SCRIPT_QML)
 ENDIF()
-IF(ENABLE_GPS)
-     SET(STELLARIUM_QT_LIBRARIES ${STELLARIUM_QT_LIBRARIES} Qt${QT_VERSION_MAJOR}::Positioning Qt${QT_VERSION_MAJOR}::SerialPort)
+
+IF(ENABLE_GPS OR USE_PLUGIN_TELESCOPECONTROL)
+     SET(STELLARIUM_QT_LIBRARIES ${STELLARIUM_QT_LIBRARIES} Qt${QT_VERSION_MAJOR}::SerialPort)
 ENDIF()
 
 IF(ENABLE_SPOUT AND SPOUT_LIBRARY_DLL)
@@ -571,20 +580,24 @@ IF(ENABLE_XLSX)
      SET(STELMAIN_DEPS ${STELMAIN_DEPS} QXlsx::QXlsx)
 ENDIF()
 
+IF(CMAKE_HOST_SOLARIS)
+     SET(STELMAIN_DEPS ${STELMAIN_DEPS} kstat)
+ENDIF()
+
 IF(HAIKU)
      SET(STELMAIN_DEPS ${STELMAIN_DEPS} network)
 ENDIF()
 
 IF(WIN32 AND NOT MSVC)
      # explicit link to wbemuuid for mingw setup, otherwise CLSID_WbemLocator and IID_IWbemLocator are undefined.
-     SET(STELMAIN_DEPS ${STELMAIN_DEPS} wbemuuid)
+     SET(STELMAIN_DEPS ${STELMAIN_DEPS} wbemuuid ole32 oleaut32 dxgi)
 ENDIF()
 
 IF(ANDROID)
-	set(stellarium_exe_SRCS
-		${stellarium_exe_SRCS}
-		${CMAKE_SOURCE_DIR}/android/AndroidManifest.xml
-	)
+     SET(stellarium_exe_SRCS
+          ${stellarium_exe_SRCS}
+          ${CMAKE_SOURCE_DIR}/android/AndroidManifest.xml
+     )
 ENDIF()
 
 # Main executable/library setup
@@ -610,12 +623,26 @@ ELSE()
      ENDIF()
      TARGET_LINK_LIBRARIES(stellarium PUBLIC ${winMMLib} ${STELMAIN_DEPS} stelMain)
 
-     IF(APPLE)
-	  SET_TARGET_PROPERTIES(stellarium PROPERTIES LINK_FLAGS " -framework Cocoa -framework OpenGL")
+     IF(MACOS)
+          SET_TARGET_PROPERTIES(stellarium PROPERTIES LINK_FLAGS " -framework Cocoa -framework OpenGL")
      ENDIF()
 ENDIF()
-set_target_properties(stellarium PROPERTIES QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/android")
-if(ENABLE_PCH)
+SET_TARGET_PROPERTIES(stellarium PROPERTIES QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/android")
+
+IF(ANDROID AND NOT ("${ANDROID_SSL_PATH}" STREQUAL "NONE"))
+     IF(ANDROID_SSL_PATH)
+          INCLUDE("${ANDROID_SSL_PATH}/android_openssl.cmake")
+     ELSE()
+          CPMAddPackage(NAME android_openssl
+                        URL https://github.com/KDAB/android_openssl/archive/b71f1470962019bd89534a2919f5925f93bc5779.tar.gz
+                        URL_HASH SHA256=6c1dfff0af367bba2f2c2a27f1c2061019537524dc7892ee8efbdc8e1c6224fa
+                        DOWNLOAD_ONLY yes)
+          INCLUDE("${android_openssl_SOURCE_DIR}/android_openssl.cmake")
+     ENDIF()
+     add_android_openssl_libraries(stellarium)
+ENDIF()
+
+IF(ENABLE_PCH)
      # prepend an include to each cpp file which itself includes the most frequently used includes.
      target_precompile_headers(stelMain PRIVATE
           $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/stelMain_pch.hpp>)
@@ -627,6 +654,10 @@ IF(ENABLE_SHOWMYSKY)
      TARGET_INCLUDE_DIRECTORIES(stelMain PRIVATE "${ShowMySky_INCLUDE_DIRECTORIES}")
 ENDIF()
 TARGET_INCLUDE_DIRECTORIES(stelMain PRIVATE "${md4c_SOURCE_DIR}/src")
+
+IF(HAIKU)
+     TARGET_INCLUDE_DIRECTORIES(stelMain PRIVATE "/boot/system/develop/headers/private/shared")
+ENDIF()
 
 SET_TARGET_PROPERTIES(stellarium PROPERTIES ENABLE_EXPORTS TRUE)
 
@@ -642,40 +673,40 @@ IF(MSVC)
      )
 ENDIF(MSVC)
 
-IF(APPLE)
+IF(MACOS)
      INSTALL(TARGETS stellarium DESTINATION MacOS)
      INSTALL(CODE
           "
-	  EXECUTE_PROCESS(
-	       COMMAND \"${MACDEPLOYQT_COMMAND}\"
-		    \"\${CMAKE_CURRENT_BINARY_DIR}/Stellarium.app\"
-	       WORKING_DIRECTORY \"\${CMAKE_CURRENT_BINARY_DIR}\"
-	       OUTPUT_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/macdeployqt.log\"
-	       ERROR_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/macdeployqt.err\"
-	  )
-	  MESSAGE(STATUS \"Running macdeployqt...\")
-	  "
+          EXECUTE_PROCESS(
+               COMMAND \"${MACDEPLOYQT_COMMAND}\"
+                    \"\${CMAKE_CURRENT_BINARY_DIR}/Stellarium.app\"
+               WORKING_DIRECTORY \"\${CMAKE_CURRENT_BINARY_DIR}\"
+               OUTPUT_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/macdeployqt.log\"
+               ERROR_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/macdeployqt.err\"
+          )
+          MESSAGE(STATUS \"Running macdeployqt...\")
+          "
      )
      # for backward compatibility
      IF(ENABLE_SHOWMYSKY AND EXISTS ${ShowMySky_LIBRARY})
-	  GET_FILENAME_COMPONENT(_sms_lib_dir "${ShowMySky_LIBRARY}" DIRECTORY)
-	  INSTALL(DIRECTORY ${_sms_lib_dir}/ DESTINATION Frameworks
-	       PATTERN "*.dylib"
-	       PATTERN "ShowMySky*" EXCLUDE
-	  )
+          GET_FILENAME_COMPONENT(_sms_lib_dir "${ShowMySky_LIBRARY}" DIRECTORY)
+          INSTALL(DIRECTORY ${_sms_lib_dir}/ DESTINATION Frameworks
+               PATTERN "*.dylib"
+               PATTERN "ShowMySky*" EXCLUDE
+          )
      ENDIF()
      # workaround for https://bugreports.qt.io/browse/QTBUG-105984
      IF(ENABLE_MEDIA AND (${QT_VERSION} VERSION_EQUAL "6.4.0"))
-	  GET_FILENAME_COMPONENT(_qt_bin_dir "${MACDEPLOYQT_COMMAND}" DIRECTORY)
-	  INSTALL(FILES ${_qt_bin_dir}/../plugins/multimedia/libdarwinmediaplugin.dylib DESTINATION PlugIns/multimedia)
+          GET_FILENAME_COMPONENT(_qt_bin_dir "${MACDEPLOYQT_COMMAND}" DIRECTORY)
+          INSTALL(FILES ${_qt_bin_dir}/../plugins/multimedia/libdarwinmediaplugin.dylib DESTINATION PlugIns/multimedia)
      ENDIF()
      INSTALL(CODE
-	  "
-	  EXECUTE_PROCESS(
-	       COMMAND \"../../util/macfix.sh\"
-	  )
-	  MESSAGE(STATUS \"Fixing Qt' paths for macOS bundle...\")
-	  "
+          "
+          EXECUTE_PROCESS(
+               COMMAND \"../../util/macfix.sh\"
+          )
+          MESSAGE(STATUS \"Fixing Qt' paths for macOS bundle...\")
+          "
      )
 ELSEIF(ANDROID)
      INSTALL(TARGETS stellarium DESTINATION lib)
@@ -698,49 +729,49 @@ IF(WIN32)
      ELSE()
           SET(_qt_paths "")
      ENDIF()
-     
+
      INSTALL(CODE
-	  "
-	  EXECUTE_PROCESS(
-	       COMMAND \"${WINDEPLOYQT_COMMAND}\"
-		    --dir \"\${CMAKE_INSTALL_PREFIX}/qtstuff\"
-		    --no-translations
-		    --verbose 1
-		    ${VIRTUAL_KBD_SETTING}
-		    ${_qt_paths}
-		    --compiler-runtime
-		    \"\${CMAKE_INSTALL_PREFIX}/bin/stellarium.exe\"
-	       WORKING_DIRECTORY \"\${CMAKE_INSTALL_PREFIX}/bin\"
-	       OUTPUT_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/windeployqt.log\"
-	       ERROR_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/windeployqt.err\"
-	  )
-	  MESSAGE(STATUS \"Running windeployqt...\")
-	  "
+          "
+          EXECUTE_PROCESS(
+               COMMAND \"${WINDEPLOYQT_COMMAND}\"
+                    --dir \"\${CMAKE_INSTALL_PREFIX}/qtstuff\"
+                    --no-translations
+                    --verbose 1
+                    ${VIRTUAL_KBD_SETTING}
+                    ${_qt_paths}
+                    --compiler-runtime
+                    \"\${CMAKE_INSTALL_PREFIX}/bin/stellarium.exe\"
+               WORKING_DIRECTORY \"\${CMAKE_INSTALL_PREFIX}/bin\"
+               OUTPUT_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/windeployqt.log\"
+               ERROR_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/windeployqt.err\"
+          )
+          MESSAGE(STATUS \"Running windeployqt...\")
+          "
      )
      IF(GENERATE_STELMAINLIB)
           INSTALL(CODE
-	       "
-	       EXECUTE_PROCESS(
-		    COMMAND \"${WINDEPLOYQT_COMMAND}\"
-			 --dir \"\${CMAKE_INSTALL_PREFIX}/qtstuff\"
-			 --no-translations
-			 --verbose 1
-			 ${VIRTUAL_KBD_SETTING}
-			 ${_qt_paths}
-			 --compiler-runtime
-			 \"\${CMAKE_INSTALL_PREFIX}/lib/libstelMain.dll\"
-		    WORKING_DIRECTORY \"\${CMAKE_INSTALL_PREFIX}/bin\"
-		    OUTPUT_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/windeployqt-dll.log\"
-		    ERROR_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/windeployqt-dll.err\"
-	       )
+               "
+               EXECUTE_PROCESS(
+                    COMMAND \"${WINDEPLOYQT_COMMAND}\"
+                         --dir \"\${CMAKE_INSTALL_PREFIX}/qtstuff\"
+                         --no-translations
+                         --verbose 1
+                         ${VIRTUAL_KBD_SETTING}
+                         ${_qt_paths}
+                         --compiler-runtime
+                         \"\${CMAKE_INSTALL_PREFIX}/lib/libstelMain.dll\"
+                    WORKING_DIRECTORY \"\${CMAKE_INSTALL_PREFIX}/bin\"
+                    OUTPUT_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/windeployqt-dll.log\"
+                    ERROR_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/windeployqt-dll.err\"
+               )
                MESSAGE(STATUS \"Running windeployqt for mainlib...\")
-          "
+               "
      )
      ENDIF()
      # workaround for https://bugreports.qt.io/browse/QTBUG-105984
      IF(ENABLE_MEDIA AND (${QT_VERSION} VERSION_EQUAL "6.4.0"))
-	  GET_FILENAME_COMPONENT(_qt_bin_dir "${WINDEPLOYQT_COMMAND}" DIRECTORY)
-	  INSTALL(FILES ${_qt_bin_dir}/../plugins/multimedia/windowsmediaplugin.dll DESTINATION ${CMAKE_INSTALL_PREFIX}/qtstuff/multimedia)
+          GET_FILENAME_COMPONENT(_qt_bin_dir "${WINDEPLOYQT_COMMAND}" DIRECTORY)
+          INSTALL(FILES ${_qt_bin_dir}/../plugins/multimedia/windowsmediaplugin.dll DESTINATION ${CMAKE_INSTALL_PREFIX}/qtstuff/multimedia)
      ENDIF()
 ENDIF()
 
@@ -817,6 +848,26 @@ IF(ENABLE_TESTING)
      ADD_DEPENDENCIES(buildTests testStelIniParser)
      ADD_TEST(testStelIniParser testStelIniParser)
      SET_TARGET_PROPERTIES(testStelIniParser PROPERTIES FOLDER "src/tests")
+
+     SET(tests_testStelTextureLoadQueue_SRCS
+          tests/testStelTextureLoadQueue.hpp
+          tests/testStelTextureLoadQueue.cpp
+     )
+     ADD_EXECUTABLE(testStelTextureLoadQueue ${tests_testStelTextureLoadQueue_SRCS})
+     TARGET_LINK_LIBRARIES(testStelTextureLoadQueue ${TESTS_LIBRARIES})
+     ADD_DEPENDENCIES(buildTests testStelTextureLoadQueue)
+     ADD_TEST(testStelTextureLoadQueue testStelTextureLoadQueue)
+     SET_TARGET_PROPERTIES(testStelTextureLoadQueue PROPERTIES FOLDER "src/tests")
+
+     SET(tests_testStelSkyImageTile_SRCS
+          tests/testStelSkyImageTile.hpp
+          tests/testStelSkyImageTile.cpp
+     )
+     ADD_EXECUTABLE(testStelSkyImageTile ${tests_testStelSkyImageTile_SRCS})
+     TARGET_LINK_LIBRARIES(testStelSkyImageTile ${TESTS_LIBRARIES})
+     ADD_DEPENDENCIES(buildTests testStelSkyImageTile)
+     ADD_TEST(testStelSkyImageTile testStelSkyImageTile)
+     SET_TARGET_PROPERTIES(testStelSkyImageTile PROPERTIES FOLDER "src/tests")
 
      SET(tests_testStelVertexArray_SRCS
           tests/testStelVertexArray.hpp

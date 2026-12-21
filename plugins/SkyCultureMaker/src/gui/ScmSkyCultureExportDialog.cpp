@@ -22,13 +22,41 @@
  */
 
 #include "ScmSkyCultureExportDialog.hpp"
-#include "QDir"
 #include "ScmSkyCulture.hpp"
 #include "StelFileMgr.hpp"
+#include "StelMainView.hpp"
 #include "ui_scmSkyCultureExportDialog.h"
+#include <optional>
+#include <QApplication>
+#include <QCheckBox>
+#include <QClipboard>
+#include <QDialogButtonBox>
+#include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QHBoxLayout>
+#include <QMessageBox>
+#include <QTemporaryDir>
+#include <QTextEdit>
+#include <QTextStream>
+#include <QVBoxLayout>
+
+namespace
+{
+// Returns a unique backup path "<basePath>.bak", "<basePath>.bak1", ... that does not yet exist,
+// so successive backups never overwrite each other.
+QString makeUniqueBackupPath(const QString& basePath)
+{
+	QString candidate = basePath + ".bak";
+	for (int n = 1; (QFileInfo::exists(candidate) || QFileInfo(candidate).isSymLink()); ++n)
+	{
+		candidate = basePath + ".bak" + QString::number(n);
+	}
+	return candidate;
+}
+} // namespace
 
 ScmSkyCultureExportDialog::ScmSkyCultureExportDialog(SkyCultureMaker* maker)
 	: StelDialogSeparate("ScmSkyCultureExportDialog")
@@ -66,8 +94,8 @@ void ScmSkyCultureExportDialog::createDialogContent()
 	        &ScmSkyCultureExportDialog::handleFontChanged);
 	handleFontChanged();
 
-	connect(&StelApp::getInstance(), SIGNAL(languageChanged()), this, SLOT(retranslate()));
-	connect(ui->titleBar, SIGNAL(movedTo(QPoint)), this, SLOT(handleMovedTo(QPoint)));
+	connect(&StelApp::getInstance(), &StelApp::languageChanged, this, &ScmSkyCultureExportDialog::retranslate);
+	connect(ui->titleBar, &TitleBar::movedTo, this, &ScmSkyCultureExportDialog::handleMovedTo);
 	connect(ui->titleBar, &TitleBar::closeClicked, this, &ScmSkyCultureExportDialog::close);
 
 	ui->mergeLinesCB->setChecked(
@@ -75,9 +103,19 @@ void ScmSkyCultureExportDialog::createDialogContent()
 	connect(ui->mergeLinesCB, &QCheckBox::toggled, this, [](bool checked)
 	        { StelApp::getInstance().getSettings()->setValue("SkyCultureMaker/mergeLinesOnExport", checked); });
 
+	ui->coordinateDecimalsSB->setValue(
+		StelApp::getInstance().getSettings()->value("SkyCultureMaker/coordinateDecimals", 6).toInt());
+	connect(ui->coordinateDecimalsSB, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int value)
+	        { StelApp::getInstance().getSettings()->setValue("SkyCultureMaker/coordinateDecimals", value); });
+
 	connect(ui->exportBtn, &QPushButton::clicked, this, &ScmSkyCultureExportDialog::exportSkyCulture);
 	connect(ui->exportAndExitBtn, &QPushButton::clicked, this, &ScmSkyCultureExportDialog::exportAndExitSkyCulture);
 	connect(ui->cancelBtn, &QPushButton::clicked, this, &ScmSkyCultureExportDialog::close);
+	
+	// Add view JSON button
+	QPushButton* viewJsonBtn = new QPushButton(q_("View JSON"), dialog);
+	ui->btnLayout->insertWidget(1, viewJsonBtn);
+	connect(viewJsonBtn, &QPushButton::clicked, this, &ScmSkyCultureExportDialog::viewJson);
 }
 
 void ScmSkyCultureExportDialog::handleFontChanged()
@@ -101,139 +139,225 @@ bool ScmSkyCultureExportDialog::exportSkyCulture()
 	if (currentSkyCulture == nullptr)
 	{
 		qWarning() << "SkyCultureMaker: current sky culture is nullptr. Cannot export.";
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("No sky culture is set."));
+		maker->showUserErrorMessage(ui->titleBar->title(), q_("No sky culture is set."));
 		ScmSkyCultureExportDialog::close();
 		return false;
 	}
 
 	QString skyCultureId = currentSkyCulture->getId();
-
-	// Let the user choose the export directory with skyCulturesPath as default
-	QDir skyCultureDirectory;
-	bool exportDirectoryChosen = chooseExportDirectory(skyCultureId, skyCultureDirectory);
-	if (!exportDirectoryChosen)
+	if (!scm::ScmSkyCulture::isValidId(skyCultureId))
 	{
-		qWarning() << "SkyCultureMaker: Could not export sky culture. User cancelled or failed to choose "
-			      "directory.";
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to choose export directory."));
-		return false; // User cancelled or failed to choose directory
-	}
-
-	if (skyCultureDirectory.exists())
-	{
-		qWarning() << "SkyCultureMaker: Sky culture with ID" << skyCultureId
-			   << "already exists. Cannot export.";
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Sky culture with this ID already exists."));
-		// don't close the dialog here, so the user can delete the folder first
+		qWarning() << "SkyCultureMaker: Refusing to export with invalid sky culture ID" << skyCultureId;
+		maker->showUserWarningMessage(
+			ui->titleBar->title(),
+			q_("The sky culture ID must not be empty, '.', '..', or contain path separators."));
 		return false;
 	}
 
-	// Create the sky culture directory
-	bool createdDirectorySuccessfully = skyCultureDirectory.mkpath(".");
+	// Let the user choose the export directory with skyCulturesPath as default
+	QDir finalDirectory;
+	if (!chooseExportDirectory(skyCultureId, finalDirectory)) return false;
+	if (QFileInfo(finalDirectory.absolutePath()).isSymLink())
+	{
+		qWarning() << "SkyCultureMaker: Cannot export to a symbolic-link sky culture directory at"
+		           << finalDirectory.absolutePath();
+		maker->showUserWarningMessage(ui->titleBar->title(), q_("The sky culture directory is a symbolic link. "
+		                                                        "Exporting to symbolic links is not supported. "
+		                                                        "Resolve the link before exporting."));
+		return false;
+	}
+
+	const bool isOverwrite = finalDirectory.exists();
+	QDir skyCultureDirectory;
+	std::optional<QTemporaryDir> tempDir;
+	bool keepBackup                   = false;
+	bool createdDirectorySuccessfully = false;
+
+	if (isOverwrite)
+	{
+		QMessageBox confirmBox(QMessageBox::Question, ui->titleBar->title(),
+		                       q_("A sky culture with this ID already exists. Do you want to overwrite it?"),
+		                       QMessageBox::Yes | QMessageBox::No, &StelMainView::getInstance());
+		confirmBox.setDefaultButton(QMessageBox::No);
+		QCheckBox* keepBackupCB = new QCheckBox(q_("Keep a backup of the original sky culture"), &confirmBox);
+		keepBackupCB->setChecked(true);
+		confirmBox.setCheckBox(keepBackupCB);
+		if (confirmBox.exec() != QMessageBox::Yes)
+		{
+			// don't close the dialog here, so the user can change the ID or cancel
+			return false;
+		}
+		keepBackup = keepBackupCB->isChecked();
+
+		tempDir.emplace(finalDirectory.absolutePath() + ".scmtmp-XXXXXX");
+		createdDirectorySuccessfully = tempDir->isValid();
+		skyCultureDirectory          = QDir(tempDir->path());
+	}
+	else
+	{
+		skyCultureDirectory          = finalDirectory;
+		createdDirectorySuccessfully = skyCultureDirectory.mkpath(".");
+	}
+
 	if (!createdDirectorySuccessfully)
 	{
 		qWarning() << "SkyCultureMaker: Failed to create sky culture directory at"
-			   << skyCultureDirectory.absolutePath();
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to create sky culture directory."));
+		           << skyCultureDirectory.absolutePath();
+		maker->showUserErrorMessage(ui->titleBar->title(), q_("Failed to create sky culture directory."));
 		return false;
 	}
+
+	// Failure path once the working directory exists: log, notify the user, clean up and close.
+	auto fail = [&](const QString& logMsg, const QString& userMsg) -> bool
+	{
+		qWarning() << "SkyCultureMaker:" << logMsg;
+		maker->showUserErrorMessage(ui->titleBar->title(), userMsg);
+		skyCultureDirectory.removeRecursively();
+		ScmSkyCultureExportDialog::close();
+		return false;
+	};
+
+	// Serialize jsonObject into fileName inside the working directory. On failure calls fail() and returns false.
+	auto writeJson = [&](const QString& fileName, const QJsonObject& jsonObject, const QString& buildErrorMsg,
+	                     const QString& openErrorMsg, const QString& writeErrorMsg) -> bool
+	{
+		QJsonDocument doc(jsonObject);
+		if (doc.isNull() || doc.isEmpty())
+		{
+			return fail("Failed to create JSON document for " + fileName + ".", buildErrorMsg);
+		}
+		QFile file(skyCultureDirectory.absoluteFilePath(fileName));
+		if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+		{
+			return fail("Failed to open " + fileName + " for writing.", openErrorMsg);
+		}
+		const QByteArray json = doc.toJson(QJsonDocument::Indented);
+		if (file.write(json) != json.size() || !file.flush() || file.error() != QFileDevice::NoError)
+		{
+			return fail("Failed to write " + fileName + ".", writeErrorMsg);
+		}
+		file.close();
+		return true;
+	};
 
 	// save illustrations before json, because the relative illustrations path is required for the json export
 	bool savedIllustrationsSuccessfully = currentSkyCulture->saveIllustrations(skyCultureDirectory.absolutePath() +
 	                                                                           QDir::separator() + "illustrations");
 	if (!savedIllustrationsSuccessfully)
 	{
-		qWarning() << "SkyCultureMaker: Failed to export sky culture illustrations.";
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to save the illustrations."));
-		// delete the created directory
-		skyCultureDirectory.removeRecursively();
-		ScmSkyCultureExportDialog::close();
-		return false;
+		return fail("Failed to export sky culture illustrations.", q_("Failed to save the illustrations."));
 	}
 
 	// Export the sky culture to the index.json file
 	bool mergeLinesOnExport =
 		StelApp::getInstance().getSettings()->value("SkyCultureMaker/mergeLinesOnExport", true).toBool();
-	qDebug() << "SkyCultureMaker: Exporting sky culture. Merge lines on export:" << mergeLinesOnExport;
-	QJsonObject scIndexJsonObject = currentSkyCulture->toJson(mergeLinesOnExport);
-	QJsonDocument scIndexJsonDoc(scIndexJsonObject);
-	if (scIndexJsonDoc.isNull() || scIndexJsonDoc.isEmpty())
+	int coordinateDecimals = StelApp::getInstance().getSettings()->value("SkyCultureMaker/coordinateDecimals", 6).toInt();
+	qDebug() << "SkyCultureMaker: Exporting sky culture. Merge lines on export:" << mergeLinesOnExport
+	         << "Coordinate decimals:" << coordinateDecimals;
+	if (!writeJson("index.json", currentSkyCulture->toJson(mergeLinesOnExport, coordinateDecimals),
+	               q_("Failed to create JSON document for sky culture."),
+	               q_("Failed to open index.json for writing."), q_("Failed to write index.json.")))
 	{
-		qWarning() << "SkyCultureMaker: Failed to create JSON document for sky culture.";
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to create JSON document for sky culture."));
-		skyCultureDirectory.removeRecursively();
-		ScmSkyCultureExportDialog::close();
 		return false;
 	}
-	QFile scIndexJsonFile(skyCultureDirectory.absoluteFilePath("index.json"));
-	if (!scIndexJsonFile.open(QIODevice::WriteOnly | QIODevice::Text))
-	{
-		qWarning() << "SkyCultureMaker: Failed to open index.json for writing.";
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to open index.json for writing."));
-		skyCultureDirectory.removeRecursively();
-		ScmSkyCultureExportDialog::close();
-		return false;
-	}
-	scIndexJsonFile.write(scIndexJsonDoc.toJson(QJsonDocument::Indented));
-	scIndexJsonFile.close();
 
-	// Export the locations (polygons) of the sky culture to the territory.json file
+	// Export the locations (polygons) of the sky culture to the territory.geojson file
 	qDebug() << "SkyCultureMaker: Exporting sky culture territory...";
 	// clean up potential overlaps / user errors before exporting
 	currentSkyCulture->mergeLocations();
-	QJsonObject scTerritoryGeoJsonObject = currentSkyCulture->getTerritoryGeoJson();
-	QJsonDocument scTerritoryGeoJsonDoc(scTerritoryGeoJsonObject);
-	if (scTerritoryGeoJsonDoc.isNull() || scTerritoryGeoJsonDoc.isEmpty())
+	if (!writeJson("territory.geojson", currentSkyCulture->getTerritoryGeoJson(),
+	               q_("Failed to create GeoJSON document for sky culture."),
+	               q_("Failed to open territory.geojson for writing."), q_("Failed to write territory.geojson.")))
 	{
-		qWarning() << "SkyCultureMaker: Failed to create JSON document for sky culture.";
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to create GeoJSON document for sky culture."));
-		skyCultureDirectory.removeRecursively();
-		ScmSkyCultureExportDialog::close();
 		return false;
 	}
-	QFile scTerritoryGeoJsonFile(skyCultureDirectory.absoluteFilePath("territory.geojson"));
-	if (!scTerritoryGeoJsonFile.open(QIODevice::WriteOnly | QIODevice::Text))
-	{
-		qWarning() << "SkyCultureMaker: Failed to open territory.geojson for writing.";
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to open territory.geojson for writing."));
-		skyCultureDirectory.removeRecursively();
-		ScmSkyCultureExportDialog::close();
-		return false;
-	}
-	scTerritoryGeoJsonFile.write(scTerritoryGeoJsonDoc.toJson(QJsonDocument::Indented));
-	scTerritoryGeoJsonFile.close();
 
 	// Save the sky culture description
 	bool savedDescriptionSuccessfully = maker->saveSkyCultureDescription(skyCultureDirectory);
 	if (!savedDescriptionSuccessfully)
 	{
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to export sky culture description."));
-		qWarning() << "SkyCultureMaker: Failed to export sky culture description.";
-		skyCultureDirectory.removeRecursively();
-		ScmSkyCultureExportDialog::close();
-		return false;
+		return fail("Failed to export sky culture description.",
+		            q_("Failed to export sky culture description."));
 	}
 
 	// Save the CMakeLists.txt file
 	bool savedCMakeListsSuccessfully = saveSkyCultureCMakeListsFile(skyCultureDirectory);
 	if (!savedCMakeListsSuccessfully)
 	{
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("Failed to export CMakeLists.txt."));
-		qWarning() << "SkyCultureMaker: Failed to export CMakeLists.txt.";
-		skyCultureDirectory.removeRecursively();
-		ScmSkyCultureExportDialog::close();
-		return false;
+		return fail("Failed to export CMakeLists.txt.", q_("Failed to export CMakeLists.txt."));
 	}
 
-	maker->showUserInfoMessage(this->dialog, ui->titleBar->title(),
-	                            q_("Sky culture exported successfully to ") +
-	                            skyCultureDirectory.absolutePath());
-	qInfo() << "SkyCultureMaker: Sky culture exported successfully to" << skyCultureDirectory.absolutePath();
+	// When overwriting, move the existing sky culture aside before moving the new one in, so a failed swap can be
+	// rolled back.
+	QString backupPath;
+	if (isOverwrite)
+	{
+		tempDir->setAutoRemove(false);
+		const QString finalPath = finalDirectory.absolutePath();
+		const QString tempPath  = skyCultureDirectory.absolutePath();
+		backupPath              = makeUniqueBackupPath(finalPath);
+
+		// move the existing sky culture aside as a backup
+		if (!QDir().rename(finalPath, backupPath))
+		{
+			qWarning() << "SkyCultureMaker: Failed to back up existing sky culture directory at"
+			           << finalPath;
+			maker->showUserErrorMessage(
+				ui->titleBar->title(),
+				q_("Failed to back up the existing sky culture. It was left unchanged."));
+			QDir(tempPath).removeRecursively();
+			ScmSkyCultureExportDialog::close();
+			return false;
+		}
+
+		// move the freshly exported sky culture into place
+		if (!QDir().rename(tempPath, finalPath))
+		{
+			qWarning() << "SkyCultureMaker: Failed to move exported sky culture into place at" << finalPath
+			           << ". The backup will be restored.";
+			if (QDir().rename(backupPath, finalPath))
+			{
+				QDir(tempPath).removeRecursively();
+				maker->showUserErrorMessage(
+					ui->titleBar->title(),
+					q_("Failed to replace the existing sky culture. It was restored from backup."));
+			}
+			else
+			{
+				// keep both copies so nothing is lost
+				qWarning() << "SkyCultureMaker: Failed to restore backup from" << backupPath << "to"
+				           << finalPath;
+				maker->showUserErrorMessage(
+					ui->titleBar->title(),
+					q_("Failed to replace the existing sky culture and could not restore it. The "
+					   "original sky culture is at %1, the new export is at %2.")
+						.arg(backupPath, tempPath));
+			}
+			ScmSkyCultureExportDialog::close();
+			return false;
+		}
+
+		if (!keepBackup)
+		{
+			const bool removed = QFileInfo(backupPath).isSymLink() ? QFile::remove(backupPath)
+			                                                       : QDir(backupPath).removeRecursively();
+			if (!removed) qWarning() << "SkyCultureMaker: Failed to remove backup at" << backupPath;
+		}
+	}
+
+	QString successMessage = q_("Sky culture exported successfully to %1").arg(finalDirectory.absolutePath());
+	if (keepBackup)
+	{
+		successMessage += "\n\n" + q_("The original sky culture was backed up to %1").arg(backupPath);
+	}
+	maker->showUserInfoMessage(ui->titleBar->title(), successMessage);
+	qInfo() << "SkyCultureMaker: Sky culture exported successfully to" << finalDirectory.absolutePath();
 	ScmSkyCultureExportDialog::close();
 
 	// Reload the sky cultures in Stellarium to make the new one available immediately
-	StelApp::getInstance().getSkyCultureMgr().reloadSkyCulture();
-
+	StelSkyCultureMgr& scMgr = StelApp::getInstance().getSkyCultureMgr();
+	scMgr.reloadSkyCulture();
+	scMgr.setCurrentSkyCultureID(skyCultureId);
 	return true;
 }
 
@@ -243,13 +367,13 @@ bool ScmSkyCultureExportDialog::chooseExportDirectory(const QString& skyCultureI
 	                                                              skyCulturesPath);
 	if (selectedDirectory.isEmpty())
 	{
-		// User cancelled the dialog
+		qDebug() << "SkyCultureMaker: Export directory selection cancelled";
 		return false;
 	}
 
 	if (!QDir(selectedDirectory).exists())
 	{
-		maker->showUserErrorMessage(this->dialog, ui->titleBar->title(), q_("The selected directory is not valid"));
+		maker->showUserErrorMessage(ui->titleBar->title(), q_("The selected directory is not valid"));
 		qDebug() << "SkyCultureMaker: Selected non-existing export directory";
 		return false;
 	}
@@ -260,10 +384,64 @@ bool ScmSkyCultureExportDialog::chooseExportDirectory(const QString& skyCultureI
 
 void ScmSkyCultureExportDialog::exportAndExitSkyCulture()
 {
-	if(exportSkyCulture())
+	if (exportSkyCulture())
 	{
 		maker->stopScm();
 	}
+}
+
+void ScmSkyCultureExportDialog::viewJson()
+{
+	if (maker == nullptr)
+	{
+		qWarning() << "SkyCultureMaker: maker is nullptr. Cannot view JSON.";
+		return;
+	}
+
+	scm::ScmSkyCulture* currentSkyCulture = maker->getCurrentSkyCulture();
+	if (currentSkyCulture == nullptr)
+	{
+		qWarning() << "SkyCultureMaker: current sky culture is nullptr. Cannot view JSON.";
+		maker->showUserErrorMessage(ui->titleBar->title(), q_("No sky culture is set."));
+		return;
+	}
+
+	bool mergeLines = StelApp::getInstance().getSettings()->value("SkyCultureMaker/mergeLinesOnExport", true).toBool();
+	int coordinateDecimals = StelApp::getInstance().getSettings()->value("SkyCultureMaker/coordinateDecimals", 6).toInt();
+	QJsonObject json = currentSkyCulture->toJson(mergeLines, coordinateDecimals);
+	QJsonDocument doc(json);
+	QString jsonStr = doc.toJson(QJsonDocument::Indented);
+
+	// Create a modal dialog to display the JSON
+	QDialog jsonDialog(dialog);
+	jsonDialog.setWindowTitle(q_("Sky Culture JSON"));
+	QVBoxLayout* layout = new QVBoxLayout(&jsonDialog);
+
+	QTextEdit* textEdit = new QTextEdit(&jsonDialog);
+	textEdit->setReadOnly(true);
+	textEdit->setText(jsonStr);
+	textEdit->setFont(QFont("Courier New", 10));
+	layout->addWidget(textEdit);
+
+	// Create button box with Close button
+	QDialogButtonBox* btnBox = new QDialogButtonBox(QDialogButtonBox::Close, &jsonDialog);
+	connect(btnBox, &QDialogButtonBox::rejected, &jsonDialog, &QDialog::close);
+	
+	// Create a separate Copy button
+	QPushButton* copyBtn = new QPushButton(q_("Copy"), &jsonDialog);
+	connect(copyBtn, &QPushButton::clicked, [textEdit]() {
+		QApplication::clipboard()->setText(textEdit->toPlainText());
+	});
+	
+	// Create horizontal layout for buttons
+	QHBoxLayout* btnLayout = new QHBoxLayout();
+	btnLayout->addWidget(copyBtn);
+	btnLayout->addWidget(btnBox);
+	layout->addLayout(btnLayout);
+
+	jsonDialog.resize(800, 600);
+	jsonDialog.exec();
+	// After closing, the export dialog remains open for further editing
 }
 
 bool ScmSkyCultureExportDialog::saveSkyCultureCMakeListsFile(const QDir& directory)
@@ -282,6 +460,10 @@ bool ScmSkyCultureExportDialog::saveSkyCultureCMakeListsFile(const QDir& directo
 	out << "        FILES_MATCHING PATTERN \"*\"\n";
 	out << "        PATTERN \"CMakeLists.txt\" EXCLUDE)\n";
 
+	out.flush();
+	const bool streamSucceeded = out.status() == QTextStream::Ok;
+	const bool fileFlushed     = cmakeListsFile.flush();
+	const bool writeSucceeded  = streamSucceeded && fileFlushed && cmakeListsFile.error() == QFileDevice::NoError;
 	cmakeListsFile.close();
-	return true;
+	return writeSucceeded;
 }

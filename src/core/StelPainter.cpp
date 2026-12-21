@@ -20,6 +20,7 @@
 #include "StelPainter.hpp"
 
 #include "StelApp.hpp"
+#include "StelSRGB.hpp"
 #include "StelMainView.hpp"
 #include "StelLocaleMgr.hpp"
 #include "StelProjector.hpp"
@@ -41,6 +42,9 @@
 #include <QOpenGLShader>
 #include <QOpenGLTexture>
 #include <QApplication>
+#include <QTextBoundaryFinder>
+#include <QStringView>
+#include <QVector>
 
 namespace
 {
@@ -61,6 +65,7 @@ QMutex* StelPainter::globalMutex = new QMutex();
 
 QCache<QByteArray, StringTexture> StelPainter::texCache(TEX_CACHE_LIMIT);
 QOpenGLShaderProgram* StelPainter::texturesShaderProgram=Q_NULLPTR;
+QOpenGLShaderProgram* StelPainter::adjustedTexturesShaderProgram=Q_NULLPTR;
 QOpenGLShaderProgram* StelPainter::textShaderProgram=Q_NULLPTR;
 QOpenGLShaderProgram* StelPainter::basicShaderProgram=Q_NULLPTR;
 QOpenGLShaderProgram* StelPainter::colorShaderProgram=Q_NULLPTR;
@@ -69,6 +74,7 @@ QOpenGLShaderProgram* StelPainter::wideLineShaderProgram=Q_NULLPTR;
 QOpenGLShaderProgram* StelPainter::colorfulWideLineShaderProgram=Q_NULLPTR;
 StelPainter::BasicShaderVars StelPainter::basicShaderVars;
 StelPainter::TexturesShaderVars StelPainter::texturesShaderVars;
+StelPainter::TexturesShaderVars StelPainter::adjustedTexturesShaderVars;
 StelPainter::TextShaderVars StelPainter::textShaderVars;
 StelPainter::BasicShaderVars StelPainter::colorShaderVars;
 StelPainter::TexturesColorShaderVars StelPainter::texturesColorShaderVars;
@@ -120,6 +126,36 @@ void StelPainter::GLState::reset()
 {
 	*this = GLState(gl);
 	apply();
+}
+
+void StelPainter::setTextureDisplayAdjustment(float gamma, float saturation, float brightness,
+                                              float contrast, int colorChannel, bool invertedColors,
+                                              bool premultiplyAlpha, float alpha)
+{
+	textureGamma = qBound(0.1f, gamma, 5.f);
+	textureSaturation = qBound(0.f, saturation, 3.f);
+	textureBrightness = qBound(0.f, brightness, 5.f);
+	textureContrast = qBound(0.f, contrast, 5.f);
+	textureColorChannel = qBound(0, colorChannel, 3);
+	textureInvertedColors = invertedColors;
+	texturePremultiplyAlpha = premultiplyAlpha;
+	textureAlpha = qBound(0.f, alpha, 1.f);
+}
+
+void StelPainter::resetTextureDisplayAdjustment()
+{
+	setTextureDisplayAdjustment(1.f, 1.f, 1.f, 1.f, 0, false, false);
+}
+
+bool StelPainter::hasTextureDisplayAdjustment() const
+{
+	return !qFuzzyCompare(textureGamma, 1.f) ||
+	       !qFuzzyCompare(textureSaturation, 1.f) ||
+	       !qFuzzyCompare(textureBrightness, 1.f) ||
+	       !qFuzzyCompare(textureContrast, 1.f) ||
+	       textureColorChannel != 0 ||
+	       textureInvertedColors ||
+	       texturePremultiplyAlpha;
 }
 
 bool StelPainter::linkProg(QOpenGLShaderProgram* prog, const QString& name)
@@ -583,6 +619,18 @@ void StelPainter::sSphereMap(double radius, unsigned int slices, unsigned int st
 // @param yshift shift in pixel in the rotated y direction.
 void StelPainter::drawTextGravity180(const float x, const float y, const QString& str, const float xshift, const float yshift)
 {
+	// lambda function to convert string into grapheme clusters made of multiple Unicode points which may be perceived as "character"
+	auto getCluster = [](const QString &str)
+	{
+		QVector<QStringView> stringCluster;
+		QTextBoundaryFinder finder(QTextBoundaryFinder::Grapheme, str);
+		int start = 0;
+		for(int end = finder.toNextBoundary(); end != -1; end = finder.toNextBoundary()){
+			stringCluster << QStringView(str).mid(start, end - start);
+			start = end;
+		}
+		return stringCluster;
+	};
 	const float dx = x - static_cast<float>(prj->viewportCenter[0]);
 	const float dy = y - static_cast<float>(prj->viewportCenter[1]);
 	float d = std::sqrt(dx*dx + dy*dy);
@@ -628,17 +676,19 @@ void StelPainter::drawTextGravity180(const float x, const float y, const QString
 	{
 		// rtl tracks the right-to-left status of the text in the current position.
 		const bool rtl = StelApp::getInstance().getLocaleMgr().isSkyRTL();
-		const int slen = label32.length();
+		const QVector<QStringView> cluster=getCluster(str);
+		const int slen = cluster.size();
 		const int startI = rtl ? slen - 1 : 0;
 		const int endI = rtl ? -1 : slen;
 		const int inc = rtl ? -1 : 1;
 		for (int i = startI; i != endI; i += inc)
 		{
-			const QString c = QString::fromUcs4(&label32[i], 1);
+			const QStringView c = cluster[i];
+			const QString cStr = c.toString();
 			const float x = d * std::cos(theta) + xVc;
 			const float y = d * std::sin(theta) + yVc;
-			drawText(x, y, c, 90.f + theta*M_180_PIf, 0., 0.);
-			theta += fm.horizontalAdvance(c) * anglePerUnitWidth;
+			drawText(x, y, cStr, 90.f + theta*M_180_PIf, 0., 0.);
+			theta += fm.horizontalAdvance(cStr) * anglePerUnitWidth;
 		}
 	}
 	else
@@ -662,27 +712,27 @@ void StelPainter::drawTextGravity180(const float x, const float y, const QString
 					if (ch!=LRM32)
 						cleanedIsolated.append(1, ch);
 				}
-
 				// For now, we just use QString::isRightToLeft() on the back-converted inner string.
 				// TODO: If that is not enough, we will have to manually analyze the string until the first strong character tells us its direction.
 				const QString isolatedString=QString::fromUcs4(cleanedIsolated.data(), cleanedIsolated.length());
 				const bool isoRtl=isolatedString.isRightToLeft();
-				const int isoLength=cleanedIsolated.length();
-
+				const QVector<QStringView> isoCluster = getCluster(isolatedString);
+				const int clusLength=isoCluster.size();
 				//qDebug() << "From" << posBegin << "to" << posEnd << ", length" << isoLength;
 				//qDebug() << ( subrtl ?  "RTL: " : "NOT RTL: " ) << isolatedString;
 
-				const int startI = isoRtl ? isoLength - 1 : 0;
-				const int endI = isoRtl ? -1 : isoLength;
+				const int startI = isoRtl ? clusLength - 1 : 0;
+				const int endI = isoRtl ? -1 : clusLength;
 				const int inc = isoRtl ? -1 : 1;
 				for (int i = startI; i != endI; i += inc)
 				{
-					const QString c = QString::fromUcs4(&cleanedIsolated[i], 1);
+					const QStringView c = isoCluster[i];
+					const QString cStr = c.toString();
 					//qDebug() << "inner char at pos " << i << ":" << c;
 					const float x = d * std::cos(theta) + xVc;
 					const float y = d * std::sin(theta) + yVc;
-					drawText(x, y, c, 90.f + theta*M_180_PIf, 0., 0.);
-					theta += fm.horizontalAdvance(c) * anglePerUnitWidth;
+					drawText(x, y, cStr, 90.f + theta*M_180_PIf, 0., 0.);
+					theta += fm.horizontalAdvance(cStr) * anglePerUnitWidth;
 				}
 				i+=isolatedLength+1;
 			}
@@ -748,8 +798,16 @@ StringTexture* StelPainter::getTextTexture(const QString& str, int pixelSize) co
 	painter.setFont(tmpFont);
 	painter.setPen(Qt::white);
 	painter.drawText(-strRect.x(), -strRect.y(), str);
-	StringTexture* newTex = new StringTexture(new QOpenGLTexture(strImage), QSize(w, h), QPoint(strRect.x(), -(strRect.y()+h)));
-	newTex->texture->setMinMagFilters(QOpenGLTexture::Linear, QOpenGLTexture::Linear);
+	const auto tex = new QOpenGLTexture(QOpenGLTexture::Target2D);
+	tex->create();
+	tex->bind(0);
+	tex->setSize(strImage.width(), strImage.height());
+	const_cast<StelPainter*>(this)->glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8_ALPHA8,
+	                                             strImage.width(), strImage.height(), 0,
+	                                             GL_RGBA, GL_UNSIGNED_BYTE, strImage.bits());
+	tex->setMinMagFilters(QOpenGLTexture::Linear, QOpenGLTexture::Linear);
+	tex->release();
+	StringTexture* newTex = new StringTexture(tex, QSize(w, h), QPoint(strRect.x(), -(strRect.y()+h)));
 	texCache.insert(hash, newTex, static_cast<long>(w)*h*3);
 	// simply returning newTex is dangerous as the object is owned by the cache now. (Coverity Scan barks.)
 	return texCache.object(hash);
@@ -836,7 +894,7 @@ void StelPainter::drawText(float x, float y, const QString& str, float angleDeg,
 		pr.setAttributeBuffer(textShaderVars.vertex, vertexArray.type, 0, vertexArray.size);
 		pr.enableAttributeArray(textShaderVars.vertex);
 		pr.setUniformValue(textShaderVars.projectionMatrix, qMat);
-		pr.setUniformValue(textShaderVars.textColor, currentColor.toQVector());
+		pr.setUniformValue(textShaderVars.textColor, colorToShader(currentColor));
 		pr.setAttributeBuffer(textShaderVars.texCoord, texCoordArray.type,
 		                      texCoordDataOffset, texCoordArray.size);
 		pr.enableAttributeArray(textShaderVars.texCoord);
@@ -1720,7 +1778,7 @@ void StelPainter::drawSphericalTriangles(const StelVertexArray& va, bool texture
 // Draw the given SphericalPolygon.
 void StelPainter::drawSphericalRegion(SphericalRegion* poly, SphericalPolygonDrawMode drawMode, const SphericalCap* clippingCap, const bool doSubDivise, const double maxSqDistortion, const Vec3d &observerVelocity)
 {
-	if (!prj->getBoundingCap().intersects(poly->getBoundingCap()))
+	if (!mayDrawSphericalRegion(prj->getBoundingCap(), *poly))
 		return;
 
 	bool oldCullFace = glState.cullFace;
@@ -2263,7 +2321,8 @@ void main()
 
 	QOpenGLShader textFShader(QOpenGLShader::Fragment);
 	const auto textFSrc =
-		StelOpenGL::globalShaderPrefix(StelOpenGL::FRAGMENT_SHADER) + R"(
+		StelOpenGL::globalShaderPrefix(StelOpenGL::FRAGMENT_SHADER) +
+		makeSRGBUtilsShader() + R"(
 VARYING mediump vec2 texc;
 uniform sampler2D tex;
 uniform mediump vec4 textColor;
@@ -2327,6 +2386,70 @@ void main()
 	texturesShaderVars.texColor = texturesShaderProgram->uniformLocation("texColor");
 	texturesShaderVars.texture = texturesShaderProgram->uniformLocation("tex");
 
+	QOpenGLShader adjustedFshader2(QOpenGLShader::Fragment);
+	const auto adjustedFsrc2 =
+		StelOpenGL::globalShaderPrefix(StelOpenGL::FRAGMENT_SHADER) +
+		makeSaturationShader()+
+		"VARYING mediump vec2 texc;\n"
+		"uniform sampler2D tex;\n"
+		"uniform mediump vec4 texColor;\n"
+		"uniform mediump float gamma;\n"
+		"uniform mediump float saturation;\n"
+		"uniform mediump float brightness;\n"
+		"uniform mediump float contrast;\n"
+		"uniform int colorChannel;\n"
+		"uniform int invertedColors;\n"
+		"uniform int premultiplyAlpha;\n"
+		"void main(void)\n"
+		"{\n"
+		"    mediump vec4 color = texture2D(tex, texc)*texColor;\n"
+		"    color.rgb = max(color.rgb * brightness, vec3(0.0));\n"
+		"    if (contrast != 1.0)\n"
+		"        color.rgb = clamp((color.rgb - vec3(0.5)) * contrast + vec3(0.5), vec3(0.0), vec3(1.0));\n"
+		"    if (saturation != 1.0)\n"
+		"        color.rgb = saturate(color.rgb, saturation);\n"
+		"    if (gamma != 1.0)\n"
+		"        color.rgb = pow(color.rgb, vec3(1.0 / max(gamma, 0.001)));\n"
+		"    if (invertedColors != 0)\n"
+		"        color.rgb = vec3(1.0) - clamp(color.rgb, vec3(0.0), vec3(1.0));\n"
+		"    if (colorChannel != 0)\n"
+		"    {\n"
+		"        mediump float luma = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));\n"
+		"        if (colorChannel == 1)\n"
+		"            color.rgb = vec3(luma, 0.0, 0.0);\n"
+		"        else if (colorChannel == 2)\n"
+		"            color.rgb = vec3(0.0, luma, 0.0);\n"
+		"        else\n"
+		"            color.rgb = vec3(0.0, 0.0, luma);\n"
+		"    }\n"
+		"    if (premultiplyAlpha != 0)\n"
+		"    {\n"
+		"        color.rgb *= color.a;\n"
+		"        color.a = 1.0;\n"
+		"    }\n"
+		"    FRAG_COLOR = color;\n"
+		"}\n";
+	adjustedFshader2.compileSourceCode(adjustedFsrc2);
+	if (!adjustedFshader2.log().isEmpty())
+		qWarning().noquote() << "StelPainter: Warnings while compiling adjustedFshader2: " << adjustedFshader2.log();
+
+	adjustedTexturesShaderProgram = new QOpenGLShaderProgram(QOpenGLContext::currentContext());
+	adjustedTexturesShaderProgram->addShader(&vshader2);
+	adjustedTexturesShaderProgram->addShader(&adjustedFshader2);
+	linkProg(adjustedTexturesShaderProgram, "adjustedTexturesShaderProgram");
+	adjustedTexturesShaderVars.projectionMatrix = adjustedTexturesShaderProgram->uniformLocation("projectionMatrix");
+	adjustedTexturesShaderVars.texCoord = adjustedTexturesShaderProgram->attributeLocation("texCoord");
+	adjustedTexturesShaderVars.vertex = adjustedTexturesShaderProgram->attributeLocation("vertex");
+	adjustedTexturesShaderVars.texColor = adjustedTexturesShaderProgram->uniformLocation("texColor");
+	adjustedTexturesShaderVars.texture = adjustedTexturesShaderProgram->uniformLocation("tex");
+	adjustedTexturesShaderVars.gamma = adjustedTexturesShaderProgram->uniformLocation("gamma");
+	adjustedTexturesShaderVars.saturation = adjustedTexturesShaderProgram->uniformLocation("saturation");
+	adjustedTexturesShaderVars.brightness = adjustedTexturesShaderProgram->uniformLocation("brightness");
+	adjustedTexturesShaderVars.contrast = adjustedTexturesShaderProgram->uniformLocation("contrast");
+	adjustedTexturesShaderVars.colorChannel = adjustedTexturesShaderProgram->uniformLocation("colorChannel");
+	adjustedTexturesShaderVars.invertedColors = adjustedTexturesShaderProgram->uniformLocation("invertedColors");
+	adjustedTexturesShaderVars.premultiplyAlpha = adjustedTexturesShaderProgram->uniformLocation("premultiplyAlpha");
+
 	// Texture shader program + interpolated color per vertex
 	QOpenGLShader vshader4(QOpenGLShader::Vertex);
 	const auto vsrc4 =
@@ -2354,12 +2477,43 @@ void main()
 		"VARYING mediump vec2 texc;\n"
 		"VARYING mediump vec4 outColor;\n"
 		"uniform sampler2D tex;\n"
-		"uniform lowp float saturation;\n"
+	"uniform lowp float saturation;\n"
+	"uniform mediump float gamma;\n"
+	"uniform mediump float brightness;\n"
+	"uniform mediump float contrast;\n"
+	"uniform int colorChannel;\n"
+		"uniform int invertedColors;\n"
+		"uniform int premultiplyAlpha;\n"
+		"uniform mediump float alpha;\n"
 		"void main(void)\n"
 		"{\n"
-		"    FRAG_COLOR = texture2D(tex, texc)*outColor;\n"
-		"    if (saturation != 1.0)\n"
-		"        FRAG_COLOR.rgb = saturate(FRAG_COLOR.rgb, saturation);\n"
+		"    mediump vec4 color = texture2D(tex, texc)*outColor;\n"
+	"    color.a *= alpha;\n"
+	"    color.rgb = max(color.rgb * brightness, vec3(0.0));\n"
+	"    if (contrast != 1.0)\n"
+	"        color.rgb = clamp((color.rgb - vec3(0.5)) * contrast + vec3(0.5), vec3(0.0), vec3(1.0));\n"
+	"    if (saturation != 1.0)\n"
+		"        color.rgb = saturate(color.rgb, saturation);\n"
+		"    if (gamma != 1.0)\n"
+		"        color.rgb = pow(color.rgb, vec3(1.0 / max(gamma, 0.001)));\n"
+		"    if (invertedColors != 0)\n"
+		"        color.rgb = vec3(1.0) - clamp(color.rgb, vec3(0.0), vec3(1.0));\n"
+		"    if (colorChannel != 0)\n"
+		"    {\n"
+		"        mediump float luma = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));\n"
+		"        if (colorChannel == 1)\n"
+		"            color.rgb = vec3(luma, 0.0, 0.0);\n"
+		"        else if (colorChannel == 2)\n"
+		"            color.rgb = vec3(0.0, luma, 0.0);\n"
+		"        else\n"
+		"            color.rgb = vec3(0.0, 0.0, luma);\n"
+		"    }\n"
+		"    if (premultiplyAlpha != 0)\n"
+		"    {\n"
+		"        color.rgb *= color.a;\n"
+		"        color.a = 1.0;\n"
+		"    }\n"
+		"    FRAG_COLOR = color;\n"
 		"}\n";
 	fshader4.compileSourceCode(fsrc4);
 	if (!fshader4.log().isEmpty())
@@ -2375,6 +2529,13 @@ void main()
 	texturesColorShaderVars.color = texturesColorShaderProgram->attributeLocation("color");
 	texturesColorShaderVars.texture = texturesColorShaderProgram->uniformLocation("tex");
 	texturesColorShaderVars.saturation = texturesColorShaderProgram->uniformLocation("saturation");
+	texturesColorShaderVars.gamma = texturesColorShaderProgram->uniformLocation("gamma");
+	texturesColorShaderVars.brightness = texturesColorShaderProgram->uniformLocation("brightness");
+	texturesColorShaderVars.contrast = texturesColorShaderProgram->uniformLocation("contrast");
+	texturesColorShaderVars.colorChannel = texturesColorShaderProgram->uniformLocation("colorChannel");
+	texturesColorShaderVars.invertedColors = texturesColorShaderProgram->uniformLocation("invertedColors");
+	texturesColorShaderVars.premultiplyAlpha = texturesColorShaderProgram->uniformLocation("premultiplyAlpha");
+	texturesColorShaderVars.alpha = texturesColorShaderProgram->uniformLocation("alpha");
 
 	const auto& glInfo = StelMainView::getInstance().getGLInformation();
 	if(glInfo.isCoreProfile && glInfo.isHighGraphicsMode && !glInfo.isGLES)
@@ -2527,6 +2688,8 @@ void StelPainter::deinitGLShaders()
 	colorShaderProgram = Q_NULLPTR;
 	delete texturesShaderProgram;
 	texturesShaderProgram = Q_NULLPTR;
+	delete adjustedTexturesShaderProgram;
+	adjustedTexturesShaderProgram = Q_NULLPTR;
 	delete texturesColorShaderProgram;
 	texturesColorShaderProgram = Q_NULLPTR;
 	delete wideLineShaderProgram;
@@ -2543,6 +2706,15 @@ void StelPainter::setArrays(const Vec3d* vertices, const Vec2f* texCoords, const
 	setVertexPointer(3, GL_DOUBLE, vertices);
 	setTexCoordPointer(2, GL_FLOAT, texCoords);
 	setColorPointer(3, GL_FLOAT, colorArray);
+	setNormalPointer(GL_FLOAT, normalArray);
+}
+
+void StelPainter::setArrays(const Vec3d* vertices, const Vec2f* texCoords, const Vec4f* colorArray, const Vec3f* normalArray)
+{
+	enableClientStates(vertices, texCoords, colorArray, normalArray);
+	setVertexPointer(3, GL_DOUBLE, vertices);
+	setTexCoordPointer(2, GL_FLOAT, texCoords);
+	setColorPointer(4, GL_FLOAT, colorArray);
 	setNormalPointer(GL_FLOAT, normalArray);
 }
 
@@ -2716,7 +2888,7 @@ void StelPainter::drawFixedColorWideLinesAsQuads(const ArrayDesc& vertexArray, i
 	pr->setAttributeBuffer(basicShaderVars.vertex, vertexArray.type, 0, 4);
 	pr->enableAttributeArray(basicShaderVars.vertex);
 	pr->setUniformValue(basicShaderVars.projectionMatrix, QMatrix4x4{});
-	pr->setUniformValue(basicShaderVars.color, currentColor.toQVector());
+	pr->setUniformValue(basicShaderVars.color, colorToShader(currentColor));
 
 #ifdef GL_MULTISAMPLE
 	const bool multisampleWasOn = multisamplingEnabled && glIsEnabled(GL_MULTISAMPLE);
@@ -2805,7 +2977,7 @@ void StelPainter::drawFromArray(DrawingMode mode, int count, int offset, bool do
 			pr->setAttributeBuffer(wideLineShaderVars.vertex, projectedVertexArray.type, 0, projectedVertexArray.size);
 			pr->enableAttributeArray(wideLineShaderVars.vertex);
 			pr->setUniformValue(wideLineShaderVars.projectionMatrix, qMat);
-			pr->setUniformValue(wideLineShaderVars.color, currentColor.toQVector());
+			pr->setUniformValue(wideLineShaderVars.color, colorToShader(currentColor));
 			pr->setUniformValue(wideLineShaderVars.lineWidth, glState.lineWidth);
 			GLint viewport[4] = {};
 			glGetIntegerv(GL_VIEWPORT, viewport);
@@ -2816,12 +2988,14 @@ void StelPainter::drawFromArray(DrawingMode mode, int count, int offset, bool do
 			pr->setAttributeBuffer(basicShaderVars.vertex, projectedVertexArray.type, 0, projectedVertexArray.size);
 			pr->enableAttributeArray(basicShaderVars.vertex);
 			pr->setUniformValue(basicShaderVars.projectionMatrix, qMat);
-			pr->setUniformValue(basicShaderVars.color, currentColor.toQVector());
+			pr->setUniformValue(basicShaderVars.color, colorToShader(currentColor));
 		}
 	}
 	else if (texCoordArray.enabled && !colorArray.enabled && !normalArray.enabled && !wideLineMode)
 	{
-		pr = texturesShaderProgram;
+		const bool useAdjustedTextureShader = hasTextureDisplayAdjustment();
+		pr = useAdjustedTextureShader ? adjustedTexturesShaderProgram : texturesShaderProgram;
+		const TexturesShaderVars& shaderVars = useAdjustedTextureShader ? adjustedTexturesShaderVars : texturesShaderVars;
 		pr->bind();
 
 		const auto bufferSize = projectedVertexArray.vertexSizeInBytes()*numberOfVerticesToCopy +
@@ -2833,12 +3007,22 @@ void StelPainter::drawFromArray(DrawingMode mode, int count, int offset, bool do
 		const auto texCoordDataSize = texCoordArray.vertexSizeInBytes()*numberOfVerticesToCopy;
 		verticesVBO->write(texCoordDataOffset, texCoordArray.pointer, texCoordDataSize);
 
-		pr->setAttributeBuffer(texturesShaderVars.vertex, projectedVertexArray.type, 0, projectedVertexArray.size);
-		pr->enableAttributeArray(texturesShaderVars.vertex);
-		pr->setUniformValue(texturesShaderVars.projectionMatrix, qMat);
-		pr->setUniformValue(texturesShaderVars.texColor, currentColor.toQVector());
-		pr->setAttributeBuffer(texturesShaderVars.texCoord, texCoordArray.type, texCoordDataOffset, texCoordArray.size);
-		pr->enableAttributeArray(texturesShaderVars.texCoord);
+		pr->setAttributeBuffer(shaderVars.vertex, projectedVertexArray.type, 0, projectedVertexArray.size);
+		pr->enableAttributeArray(shaderVars.vertex);
+		pr->setUniformValue(shaderVars.projectionMatrix, qMat);
+		pr->setUniformValue(shaderVars.texColor, colorToShader(currentColor));
+		if (useAdjustedTextureShader)
+		{
+			pr->setUniformValue(shaderVars.gamma, textureGamma);
+			pr->setUniformValue(shaderVars.saturation, textureSaturation);
+			pr->setUniformValue(shaderVars.brightness, textureBrightness);
+			pr->setUniformValue(shaderVars.contrast, textureContrast);
+			pr->setUniformValue(shaderVars.colorChannel, textureColorChannel);
+			pr->setUniformValue(shaderVars.invertedColors, textureInvertedColors ? 1 : 0);
+			pr->setUniformValue(shaderVars.premultiplyAlpha, texturePremultiplyAlpha ? 1 : 0);
+		}
+		pr->setAttributeBuffer(shaderVars.texCoord, texCoordArray.type, texCoordDataOffset, texCoordArray.size);
+		pr->enableAttributeArray(shaderVars.texCoord);
 		//pr->setUniformValue(texturesShaderVars.texture, 0);    // use texture unit 0
 	}
 	else if (texCoordArray.enabled && colorArray.enabled && !normalArray.enabled && !wideLineMode)
@@ -2867,7 +3051,14 @@ void StelPainter::drawFromArray(DrawingMode mode, int count, int offset, bool do
 		pr->setAttributeBuffer(texturesColorShaderVars.color, colorArray.type, colorDataOffset, colorArray.size);
 		pr->enableAttributeArray(texturesColorShaderVars.color);
 		//pr->setUniformValue(texturesShaderVars.texture, 0);    // use texture unit 0
-		pr->setUniformValue(texturesColorShaderVars.saturation, saturation);
+		pr->setUniformValue(texturesColorShaderVars.saturation, saturation * textureSaturation);
+		pr->setUniformValue(texturesColorShaderVars.gamma, textureGamma);
+		pr->setUniformValue(texturesColorShaderVars.brightness, textureBrightness);
+		pr->setUniformValue(texturesColorShaderVars.contrast, textureContrast);
+		pr->setUniformValue(texturesColorShaderVars.colorChannel, textureColorChannel);
+		pr->setUniformValue(texturesColorShaderVars.invertedColors, textureInvertedColors ? 1 : 0);
+		pr->setUniformValue(texturesColorShaderVars.premultiplyAlpha, texturePremultiplyAlpha ? 1 : 0);
+		pr->setUniformValue(texturesColorShaderVars.alpha, textureAlpha);
 	}
 	else if (!texCoordArray.enabled && colorArray.enabled && !normalArray.enabled)
 	{
@@ -2997,4 +3188,3 @@ StelPainter::ArrayDesc StelPainter::projectArray(const StelPainter::ArrayDesc& a
 	ret.enabled = array.enabled;
 	return ret;
 }
-

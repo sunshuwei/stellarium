@@ -20,6 +20,7 @@
 #include "StelUtils.hpp"
 #include "VecMath.hpp"
 #include "StelLocaleMgr.hpp"
+#include "StelVersion.hpp"
 #include <QBuffer>
 #include <QString>
 #include <QStringList>
@@ -54,17 +55,21 @@ namespace StelUtils
 //! Return the full name of stellarium, e.g. "Stellarium 23.1"
 QString getApplicationName()
 {
-	return QString("Stellarium %1").arg(STELLARIUM_BUIDING_VERSION); // see lines 158-188 in CMakeLists.txt
+	return QString("Stellarium %1").arg(STELLARIUM_BUIDING_VERSION);
 }
 
 //! Return the version of stellarium, e.g. "23.1.0"
 QString getApplicationVersion()
 {
-	#ifdef GIT_REVISION
-	return QString("%1-%2 [%3]").arg(PACKAGE_VERSION, GIT_REVISION, GIT_BRANCH);
-	#else
+	if (STELLARIUM_HAS_REVISION)
+		return QString("%1-%2 [%3]").arg(PACKAGE_VERSION, GIT_REVISION, GIT_BRANCH);
 	return QString(PACKAGE_VERSION);
-	#endif
+}
+
+//! Return whether the version of stellarium contains a revision id
+bool isApplicationVersionDetailed()
+{
+	return STELLARIUM_HAS_REVISION;
 }
 
 //! Return the public version of stellarium, e.g. "23.1"
@@ -192,7 +197,7 @@ void radToHms(double angle, unsigned int& h, unsigned int& m, double& s)
 /*************************************************************************
  Convert an angle in radian to dms
 *************************************************************************/
-void radToDms(double angle, bool& sign, unsigned int& d, unsigned int& m, double& s)
+void radToDms(double angle, bool& sign, unsigned int& d, unsigned int& m, double& s, int precision)
 {
 	angle = std::fmod(angle,2.0*M_PI);
 	sign=true;
@@ -202,6 +207,18 @@ void radToDms(double angle, bool& sign, unsigned int& d, unsigned int& m, double
 		sign = false;
 	}
 	angle *= M_180_PI;
+
+	if (precision >= 0)
+	{
+		// Round once at the requested precision and then split, so a carry always reaches
+		// the minutes and degrees.
+		const qint64 scale = static_cast<qint64>(std::pow(10., precision));
+		const qint64 units = std::llround(angle * 3600. * static_cast<double>(scale));
+		d = static_cast<unsigned int>(units / (3600 * scale));
+		m = static_cast<unsigned int>((units / (60 * scale)) % 60);
+		s = static_cast<double>(units % (60 * scale)) / static_cast<double>(scale);
+		return;
+	}
 
 	d = static_cast<unsigned int>(angle);
 	m = static_cast<unsigned int>((angle - d)*60);
@@ -411,7 +428,8 @@ QString radToDmsPStr(const double angle, const int precision, const bool useD)
 	bool sign;
 	unsigned int d,m;
 	double s;
-	StelUtils::radToDms(angle, sign, d, m, s);
+	// Round at the shown precision, so that e.g. 59.7 seconds at precision 0 carries over instead of showing 60
+	StelUtils::radToDms(angle, sign, d, m, s, qMax(precision, 0));
 	QString str;
 	QTextStream os(&str);
 	os << (sign?'+':'-') << d << degsign;
@@ -1544,40 +1562,27 @@ QString getHoursMinutesFromJulianDay(const double julianDay)
 
 QString hoursToHmsStr(const double hours, const bool minutesOnly, const bool colonFormat)
 {
-	int h = static_cast<int>(hours);
-	double minutes = (qAbs(hours)-qAbs(double(h)))*60.;
+	// Round once at the shown precision and then split, so a carry always reaches the
+	// minutes and hours, and keep the sign of values between -1h and 0.
 	if (minutesOnly)
 	{
-		int m = qRound(minutes);
-		if (m==60)
-		{
-			h += 1;
-			m = 0;
-		}
-		QString format=colonFormat ? "%1:%2" : "%1h%2m";
-		return QString(format).arg(h).arg(m, 2, 10, QChar('0'));
+		const qint64 minutes = std::llround(qAbs(hours)*60.);
+		const QString sign = (hours<0. && minutes>0) ? "-" : "";
+		QString format=colonFormat ? "%1%2:%3" : "%1%2h%3m";
+		return QString(format).arg(sign).arg(minutes/60).arg(minutes%60, 2, 10, QChar('0'));
 	}
 	else
 	{
-		int m = static_cast<int>(minutes);
-		float s = static_cast<float>((((qAbs(hours)-qAbs(double(h)))*60.)-m)*60.);
-		if (s>59.9f)
-		{
-			m += 1;
-			s = 0.f;
-		}
-		if (m==60)
-		{
-			h += 1;
-			m = 0;
-		}
-		QString format=colonFormat ? "%1:%2:%3" : "%1h%2m%3s";
-		return QString(format).arg(h).arg(m, 2, 10, QChar('0')).arg(s, 4, 'f', 1, QChar('0'));
+		const qint64 tenths = std::llround(qAbs(hours)*36000.);
+		const QString sign = (hours<0. && tenths>0) ? "-" : "";
+		QString format=colonFormat ? "%1%2:%3:%4" : "%1%2h%3m%4s";
+		return QString(format).arg(sign).arg(tenths/36000).arg(tenths/600%60, 2, 10, QChar('0')).arg(static_cast<double>(tenths%600)/10., 4, 'f', 1, QChar('0'));
 	}
 }
 
 QString hoursToHmsNarration(const double hours, const bool minutesOnly, const bool colonFormat)
 {
+	Q_UNUSED(colonFormat)
 	const QString sHours=qc_("hours", "object narration");
 	const QString sMinutes=qc_("minutes", "object narration");
 	const QString sAndStr=qc_("and", "object narration");
@@ -1693,33 +1698,198 @@ QString narrateDecimal(double num, int decimals)
 	return numStr;
 }
 
-//! The method to splitting the text by substrings by some limit of string length
+namespace
+{
+//! Width of a single UTF-16 code unit in columns of half an em.
+//! CJK ideographs, kana, hangul and full-width forms are about twice as wide as Latin
+//! characters, so a 52-column line of CJK text is as wide as a 104-character Latin line.
+int glyphColumns(const QChar c)
+{
+	const ushort u = static_cast<ushort>(c.unicode());
+	if (u < 0x1100) // Latin, Greek, Cyrillic, Hebrew, Arabic, ...
+		return 1;
+	if ((u <= 0x115F) ||                // Hangul Jamo
+	    (u >= 0x2E80 && u <= 0xA4CF) || // CJK radicals, Kana, CJK ideographs, Yi
+	    (u >= 0xAC00 && u <= 0xD7A3) || // Hangul syllables
+	    (u >= 0xF900 && u <= 0xFAFF) || // CJK compatibility ideographs
+	    (u >= 0xFE30 && u <= 0xFE6F) || // CJK compatibility forms
+	    (u >= 0xFF00 && u <= 0xFF60) || // Full-width forms
+	    (u >= 0xFFE0 && u <= 0xFFE6))
+		return 2;
+	return 1;
+}
+
+//! @return the width of @p text in columns. For space-separated scripts this is identical
+//! to QString::length(), which keeps the line breaking of those scripts unchanged.
+int textColumns(const QString& text)
+{
+	int columns = 0;
+	for (const QChar c : text)
+		columns += glyphColumns(c);
+	return columns;
+}
+
+//! @return true if @p text contains characters of a script which is written without spaces.
+bool containsWideGlyphs(const QString& text)
+{
+	for (const QChar c : text)
+	{
+		if (glyphColumns(c) > 1)
+			return true;
+	}
+	return false;
+}
+
+//! @return true if @p c must not start a line (CJK line breaking rules).
+bool forbiddenAtLineStart(const QChar c)
+{
+	switch (c.unicode())
+	{
+		case 0x2014: case 0x201D: case 0x2026: case 0x3001: case 0x3002: case 0x3009: case 0x300B:
+		case 0x300D: case 0x300F: case 0x3011: case 0x3015: case 0x3019:
+		case 0x301B: case 0x301F: case 0xFF01: case 0xFF09: case 0xFF0C:
+		case 0xFF0E: case 0xFF1A: case 0xFF1B: case 0xFF1F:
+			return true;
+		default:
+			return false;
+	}
+}
+
+//! @return true if @p c must not end a line (CJK line breaking rules).
+bool forbiddenAtLineEnd(const QChar c)
+{
+	switch (c.unicode())
+	{
+		case 0x2018: case 0x201C: case 0x3008: case 0x300A: case 0x300C:
+		case 0x300E: case 0x3010: case 0x3014: case 0x3018: case 0x301A:
+		case 0x301D: case 0xFF08:
+			return true;
+		default:
+			return false;
+	}
+}
+
+//! @return true if @p c is a punctuation mark which is normally written twice in CJK typography
+//! (em dash, ellipsis, exclamation and question mark), so that the two marks must not be
+//! separated by a line break.
+bool writtenInPairs(const QChar c)
+{
+	switch (c.unicode())
+	{
+		case 0x2014: // em dash, doubled in CJK text
+		case 0x2026: // horizontal ellipsis, doubled in CJK text
+		case 0xFF01: // fullwidth exclamation mark
+		case 0xFF1F: // fullwidth question mark
+			return true;
+		default:
+			return false;
+	}
+}
+
+//! Insert line breaks into a token which is longer than @p limit and contains wide glyphs.
+//! HTML tags and entities are copied verbatim and are never split.
+//! @param lastLineColumns receives the width of the last, unterminated line.
+QString breakWideToken(const QString& token, const int limit, int& lastLineColumns)
+{
+	const QLatin1String br("<br />");
+	QString out;
+	out.reserve(token.size() + 16);
+	int columns = 0;
+	int previousPosition = -1; // position of the last visible character in @p out
+	int previousColumns = 0;
+	QChar previousChar; // last visible character, markup does not update it
+	bool previousIsOpening = false;
+
+	for (int i = 0; i < token.size(); ++i)
+	{
+		const QChar c = token.at(i);
+		if (c == QLatin1Char('<') || c == QLatin1Char('&'))
+		{
+			const QChar terminator = (c == QLatin1Char('<')) ? QLatin1Char('>') : QLatin1Char(';');
+			int end = i + 1;
+			while (end < token.size() && token.at(end) != terminator && end - i < 32)
+				++end;
+			if (end < token.size()) // complete markup: copy verbatim, it takes no columns
+			{
+				for (int k = i; k <= end; ++k)
+					out.append(token.at(k));
+				i = end;
+				continue;
+			}
+		}
+
+		const int w = glyphColumns(c);
+		// Do not split a pair of dashes or ellipsis dots between its two characters.
+		const bool splitsPair = (c == previousChar) && writtenInPairs(c);
+		// A surrogate pair encodes one character (emoji and other astral characters), so a line
+		// break must never fall between its two halves. Both halves count one column each, which
+		// matches the width such a character occupies on screen.
+		const bool splitsSurrogatePair = c.isLowSurrogate() && previousChar.isHighSurrogate();
+		if (columns > 0 && columns + w > limit && !forbiddenAtLineStart(c) && !splitsPair && !splitsSurrogatePair)
+		{
+			// Do not leave an opening bracket or quote at the end of a line.
+			if (previousIsOpening)
+			{
+				out.insert(previousPosition, br);
+				columns = previousColumns;
+			}
+			else
+			{
+				out.append(br);
+				columns = 0;
+			}
+		}
+
+		previousPosition = out.size();
+		previousColumns = w;
+		previousChar = c;
+		previousIsOpening = forbiddenAtLineEnd(c);
+		out.append(c);
+		columns += w;
+	}
+	lastLineColumns = columns;
+	return out;
+}
+} // namespace
+
+//! Insert explicit line breaks, see the description in StelUtils.hpp
 QString wrapText(const QString& s, const int limit)
 {
-	//static const uint32_t RLM32=U'\U0000200f'; // Right-Left-marker (starting Arab/Hebrew)
-	//static const uint32_t LRM32=U'\U0000200e'; // Left-right-marker
-	//static const uint32_t ZWS32=U'\U0000200b'; // Zero-width space
 	//static const QString LRM{"\u200e"}; // left-to-right mark: zero-width char
 	//static const QString RLM{"\u200f"}; // right-to-left mark: right to left zero-width non-Arabic char
 	static const QString ZWS{"\u200b"}; // zero-width space (we use them to combine cultural label groups)
 
 	QString result = "";
-	if (s.length()<=limit)
+	if (textColumns(s)<=limit)
 		result = s;
 	else
 	{
-		QString prepare = "";
-		const QStringList data = s.contains(ZWS) ? s.split(ZWS) : s.split(" ");
+		int lastLineColumns = 0; // columns already used on the current output line
+		const QStringList data = s.contains(ZWS) ? s.split(ZWS) : s.split(QLatin1Char(' '));
 		for (int i = 0; i<data.size(); i++)
 		{
-			prepare.append(QString(" %1").arg(data.at(i)));
-			if (prepare.length() >= limit)
+			const QString token = data.at(i);
+			const int columns = textColumns(token);
+			if (containsWideGlyphs(token) && columns>limit)
 			{
-				result.append(QString("<br />%1").arg(data.at(i)));
-				prepare = "";
+				// Text in CJK scripts has no spaces to break at, so the token itself must be split.
+				// Note that the break positions below are computed on the visible text only, i.e.
+				// HTML markup does not consume any columns.
+				if (!result.isEmpty())
+					result.append(QLatin1String("<br />"));
+				result.append(breakWideToken(token, limit, lastLineColumns));
+				lastLineColumns += 1; // account for the implied separator
+			}
+			else if (lastLineColumns + 1 + columns >= limit)
+			{
+				result.append(QLatin1String("<br />")).append(token);
+				lastLineColumns = 0;
 			}
 			else
-				result.append(QString(" %1").arg(data.at(i)));
+			{
+				result.append(QLatin1Char(' ')).append(token);
+				lastLineColumns += 1 + columns;
+			}
 		}
 	}
 
@@ -2888,7 +3058,7 @@ float* ComputeCosSinTheta(const unsigned int slices)
 	Q_ASSERT(slices<=MAX_SLICES);
 	
 	// Difference angle between the stops. Always use 2*M_PI/slices!
-	const float dTheta = 2.f * static_cast<float>(M_PI) / static_cast<float>(slices);
+	const float dTheta = 2.f * M_PIf / static_cast<float>(slices);
 	float *cos_sin = cos_sin_theta;
 	float *cos_sin_rev = cos_sin + 2*(slices+1);
 	const float c = std::cos(dTheta);
@@ -2922,7 +3092,7 @@ float* ComputeCosSinRho(const unsigned int segments)
 	Q_ASSERT(segments<=MAX_STACKS);
 	
 	// Difference angle between the stops. Always use M_PI/segments!
-	const float dRho = static_cast<float>(M_PI) / static_cast<float>(segments);
+	const float dRho = M_PIf / static_cast<float>(segments);
 	float *cos_sin = cos_sin_rho;
 	float *cos_sin_rev = cos_sin + 2*(segments+1);
 	const float c = cosf(dRho);
@@ -3247,6 +3417,101 @@ QString getGreekLetterByName(const QString& potentialGreekLetterName)
 	return potentialGreekLetterName;
 }
 
+// Reverse of getGreekLetterByName: turn a Latin/abbreviated Bayer-letter name
+// (e.g. "alpha", "alf", "Beta", "bet") into the corresponding Greek character,
+// so that searches like "alf Lup" resolve to the built-in designation "α Lup".
+QString getGreekCharByName(const QString& potentialLatinLetterName)
+{
+	static const QHash<QString, QChar> map =
+	{
+		// Full English names
+		{"alpha", QChar(0x03B1)}, {"beta", QChar(0x03B2)}, {"gamma", QChar(0x03B3)},
+		{"delta", QChar(0x03B4)}, {"epsilon", QChar(0x03B5)}, {"zeta", QChar(0x03B6)},
+		{"eta", QChar(0x03B7)}, {"theta", QChar(0x03B8)}, {"iota", QChar(0x03B9)},
+		{"kappa", QChar(0x03BA)}, {"lambda", QChar(0x03BB)}, {"mu", QChar(0x03BC)},
+		{"nu", QChar(0x03BD)}, {"xi", QChar(0x03BE)}, {"omicron", QChar(0x03BF)},
+		{"pi", QChar(0x03C0)}, {"rho", QChar(0x03C1)}, {"sigma", QChar(0x03C3)},
+		{"tau", QChar(0x03C4)}, {"upsilon", QChar(0x03C5)}, {"phi", QChar(0x03C6)},
+		{"chi", QChar(0x03C7)}, {"psi", QChar(0x03C8)}, {"omega", QChar(0x03C9)},
+		// Common short abbreviations
+		{"alf", QChar(0x03B1)}, {"alp", QChar(0x03B1)}, {"bet", QChar(0x03B2)}, {"gam", QChar(0x03B3)},
+		{"del", QChar(0x03B4)}, {"eps", QChar(0x03B5)}, {"zet", QChar(0x03B6)},
+		{"the", QChar(0x03B8)}, {"tet", QChar(0x03B8)}, {"iot", QChar(0x03B9)}, {"kap", QChar(0x03BA)},
+		{"lam", QChar(0x03BB)}, {"omi", QChar(0x03BF)}, {"sig", QChar(0x03C3)},
+		{"ups", QChar(0x03C5)}, {"ome", QChar(0x03C9)}
+	};
+
+	QString lower = potentialLatinLetterName.toLower();
+	// Keep a possible trailing index, e.g. "alf1" -> "α1". Some catalogs
+	// zero-pad the index ("alf01 And"), so accept arbitrary digits and strip
+	// the leading zeros to match the built-in designation "α1 And".
+	QString core = lower;
+	QString suffix;
+	int digitStart = lower.size();
+	while (digitStart > 0 && lower.at(digitStart-1).isDigit())
+		--digitStart;
+	if (digitStart > 0 && digitStart < lower.size())
+	{
+		core = lower.left(digitStart);
+		suffix = lower.mid(digitStart);
+		while (suffix.size() > 1 && suffix.startsWith('0'))
+			suffix.remove(0, 1);
+	}
+	if (map.contains(core))
+		return QString(map.value(core)) + suffix;
+	return potentialLatinLetterName;
+}
+
+// Convert the leading Bayer-letter token of a designation from its Latin/abbreviated
+// spelling to the Greek character (e.g. "alf Lup" -> "α Lup"). A single-token input
+// like "alf" is converted as well.
+QString substituteGreekReverse(const QString& keyString)
+{
+	if (!keyString.contains(' '))
+		return getGreekCharByName(keyString);
+
+	#if (QT_VERSION>=QT_VERSION_CHECK(5, 14, 0))
+	QStringList nameComponents = keyString.split(" ", Qt::SkipEmptyParts);
+	#else
+	QStringList nameComponents = keyString.split(" ", QString::SkipEmptyParts);
+	#endif
+	if (!nameComponents.isEmpty())
+		nameComponents[0] = getGreekCharByName(nameComponents[0]);
+	return nameComponents.join(" ");
+}
+
+// Some published catalogs zero-pad the star index to two digits ("alf01 And",
+// "b04 Hya"), while Stellarium's designations store it unpadded ("α1 And",
+// "b4 Hya"). Strip the padding of the leading token so such input can match.
+QString unpadDesignationIndex(const QString& keyString)
+{
+	const QString trimmed = keyString.trimmed();
+	if (trimmed.isEmpty())
+		return keyString;
+
+	const int spacePos = trimmed.indexOf(' ');
+	const QString head = (spacePos >= 0) ? trimmed.left(spacePos) : trimmed;
+	const QString tail = (spacePos >= 0) ? trimmed.mid(spacePos) : QString();
+
+	int digitStart = head.size();
+	while (digitStart > 0 && head.at(digitStart-1).isDigit())
+		--digitStart;
+
+	// The token must keep a non-numeric part, otherwise it is a plain catalog
+	// number (e.g. "00323") which must not be modified.
+	if (digitStart == 0 || digitStart == head.size())
+		return keyString;
+
+	QString number = head.mid(digitStart);
+	if (number.size() < 2 || number.at(0) != '0')
+		return keyString;
+
+	while (number.size() > 1 && number.startsWith('0'))
+		number.remove(0, 1);
+
+	return head.left(digitStart) + number + tail;
+}
+
 double circlesIntersectionArea(double R1, double R2, double d)
 {
 	using namespace std;
@@ -3277,6 +3542,53 @@ double visibleSolidAngleOfSun(const double sunAngularRadius, const double moonAn
 double sunVisibilityDueToMoon(const double sunAngularRadius, const double moonAngularRadius, const double angleBetweenSunAndMoon)
 {
 	return visibleSolidAngleOfSun(sunAngularRadius, moonAngularRadius, angleBetweenSunAndMoon)/(M_PI*sqr(sunAngularRadius));
+}
+
+QList<double> findSameSkyPosition(const std::function<Vec3d(double)>& directionAt, const Vec3d& target,
+				  const double startJD, const double endJD, const double tolerance)
+{
+	QList<double> result;
+	if (endJD <= startJD)
+		return result;
+
+	auto wrapAngle = [](double a) { return std::remainder(a, 2.*M_PI); }; // to [-pi, pi]
+	// Angle between the hour circles of the object and of the target
+	const double targetPhase = std::atan2(target[1], target[0]);
+	auto phaseOffset = [&](const Vec3d& v) { return wrapAngle(std::atan2(v[1], v[0]) - targetPhase); };
+
+	// Rate of change of that angle (about -2pi per day on Earth; positive for planets with retrograde rotation)
+	// and the resulting length of the object's diurnal cycle
+	const double step = 0.01; // days
+	const double rate = wrapAngle(phaseOffset(directionAt(startJD + step)) - phaseOffset(directionAt(startJD))) / step; // rad/day
+	if (std::fabs(rate) < 1.e-6) // rad/day, i.e. less than one turn in ~17000 years
+		return result; // no diurnal motion
+	const double period = 2.*M_PI / std::fabs(rate);
+
+	// Each pass solves for the crossing nearest to t with Newton's method, then moves on by one cycle.
+	double t = startJD;
+	while (t < endJD + 0.5 * period)
+	{
+		double jd = t;
+		Vec3d v;
+		bool converged = false;
+		for (int i = 0; i < 10 && !converged; i++)
+		{
+			v = directionAt(jd);
+			const double dt = -phaseOffset(v) / rate;
+			jd += dt;
+			converged = std::fabs(dt) < 1.e-6; // days (~0.1 s)
+		}
+		if (!converged)
+		{
+			t += period; // e.g. object near the celestial pole: skip this cycle
+			continue;
+		}
+		const bool newCrossing = result.isEmpty() || jd - result.last() > 0.5 * period;
+		if (newCrossing && startJD <= jd && jd <= endJD && v.angle(target) <= tolerance)
+			result.append(jd);
+		t = jd + period; // the nearest crossing is at most half a cycle before t, so t always moves forward
+	}
+	return result;
 }
 
 } // end of the StelUtils namespace

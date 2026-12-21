@@ -24,9 +24,11 @@
 #include "SkyCultureMaker.hpp"
 #include "StelActionMgr.hpp"
 #include "StelApp.hpp"
+#include "StelVersion.hpp"
 #include "StelCore.hpp"
 #include "StelGui.hpp"
 #include "StelGuiItems.hpp"
+#include "StelMainView.hpp"
 #include "StelModuleMgr.hpp"
 #include "StelProjector.hpp"
 #include "gui/ScmConstellationDialog.hpp"
@@ -34,12 +36,15 @@
 #include "gui/ScmSkyCultureDialog.hpp"
 #include "gui/ScmSkyCultureExportDialog.hpp"
 #include "gui/ScmStartDialog.hpp"
+#include "gui/ScmBoundaryDialog.hpp"
 
 #include "ScmDraw.hpp"
+#include "ScmBoundaryDraw.hpp"
 #include <stdexcept>
 #include <QApplication>
 #include <QDebug>
 #include <QKeyEvent>
+#include <QMessageBox>
 #include <QMouseEvent>
 #include <QPixmap>
 
@@ -63,7 +68,7 @@ StelPluginInfo SkyCultureMakerStelPluginInterface::getPluginInfo() const
 	info.authors = "Vincent Gerlach (RivinHD), Luca-Philipp Grumbach (xLPMG), Fabian Hofer (Integer-Ctrl), Richard Hofmann (ZeyxRew), Mher Mnatsakanyan (MherMnatsakanyan03)";
 	info.contact = N_("Contact us using our GitHub usernames, via an Issue or the Discussion tab in the Stellarium repository.");
 	info.description = N_("Plugin to draw and export sky cultures in Stellarium.");
-	info.version = SKYCULTUREMAKER_PLUGIN_VERSION;
+	info.version = PACKAGE_VERSION;
 	info.license = SKYCULTUREMAKER_PLUGIN_LICENSE;
 	return info;
 }
@@ -79,7 +84,8 @@ SkyCultureMaker::SkyCultureMaker()
 		  {scm::DialogID::SkyCultureDialog,       new ScmSkyCultureDialog(this)      },
 		  {scm::DialogID::ConstellationDialog,    new ScmConstellationDialog(this)   },
 		  {scm::DialogID::SkyCultureExportDialog, new ScmSkyCultureExportDialog(this)},
-		  {scm::DialogID::HideOrAbortMakerDialog, new ScmHideOrAbortMakerDialog(this)}
+		  {scm::DialogID::HideOrAbortMakerDialog, new ScmHideOrAbortMakerDialog(this)},
+		  {scm::DialogID::BoundaryDialog,         new ScmBoundaryDialog(this)        }
 })
 {
 	qDebug() << "SkyCultureMaker constructed";
@@ -138,6 +144,42 @@ void SkyCultureMaker::setActionToggle(const QString &id, bool toggle)
 	{
 		qDebug() << "SkyCultureMaker: Could not find action: " << id;
 	}
+}
+
+// Core constellation/asterism display actions hidden while the editor draws its own sky culture.
+static const QStringList coreConstellationActions = {
+	"actionShow_Constellation_Lines",
+	"actionShow_Constellation_Art",
+	"actionShow_Constellation_Labels",
+	"actionShow_Constellation_Boundaries",
+	"actionShow_Constellation_Hulls",
+	"actionShow_Asterism_Lines",
+	"actionShow_Asterism_Labels",
+	"actionShow_Ray_Helpers",
+};
+
+void SkyCultureMaker::hideCoreConstellationDisplay()
+{
+	StelActionMgr *actionMgr = StelApp::getInstance().getStelActionManager();
+	savedConstellationActionStates.clear();
+	for (const QString &id : coreConstellationActions)
+	{
+		auto action = actionMgr->findAction(id);
+		if (action)
+		{
+			savedConstellationActionStates.insert(id, action->isChecked());
+			action->setChecked(false);
+		}
+	}
+}
+
+void SkyCultureMaker::restoreCoreConstellationDisplay()
+{
+	for (auto it = savedConstellationActionStates.constBegin(); it != savedConstellationActionStates.constEnd(); ++it)
+	{
+		setActionToggle(it.key(), it.value());
+	}
+	savedConstellationActionStates.clear();
 }
 
 /*************************************************************************
@@ -265,6 +307,9 @@ void SkyCultureMaker::stopScm()
 	// Create a new empty sky culture
 	setNewSkyCulture();
 
+	// Restore the core constellation display that was hidden while editing
+	restoreCoreConstellationDisplay();
+
 	isScmEnabled = false;
 	emit eventIsScmEnabled(false);
 	setToolbarButtonState(false);
@@ -272,6 +317,18 @@ void SkyCultureMaker::stopScm()
 
 void SkyCultureMaker::draw(StelCore *core)
 {
+	// 绘制星座边界
+	ScmBoundaryDialog *boundaryDialog = getBoundaryDialog();
+	if (boundaryDialog && dialogMap.value(scm::DialogID::BoundaryDialog) && 
+	    dialogMap.value(scm::DialogID::BoundaryDialog)->visible())
+	{
+		scm::ScmBoundaryDraw *boundaryDraw = boundaryDialog->getBoundaryDraw();
+		if (boundaryDraw)
+		{
+			boundaryDraw->drawBoundary(core);
+		}
+	}
+
 	if (isLineDrawEnabled && drawObj != nullptr)
 	{
 		drawObj->drawLines(core);
@@ -290,6 +347,19 @@ void SkyCultureMaker::draw(StelCore *core)
 
 bool SkyCultureMaker::handleMouseMoves(int x, int y, Qt::MouseButtons b)
 {
+	// 处理星座边界绘制
+	ScmBoundaryDialog *boundaryDialog = getBoundaryDialog();
+	if (boundaryDialog && dialogMap.value(scm::DialogID::BoundaryDialog) && 
+	    dialogMap.value(scm::DialogID::BoundaryDialog)->visible())
+	{
+		scm::ScmBoundaryDraw *boundaryDraw = boundaryDialog->getBoundaryDraw();
+		if (boundaryDraw && boundaryDraw->handleMouseMoves(x, y, b))
+		{
+			return true;
+		}
+	}
+
+	// 处理星座线绘制
 	if (isLineDrawEnabled)
 	{
 		if (drawObj->handleMouseMoves(x, y, b))
@@ -303,6 +373,23 @@ bool SkyCultureMaker::handleMouseMoves(int x, int y, Qt::MouseButtons b)
 
 void SkyCultureMaker::handleMouseClicks(QMouseEvent *event)
 {
+	// 处理星座边界绘制
+	ScmBoundaryDialog *boundaryDialog = getBoundaryDialog();
+	if (boundaryDialog && dialogMap.value(scm::DialogID::BoundaryDialog) && 
+	    dialogMap.value(scm::DialogID::BoundaryDialog)->visible())
+	{
+		scm::ScmBoundaryDraw *boundaryDraw = boundaryDialog->getBoundaryDraw();
+		if (boundaryDraw)
+		{
+			boundaryDraw->handleMouseClicks(event);
+			if (event->isAccepted())
+			{
+				return;
+			}
+		}
+	}
+
+	// 处理星座线绘制
 	if (isLineDrawEnabled)
 	{
 		drawObj->handleMouseClicks(event);
@@ -389,6 +476,15 @@ void SkyCultureMaker::setNewSkyCulture()
 	currentSkyCulture = new scm::ScmSkyCulture();
 }
 
+void SkyCultureMaker::setSkyCulture(scm::ScmSkyCulture *skyCulture)
+{
+	if (currentSkyCulture != nullptr)
+	{
+		delete currentSkyCulture;
+	}
+	currentSkyCulture = skyCulture;
+}
+
 scm::ScmSkyCulture *SkyCultureMaker::getCurrentSkyCulture()
 {
 	return currentSkyCulture;
@@ -417,27 +513,18 @@ void SkyCultureMaker::updateSkyCultureDialog()
 		->setConstellations(currentSkyCulture->getConstellations());
 }
 
+void SkyCultureMaker::populateSkyCultureDialog()
+{
+	if (!isValidDialog(scm::DialogID::SkyCultureDialog) || currentSkyCulture == nullptr) return;
+	static_cast<ScmSkyCultureDialog *>(dialogMap[scm::DialogID::SkyCultureDialog])
+		->populateFromSkyCulture(currentSkyCulture);
+}
+
 void SkyCultureMaker::setSkyCultureDescription(const scm::Description &description)
 {
 	if (currentSkyCulture != nullptr)
 	{
 		currentSkyCulture->setDescription(description);
-	}
-}
-
-void SkyCultureMaker::setSkyCultureBeginTime(int beginTime)
-{
-	if (currentSkyCulture != nullptr)
-	{
-		currentSkyCulture->setBeginTime(beginTime);
-	}
-}
-
-void SkyCultureMaker::setSkyCultureEndTime(int endTime)
-{
-	if (currentSkyCulture != nullptr)
-	{
-		currentSkyCulture->setEndTime(endTime);
 	}
 }
 
@@ -507,25 +594,33 @@ void SkyCultureMaker::initSetting(QSettings *conf, const QString key, const QVar
 	}
 }
 
-void SkyCultureMaker::showUserInfoMessage(QWidget *parent, const QString &dialogName, const QString &message)
+void SkyCultureMaker::showUserInfoMessage(const QString &dialogName, const QString &message)
 {
 	const QString level = q_("INFO");
 	const QString title = dialogName.isEmpty() ? level : dialogName + ": " + level;
-	QMessageBox::information(parent, title, message);
+	QMessageBox::information(&StelMainView::getInstance(), title, message);
 }
 
-void SkyCultureMaker::showUserWarningMessage(QWidget *parent, const QString &dialogName, const QString &message)
+void SkyCultureMaker::showUserWarningMessage(const QString &dialogName, const QString &message)
 {
 	const QString level = q_("WARNING");
 	const QString title = dialogName.isEmpty() ? level : dialogName + ": " + level;
-	QMessageBox::warning(parent, title, message);
+	QMessageBox::warning(&StelMainView::getInstance(), title, message);
 }
 
-void SkyCultureMaker::showUserErrorMessage(QWidget *parent, const QString &dialogName, const QString &message)
+void SkyCultureMaker::showUserErrorMessage(const QString &dialogName, const QString &message)
 {
 	const QString level = q_("ERROR");
 	const QString title = dialogName.isEmpty() ? level : dialogName + ": " + level;
-	QMessageBox::critical(parent, title, message);
+	QMessageBox::critical(&StelMainView::getInstance(), title, message);
+}
+
+bool SkyCultureMaker::showUserConfirmMessage(const QString &dialogName, const QString &message)
+{
+	const QString level = q_("CONFIRM");
+	const QString title = dialogName.isEmpty() ? level : dialogName + ": " + level;
+	return QMessageBox::question(&StelMainView::getInstance(), title, message, QMessageBox::Yes | QMessageBox::No,
+	                             QMessageBox::No) == QMessageBox::Yes;
 }
 
 bool SkyCultureMaker::isValidDialog(scm::DialogID dialogId) const
@@ -540,4 +635,15 @@ void SkyCultureMaker::loadDialogFromConstellation(scm::ScmConstellation *constel
 		static_cast<ScmConstellationDialog *>(dialogMap[scm::DialogID::ConstellationDialog])
 			->loadFromConstellation(constellation);
 	}
+}
+
+ScmBoundaryDialog *SkyCultureMaker::getBoundaryDialog() const
+{
+    return qobject_cast<ScmBoundaryDialog*>(dialogMap.value(scm::DialogID::BoundaryDialog));
+}
+
+scm::ScmBoundaryDraw *SkyCultureMaker::getBoundaryDraw() const
+{
+    ScmBoundaryDialog *dialog = getBoundaryDialog();
+    return dialog ? dialog->getBoundaryDraw() : nullptr;
 }

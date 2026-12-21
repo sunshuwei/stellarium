@@ -74,6 +74,14 @@ public:
 	const ScmCulturalName &getCulturalName() const;
 
 	/**
+	 * @brief Gets a human-readable display name combining the translated name and
+	 *        id, e.g. "The Market (tianquiztli)".
+	 *
+	 * @return The display name.
+	 */
+	QString getDisplayName() const { return culturalName.translated + " (" + id + ")"; }
+
+	/**
 	* @brief Sets the description of the constellation.
 	* 
 	* @param description The description.
@@ -116,6 +124,14 @@ public:
 	const std::vector<ConstellationLine> &getLines() const;
 
 	/**
+	 * @brief Gets the J2000 direction to the constellation's center, i.e. the
+	 *        averaged position of all line endpoints used for the name label.
+	 *
+	 * @return Normalized J2000 direction vector.
+	 */
+	const Vec3d &getCenterPosition() const { return XYZname; }
+
+	/**
 	 * @brief Draws the constellation lines, name and artwork using default colors.
 	 *
 	 * @param core The core used for drawing.
@@ -152,9 +168,10 @@ public:
 	  * 
 	  * @param skyCultureId The ID of the sky culture to which this constellation belongs.
 	  * @param mergeLines Whether to merge lines into polylines where possible.
+	  * @param coordinateDecimals Number of decimal places for coordinates (default: 6).
 	  * @return QJsonObject 
 	  */
-	QJsonObject toJson(const QString &skyCultureId, const bool mergeLines) const;
+	QJsonObject toJson(const QString &skyCultureId, const bool mergeLines, int coordinateDecimals = 6) const;
 
 	/**
 	 * @brief Saves the artwork of this constellation, if art is attached, to the give filepath.

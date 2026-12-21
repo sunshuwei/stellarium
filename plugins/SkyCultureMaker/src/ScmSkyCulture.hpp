@@ -48,6 +48,12 @@ namespace scm
 class ScmSkyCulture
 {
 public:
+	/// Checks if the given ID is valid for a sky culture.
+	static bool isValidId(const QString& id)
+	{
+		return !id.isEmpty() && id != "." && id != ".." && !id.contains('/') && !id.contains('\\');
+	}
+
 	/// Sets the id of the sky culture
 	void setId(const QString &id);
 
@@ -55,12 +61,6 @@ public:
 	 * @brief Gets the id of the sky culture.
 	 */
 	const QString &getId() const;
-
-	/// Sets the start time of the sky culture
-	void setBeginTime(int beginTime);
-
-	/// Sets the end time of the sky culture
-	void setEndTime(int endTime);
 
 	/// Sets whether to show common names in addition to the culture-specific ones
 	void setFallbackToInternationalNames(bool fallback);
@@ -82,6 +82,27 @@ public:
 	/// Gets a constellation from the sky culture by its ID
 	ScmConstellation *getConstellation(const QString &id);
 
+	/**
+	 * @brief Gets a constellation from the sky culture by its English (translated) name.
+	 *
+	 * The comparison is case-insensitive and ignores non-alphanumeric symbols
+	 * (e.g. apostrophes, punctuation) so that e.g. "Orion's Belt" matches
+	 * "Orions Belt".
+	 *
+	 * @param englishName The English name to match.
+	 * @return Pointer to the matching constellation, or nullptr if none matches.
+	 */
+	ScmConstellation *getConstellationByEnglishName(const QString &englishName);
+
+	/**
+	 * @brief Gets a constellation from the sky culture by its display name, i.e. the
+	 *        translated name followed by the id, e.g. "The Market (tianquiztli)".
+	 *
+	 * @param displayName The display name to match.
+	 * @return Pointer to the matching constellation, or nullptr if none matches.
+	 */
+	ScmConstellation *getConstellationByDisplayName(const QString &displayName);
+
 	/// Returns a pointer to the constellations of the sky culture
 	/// Constellations are held as unique pointers, so the addresses
 	/// of the constellation objects remain valid even if the vector is modified.
@@ -91,8 +112,9 @@ public:
 	* @brief Returns the sky culture as a JSON object
 	*
 	* @param mergeLines Whether to merge the lines of the constellations into polylines where possible.
+	* @param coordinateDecimals Number of decimal places for coordinates (default: 6).
 	*/
-	QJsonObject toJson(const bool mergeLines) const;
+	QJsonObject toJson(const bool mergeLines, int coordinateDecimals = 6) const;
 
 	/**
 	* @brief Returns the territory of the sky culture as a (Geo)JSON object
@@ -138,6 +160,26 @@ public:
 	*/
 	void mergeLocations();
 
+	/**
+	 * @brief Returns the description of the sky culture.
+	 */
+	const scm::Description &getDescription() const;
+
+	/**
+	 * @brief Returns the cultural names map of the sky culture.
+	 */
+	const QMap<QString, QList<ScmCulturalName>> &getCulturalNames() const;
+
+	/**
+	 * @brief Returns the geographic locations of the sky culture.
+	 */
+	const QList<CulturePolygon> &getLocations() const;
+
+	/**
+	 * @brief Returns whether to fall back to international names when culture-specific names are absent.
+	 */
+	bool getFallbackToInternationalNames() const;
+
 private:
 	/// Sky culture identifier
 	QString id;
@@ -157,12 +199,6 @@ private:
 
 	/// The geographical location (as polygons) of the sky culture
 	QList<CulturePolygon> locations;
-
-	/// The earliest year associated with a territory of the sky culture
-	int beginTime;
-
-	/// The latest year associated with a territory of the sky culture
-	int endTime;
 
 	/**
 	 * @brief Evaluates which action shoud be taken after a merge operation and updates the respective location.

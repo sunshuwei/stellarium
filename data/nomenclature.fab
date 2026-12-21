@@ -156,10 +156,6 @@ Bennu	15908	_("Odile Saxum","saxum")	SA	-42.740000	294.080000	0.025	_("Black Swa
 Bennu	15909	_("Camulatz Saxum","saxum")	SA	-10.260000	259.650000	0.022	_("One of four birds which destructed the first race of people carved out of wood in Kʼicheʼ Maya (Guatemala) creation myth.","origin")
 # TRANSLATORS: (Bennu); Greek, one of the harpies (together with Aellopus and Ocypete), half-maiden and half-bird personification of darkness and storm winds, that would snatch and carry things away from Earth.
 Bennu	15914	_("Celaeno Saxum","saxum")	SA	18.420000	335.230000	0.008	_("Greek, one of the harpies (together with Aellopus and Ocypete), half-maiden and half-bird personification of darkness and storm winds, that would snatch and carry things away from Earth.","origin")
-# TRANSLATORS: (Callisto); Norse dwarf.
-Callisto	1672	_("Durinn","crater")	AA	67.000000	270.900000	51.6	_("Norse dwarf.","origin")
-# TRANSLATORS: (Callisto); Greek; Callisto's sister.
-Callisto	1520	_("Dia","crater")	AA	73.000000	309.500000	34.4	_("Greek; Callisto's sister.","origin")
 # TRANSLATORS: (Callisto); Ottar's ancestor.
 Callisto	2169	_("Ginandi","crater")	AA	-85.300000	307.900000	44.4	_("Ottar's ancestor.","origin")
 # TRANSLATORS: (Callisto); Norse dwarf.
@@ -168,8 +164,6 @@ Callisto	2192	_("Gloi","crater")	AA	49.000000	115.000000	115.3	_("Norse dwarf.",
 Callisto	2285	_("Gunnr","crater")	AA	64.600000	255.300000	61.1	_("Norse; a Valkyrie.","origin")
 # TRANSLATORS: (Callisto); Norse; another name for the sea-god, Legir.
 Callisto	2301	_("Gymir","crater")	AA	63.700000	311.200000	40.6	_("Norse; another name for the sea-god, Legir.","origin")
-# TRANSLATORS: (Callisto); Norse; maid to Frigg, queen of the gods.
-Callisto	2038	_("Fulla","crater")	AA	74.000000	251.900000	58.9	_("Norse; maid to Frigg, queen of the gods.","origin")
 # TRANSLATORS: (Callisto); Norse dwarf.
 Callisto	2088	_("Gandalfr","crater")	AA	-80.500000	296.400000	17	_("Norse dwarf.","origin")
 # TRANSLATORS: (Callisto); Norse; wolf's name meaning "greedy."
@@ -192,10 +186,6 @@ Callisto	2500	_("Hijsi","crater")	AA	63.100000	188.500000	54.1	_("Karelian deity
 Callisto	2531	_("Hoenir","crater")	AA	-33.700000	99.100000	81.1	_("Norse; god who gave souls to first humans.","origin")
 # TRANSLATORS: (Callisto); Norse; a hawk.
 Callisto	2618	_("Hábrok","crater")	AA	76.200000	228.100000	37.2	_("Norse; a hawk.","origin")
-# TRANSLATORS: (Callisto); Norse; Hledis' father.
-Callisto	2029	_("Frodi","crater")	AA	68.400000	220.100000	45.9	_("Norse; Hledis' father.","origin")
-# TRANSLATORS: (Callisto); Norse; wolf's name meaning "insatiable."
-Callisto	2020	_("Freki","crater")	AA	79.800000	8.300000	55	_("Norse; wolf's name meaning “insatiable.”","origin")
 # TRANSLATORS: (Callisto); Norse; Baldr's blind brother who shot Baldr unknowingly.
 Callisto	2622	_("Hödr","crater")	AA	69.100000	270.800000	76.5	_("Norse; Baldr's blind brother who shot Baldr unknowingly.","origin")
 # TRANSLATORS: (Callisto); Alaskan name of the Moon.
@@ -218,10 +208,6 @@ Callisto	4636	_("Pekko","crater")	AA	18.300000	354.600000	62	_("Finno-Ugric god 
 Callisto	4524	_("Ottar","crater")	AA	61.500000	256.100000	59.8	_("Innsteinn's son and Freyja's favorite.","origin")
 # TRANSLATORS: (Callisto); Ottar's ancestor.
 Callisto	4945	_("Randver","crater")	AA	-71.900000	306.100000	28	_("Ottar's ancestor.","origin")
-# TRANSLATORS: (Callisto); Norse dwarf.
-Callisto	1957	_("Finnr","crater")	AA	15.500000	355.700000	80	_("Norse dwarf.","origin")
-# TRANSLATORS: (Callisto); Norse dwarf.
-Callisto	1953	_("Fili","crater")	AA	64.200000	10.300000	31.7	_("Norse dwarf.","origin")
 # TRANSLATORS: (Callisto); Finnish god of grass, roots of trees.
 Callisto	3431	_("Ljekio","crater")	AA	49.100000	197.700000	23.8	_("Finnish god of grass, roots of trees.","origin")
 # TRANSLATORS: (Callisto); Norse; god who gave first humans goodly color.
@@ -240,8 +226,6 @@ Callisto	3940	_("Modi","crater")	AA	66.400000	240.700000	37.8	_("Norse; son of T
 Callisto	4255	_("Nidi","crater")	AA	66.400000	265.100000	49.3	_("Norse dwarf.","origin")
 # TRANSLATORS: (Callisto); Karelian patron of squirrel hunting.
 Callisto	4308	_("Nirkes","crater")	AA	31.400000	195.700000	58.5	_("Karelian patron of squirrel hunting.","origin")
-# TRANSLATORS: (Callisto); Karelian deity of the harvest of beans.
-Callisto	1732	_("Egres","crater")	AA	42.500000	183.400000	45.5	_("Karelian deity of the harvest of beans.","origin")
 # TRANSLATORS: (Callisto); Servant of the gods.
 Callisto	4977	_("Reginleif","crater")	AA	-66.000000	263.500000	54.8	_("Servant of the gods.","origin")
 # TRANSLATORS: (Callisto); Mansi creator god.
@@ -372,6 +356,12 @@ Callisto	927	_("Burr","crater")	AA	42.700000	225.500000	75.4	_("Norse giant; his
 Callisto	1386	_("Dag","crater")	AA	58.500000	286.700000	46.6	_("Norse; Ottar's ancestor.","origin")
 # TRANSLATORS: (Callisto); Norse; king against whom Konr marched.
 Callisto	1404	_("Danr","crater")	AA	62.500000	283.100000	45.2	_("Norse; king against whom Konr marched.","origin")
+# TRANSLATORS: (Callisto); Greek; Callisto's sister.
+Callisto	1520	_("Dia","crater")	AA	73.000000	309.500000	34.4	_("Greek; Callisto's sister.","origin")
+# TRANSLATORS: (Callisto); Norse dwarf.
+Callisto	1672	_("Durinn","crater")	AA	67.000000	270.900000	51.6	_("Norse dwarf.","origin")
+# TRANSLATORS: (Callisto); Karelian deity of the harvest of beans.
+Callisto	1732	_("Egres","crater")	AA	42.500000	183.400000	45.5	_("Karelian deity of the harvest of beans.","origin")
 # TRANSLATORS: (Callisto); Finnish deity of the wood who sends game to the hunter.
 Callisto	5863	_("Tapio","crater")	AA	30.100000	251.400000	52.2	_("Finnish deity of the wood who sends game to the hunter.","origin")
 # TRANSLATORS: (Callisto); Estonian spirit of water.
@@ -394,10 +384,20 @@ Callisto	14134	_("Debegey","crater")	AA	10.200000	193.800000	125	_("Yukagir (NE 
 Callisto	6381	_("Vidarr","crater")	AA	12.100000	166.600000	78	_("Norse god.","origin")
 # TRANSLATORS: (Callisto); Norse dwarf.
 Callisto	3466	_("Loni","crater")	AA	-3.600000	145.700000	85	_("Norse dwarf.","origin")
-# TRANSLATORS: (Callisto); Norse; Ottar's ancestor.
-Callisto	6015	_("Tindr","crater")	AA	-2.300000	4.500000	75.8	_("Norse; Ottar's ancestor.","origin")
+# TRANSLATORS: (Callisto); Norse dwarf.
+Callisto	1953	_("Fili","crater")	AA	64.200000	10.300000	31.7	_("Norse dwarf.","origin")
 # TRANSLATORS: (Callisto); Norse; a name for Odin.
 Callisto	2619	_("Hár","crater")	AA	-3.500000	2.000000	52.2	_("Norse; a name for Odin.","origin")
+# TRANSLATORS: (Callisto); Norse dwarf.
+Callisto	1957	_("Finnr","crater")	AA	15.500000	355.700000	80	_("Norse dwarf.","origin")
+# TRANSLATORS: (Callisto); Norse; wolf's name meaning "insatiable."
+Callisto	2020	_("Freki","crater")	AA	79.800000	8.300000	55	_("Norse; wolf's name meaning “insatiable.”","origin")
+# TRANSLATORS: (Callisto); Norse; Hledis' father.
+Callisto	2029	_("Frodi","crater")	AA	68.400000	220.100000	45.9	_("Norse; Hledis' father.","origin")
+# TRANSLATORS: (Callisto); Norse; maid to Frigg, queen of the gods.
+Callisto	2038	_("Fulla","crater")	AA	74.000000	251.900000	58.9	_("Norse; maid to Frigg, queen of the gods.","origin")
+# TRANSLATORS: (Callisto); Norse; Ottar's ancestor.
+Callisto	6015	_("Tindr","crater")	AA	-2.300000	4.500000	75.8	_("Norse; Ottar's ancestor.","origin")
 # TRANSLATORS: (Callisto); Scandinavian goddess, wife of Odin.
 Callisto	5274	_("Saga","crater")	AA	0.600000	34.100000	11.1	_("Scandinavian goddess, wife of Odin.","origin")
 # TRANSLATORS: (Callisto); Finno-Ugric goddess of childbirth.
@@ -445,9 +445,9 @@ Callisto	2286	_("Gunntro Catena","catena")	CA	-19.500000	16.900000	149	_("Norse 
 # TRANSLATORS: (Callisto); Norse river.
 Callisto	2135	_("Geirvimul Catena","catena")	CA	48.900000	12.800000	113.1	_("Norse river.","origin")
 # TRANSLATORS: (Callisto); Norse river.
-Callisto	1738	_("Eikin Catena","catena")	CA	-8.900000	344.500000	223.1	_("Norse river.","origin")
-# TRANSLATORS: (Callisto); Norse river.
 Callisto	5517	_("Sid Catena","catena")	CA	49.200000	256.100000	81.4	_("Norse river.","origin")
+# TRANSLATORS: (Callisto); Norse river.
+Callisto	1738	_("Eikin Catena","catena")	CA	-8.900000	344.500000	223.1	_("Norse river.","origin")
 # TRANSLATORS: (Callisto); Norse river.
 Callisto	5784	_("Svol Catena","catena")	CA	10.600000	322.800000	161	_("Norse river.","origin")
 # TRANSLATORS: (Callisto); Norse river.
@@ -984,6 +984,10 @@ Dione	5153	_("Ripheus","crater")	AA	-56.470000	323.200000	34	_("A Trojan. He fou
 Dione	5259	_("Sabinus","crater")	AA	-43.650000	173.340000	88	_("Fabled ancestor of the Sabines.","origin")
 # TRANSLATORS: (Dione); Rutililan king; Aeneas' rival for hand of Lavinia.
 Dione	6145	_("Turnus","crater")	AA	15.590000	14.690000	101	_("Rutililan king; Aeneas' rival for hand of Lavinia.","origin")
+# TRANSLATORS: (Dione); Trojan prince and warrior, son of King Priam and Queen Hecuba; appears to Aeneas as a ghost in a dream, warning him that Troy has fallen and that he should flee.
+Dione	16500	_("Hector","crater")	AA	42.160000	290.730000	39	_("Trojan prince and warrior, son of King Priam and Queen Hecuba; appears to Aeneas as a ghost in a dream, warning him that Troy has fallen and that he should flee.","origin")
+# TRANSLATORS: (Dione); Wife of Hector; meets with Aeneas at the cenotaph of Hector in Buthrotum.
+Dione	16501	_("Andromache","crater")	AA	5.850000	71.640000	439	_("Wife of Hector; meets with Aeneas at the cenotaph of Hector in Buthrotum.","origin")
 # TRANSLATORS: (Dione); A Lydian river said to carry gold dust after King Midas washed off his golden touch in its waters.
 Dione	14374	_("Pactolus Catena","catena")	CA	8.790000	32.850000	180	_("A Lydian river said to carry gold dust after King Midas washed off his golden touch in its waters.","origin")
 # TRANSLATORS: (Dione); River of Sicily.
@@ -1036,6 +1040,8 @@ Donaldjohanson	16425	_("Mungo","crater")	AA	10.780000	342.450000	0.0085	_("Lake 
 Donaldjohanson	16429	_("Windover Collum","collum")	CL	20.000000	220.000000	0	_("Windover Pond, a site in Florida, USA, yielding remains of 168 individuals (including soft tissue) dating from ~7300 years BP.","origin")
 # TRANSLATORS: (Donaldjohanson); Luzia Woman, a 11,500 year-old female skeleton found at Lapa Vermelha in Brazil; named as an homage to the Lucy fossil.
 Donaldjohanson	16423	_("Luzia Dorsum","dorsum")	DO	15.000000	225.000000	2	_("Luzia Woman, a 11,500 year-old female skeleton found at Lapa Vermelha in Brazil; named as an homage to the Lucy fossil.","origin")
+# TRANSLATORS: (Donaldjohanson); Natunuku, village and archeological site Natunuku VL1/1 on Viti Levu Island (Fiji), where the earliest known human skeleton from the Lapita culture was excavated.
+Donaldjohanson	16507	_("Natunuku Dorsum","dorsum")	DO	8.440000	216.680000	1.2	_("Natunuku, village and archeological site Natunuku VL1/1 on Viti Levu Island (Fiji), where the earliest known human skeleton from the Lapita culture was excavated.","origin")
 # TRANSLATORS: (Donaldjohanson); Afar Triangle (Ethiopia), site of many important fossil finds.
 Donaldjohanson	16419	_("Afar Lobus","lobus")	LO	0.000000	360.000000	3.4	_("Afar Triangle (Ethiopia), site of many important fossil finds.","origin")
 # TRANSLATORS: (Donaldjohanson); Olduvai Gorge (Tanzania), a major paleoanthropological site.
@@ -1218,6 +1224,10 @@ Enceladus	14250	_("Camphor Sulcus","sulcus")	SU	-70.780000	210.600000	77	_("Isla
 Enceladus	14251	_("Cashmere Sulci","sulcus")	SU	-52.070000	63.940000	260	_("City in “The Goldsmith and the Cashmere Singing Girl.”","origin")
 # TRANSLATORS: (Enceladus); Place in the tale "The Lovers of Al-Medinah."
 Enceladus	14631	_("Al-Medinah Sulci","sulcus")	SU	-50.700000	1.400000	117.5	_("Place in the tale “The Lovers of Al-Medinah.”","origin")
+# TRANSLATORS: (Enceladus); Persian city where fictional King Yunan reigned in the tale "The Tale of the Wizier and the Sage Duban."
+Enceladus	16504	_("Fars Sulcus","sulcus")	SU	-64.060000	69.860000	112	_("Persian city where fictional King Yunan reigned in the tale “The Tale of the Wizier and the Sage Duban.”","origin")
+# TRANSLATORS: (Enceladus); The river near Baghdad which was crossed by Caliph Harun al-Rashid and his Wazir in the tale "The Caliph's Night Adventure.”
+Enceladus	16503	_("Euphrates Sulcus","sulcus")	SU	-68.000000	83.930000	155	_("The river near Baghdad which was crossed by Caliph Harun al-Rashid and his Wazir in the tale “The Caliph's Night Adventure.”","origin")
 # TRANSLATORS: (Enceladus); Place in the tale "Story of the Chief of the Bulak Police."
 Enceladus	14634	_("Bulak Sulcus","sulcus")	SU	16.667000	250.683500	49.421	_("Place in the tale “Story of the Chief of the Bulak Police.”","origin")
 # TRANSLATORS: (Epimetheus); Greek; sister of Phoibe, daughter of Leukippos.
@@ -2260,6 +2270,8 @@ Io	16188	_("Upulevo Fluctus","fluctus")	FL	-79.880000	45.080000	113	_("Timor Isl
 Io	16213	_("Pillan Fluctus","fluctus")	FL	-10.580000	116.640000	95	_("Araucanian (Chile/Argentina) thunder, fire, and volcano god.","origin")
 # TRANSLATORS: (Io); Guarani (Brazil) sun god.
 Io	16372	_("Guaraci Fluctus","fluctus")	FL	-17.570000	337.360000	92	_("Guarani (Brazil) sun god.","origin")
+# TRANSLATORS: (Io); Yoruba sun deity.
+Io	16518	_("Aganjú Fluctus","fluctus")	FL	-14.190000	174.940000	126	_("Yoruba sun deity.","origin")
 # TRANSLATORS: (Io); Hittite sun goddess.
 Io	379	_("Arinna Fluctus","fluctus")	FL	31.632600	210.808800	121.65945	_("Hittite sun goddess.","origin")
 # TRANSLATORS: (Io); Sumerian sun god.
@@ -2404,6 +2416,26 @@ Io	16222	_("Olafat Patera","patera")	PE	-62.660000	115.610000	119	_("Caroline Is
 Io	1676	_("Dusura Patera","patera")	PE	37.528500	240.965100	65.62212	_("Nabataean sun god.","origin")
 # TRANSLATORS: (Io); Polynesian god who causes earthquakes and volcanoes.
 Io	5210	_("Ruaumoko Patera","patera")	PE	14.724600	220.260200	18.27672	_("Polynesian god who causes earthquakes and volcanoes.","origin")
+# TRANSLATORS: (Io); Adnyamathanha (Australian Aboriginal) sun goddess.
+Io	16481	_("Bila Patera","patera")	PE	-48.870000	40.480000	90	_("Adnyamathanha (Australian Aboriginal) sun goddess.","origin")
+# TRANSLATORS: (Io); Kamairuian (Brazil) sun god.
+Io	16482	_("Kuat Patera","patera")	PE	-40.840000	34.460000	31	_("Kamairuian (Brazil) sun god.","origin")
+# TRANSLATORS: (Io); The divine smith of the Tuatha Da Danann (Celtic Ireland) for whom he forged arms.
+Io	16483	_("Goibniu Patera","patera")	PE	-47.310000	251.230000	85	_("The divine smith of the Tuatha Da Danann (Celtic Ireland) for whom he forged arms.","origin")
+# TRANSLATORS: (Io); Yolngu (Australian Aboriginal) sun goddess.
+Io	16484	_("Walu Patera","patera")	PE	-5.330000	248.550000	31	_("Yolngu (Australian Aboriginal) sun goddess.","origin")
+# TRANSLATORS: (Io); Kuikuro (group from Xingu River area of Brazil) creator god who “got fire from the sky by capturing a vulture and forcing him to bring down a burning ember.”
+Io	16485	_("Kanassa Patera","patera")	PE	-25.410000	102.620000	71	_("Kuikuro (group from Xingu River area of Brazil) creator god who “got fire from the sky by capturing a vulture and forcing him to bring down a burning ember.”","origin")
+# TRANSLATORS: (Io); Etruscan sun god.
+Io	16486	_("Usil Patera","patera")	PE	-54.230000	90.860000	35	_("Etruscan sun god.","origin")
+# TRANSLATORS: (Io); Igbo (Nigeria) sun god.
+Io	16487	_("Anyanwu Patera","patera")	PE	-37.990000	105.870000	32	_("Igbo (Nigeria) sun god.","origin")
+# TRANSLATORS: (Io); Abenaki (Canada/NE USA) solar deity, an eagle whose wings open to create the day.
+Io	16488	_("Kisosen Patera","patera")	PE	-48.860000	288.220000	53	_("Abenaki (Canada/NE USA) solar deity, an eagle whose wings open to create the day.","origin")
+# TRANSLATORS: (Io); Mapuche (Chile/Argentina) main spirit (pillan) of sun and light.
+Io	16489	_("Antu Patera","patera")	PE	-62.060000	163.060000	55	_("Mapuche (Chile/Argentina) main spirit (pillan) of sun and light.","origin")
+# TRANSLATORS: (Io); Shinto (Japanese) god of fire.
+Io	16490	_("Kagutsuchi Patera","patera")	PE	43.000000	4.190000	60	_("Shinto (Japanese) god of fire.","origin")
 # TRANSLATORS: (Io); !Kung (people of Sao/Bushmen group in Angola, Namibia, and Botswana) western sky sun god.
 Io	16171	_("Gauwa Patera","patera")	PE	35.650000	347.820000	27	_("!Kung (people of Sao/Bushmen group in Angola, Namibia, and Botswana) western sky sun god.","origin")
 # TRANSLATORS: (Io); Nandi (Kenya) supreme god, personified by the Sun.
@@ -2936,8 +2968,8 @@ Mars	14620	_("Horowitz","crater")	AA	-32.059900	140.753200	64.90219	_("Norman H.
 Mars	14622	_("Kandi","crater")	AA	-32.745800	122.097100	8.2384	_("Town in Benin.","origin")
 # TRANSLATORS: (Mars); Town in Dominica.
 Mars	14624	_("Roseau","crater")	AA	-41.687200	150.569700	6.48632	_("Town in Dominica.","origin")
-# TRANSLATORS: (Mars); Town in Nauru.
-Mars	14625	_("Yaren","crater")	AA	-43.883100	222.551300	9.19357	_("Town in Nauru.","origin")
+# TRANSLATORS: (Mars); Town in Naoero.
+Mars	14625	_("Yaren","crater")	AA	-43.883100	222.551300	9.19357	_("Town in Naoero.","origin")
 # TRANSLATORS: (Mars); Port of Panama.
 Mars	1275	_("Colón","crater")	AA	22.749200	312.934000	1.3621	_("Port of Panama.","origin")
 # TRANSLATORS: (Mars); Town in Sri Lanka.
@@ -4896,6 +4928,12 @@ Mars	16253	_("Picardi","crater")	AA	-8.060000	200.500000	79	_("Giovanni; Italian
 Mars	16120	_("Marsabit","crater")	AA	12.030000	338.970000	40	_("Town in Kenya.","origin")
 # TRANSLATORS: (Mars); Town in United Arab Emirates.
 Mars	16255	_("Ruwais","crater")	AA	22.860000	175.890000	28	_("Town in United Arab Emirates.","origin")
+# TRANSLATORS: (Mars); Town in Thailand.
+Mars	16498	_("Satun","crater")	AA	-11.440000	292.550000	3.7	_("Town in Thailand.","origin")
+# TRANSLATORS: (Mars); Town in Malaysia.
+Mars	16499	_(" Kangar","crater")	AA	-11.500000	292.570000	3.5	_("Town in Malaysia.","origin")
+# TRANSLATORS: (Mars); Town in Spain.
+Mars	16502	_("Pals","crater")	AA	43.810000	301.530000	1.5	_("Town in Spain.","origin")
 # TRANSLATORS: (Mars); Town in Tanzania.
 Mars	16432	_("Babati","crater")	AA	-3.160000	137.930000	22	_("Town in Tanzania.","origin")
 # TRANSLATORS: (Mars); Maharajapuram Sitaram; Indian geologist (1898-1970).
@@ -4978,6 +5016,12 @@ Mars	16384	_("Blount","crater")	AA	-43.160000	17.690000	77	_("Katherine “Kit�
 Mars	16385	_("Tupã","crater")	AA	-42.680000	38.090000	45	_("Town in São Paulo state, Brazil.","origin")
 # TRANSLATORS: (Mars); Town in Argentina.
 Mars	16448	_("Belén","crater")	AA	-0.630000	341.930000	11	_("Town in Argentina.","origin")
+# TRANSLATORS: (Mars); Alice Ilgenfritz Jones; coauthor with Ella Robinson Merchant of the 1893 novel “Unveiling a Parallel: A Romance,” under the pseudonym “Two Women of the West”; one of the earliest works of speculative science fiction, describing a utopian society
+Mars	16516	_("Ilgenfritz","crater")	AA	-44.500000	137.450000	55	_("Alice Ilgenfritz Jones; coauthor with Ella Robinson Merchant of the 1893 novel “Unveiling a Parallel: A Romance,” under the pseudonym “Two Women of the West”; one of the earliest works of speculative science fiction, describing a utopian society","origin")
+# TRANSLATORS: (Mars); Ella Robinson; coauthor with Alice Ilgenfritz Jones of the 1893 novel “Unveiling a Parallel: A Romance,” under the pseudonym “Two Women of the West”; one of the earliest works of speculative science fiction, describing a utopian society on Mars (
+Mars	16515	_("Merchant","crater")	AA	-45.180000	138.160000	51	_("Ella Robinson; coauthor with Alice Ilgenfritz Jones of the 1893 novel “Unveiling a Parallel: A Romance,” under the pseudonym “Two Women of the West”; one of the earliest works of speculative science fiction, describing a utopian society on Mars (","origin")
+# TRANSLATORS: (Mars); Village in Norway.
+Mars	16517	_("Reine","crater")	AA	-40.440000	4.110000	28	_("Village in Norway.","origin")
 # TRANSLATORS: (Mars); Margherita; Italian astrophysicist (1922-2013).
 Mars	16398	_("Hack","crater")	AA	27.860000	11.480000	69	_("Margherita; Italian astrophysicist (1922-2013).","origin")
 # TRANSLATORS: (Mars); Town in Pakistan.
@@ -7026,6 +7070,20 @@ Mercury	16351	_("Asawa","crater")	AA	27.260000	44.720000	130	_("Ruth Aiko; Japan
 Mercury	16352	_("Halim","crater")	AA	48.870000	259.060000	44	_("Tahia; Egyptian painter (1919-2003).","origin")
 # TRANSLATORS: (Mercury); Ursula Kroeber; American author (1929-2018).
 Mercury	16354	_("Le Guin","crater")	AA	-18.760000	257.260000	61	_("Ursula Kroeber; American author (1929-2018).","origin")
+# TRANSLATORS: (Mercury); Lata; Indian playback singer and composer (1929-2022).
+Mercury	16508	_("Mangeshkar","crater")	AA	60.120000	141.440000	45	_("Lata; Indian playback singer and composer (1929-2022).","origin")
+# TRANSLATORS: (Mercury); Kenojuak; Canadian Inuk artist (1927-2013).
+Mercury	16509	_("Ashevak","crater")	AA	-29.910000	310.750000	21	_("Kenojuak; Canadian Inuk artist (1927-2013).","origin")
+# TRANSLATORS: (Mercury); Flora (Florence Nwanzuruahu Nkiru); Nigerian author, known as the ‘Mother of Modern African Literature’ (1931-1993).
+Mercury	16510	_("Nwapa","crater")	AA	-10.800000	142.240000	30	_("Flora (Florence Nwanzuruahu Nkiru); Nigerian author, known as the ‘Mother of Modern African Literature’ (1931-1993).","origin")
+# TRANSLATORS: (Mercury); Lucy Maud; Canadian author (1874-1942).
+Mercury	16511	_("Montgomery","crater")	AA	23.270000	108.150000	34	_("Lucy Maud; Canadian author (1874-1942).","origin")
+# TRANSLATORS: (Mercury); Na Hye-sŏk (art name Jeongwol); Korean poet, painter, writer and journalist (1896-1948).
+Mercury	16512	_("Na Hye-sŏk","crater")	AA	58.360000	132.940000	42	_("Na Hye-sŏk (art name Jeongwol); Korean poet, painter, writer and journalist (1896-1948).","origin")
+# TRANSLATORS: (Mercury); Oodgeroo; Aboriginal Australian poet (1920-1993).
+Mercury	16513	_("Noonuccal","crater")	AA	17.050000	25.990000	32	_("Oodgeroo; Aboriginal Australian poet (1920-1993).","origin")
+# TRANSLATORS: (Mercury); Olga Albizu Rosaly; Puerto Rican abstract expressionist painter (1924-2005).
+Mercury	16514	_("Albizu","crater")	AA	27.410000	69.100000	43	_("Olga Albizu Rosaly; Puerto Rican abstract expressionist painter (1924-2005).","origin")
 # TRANSLATORS: (Mercury); Mahsati Ganjavi; medieval Persian poet (c. 1089-1159).
 Mercury	16387	_("Mahsati","crater")	AA	39.570000	109.710000	79	_("Mahsati Ganjavi; medieval Persian poet (c. 1089-1159).","origin")
 # TRANSLATORS: (Mercury); Zuni (SW USA) potter, textile artist and fiber weaver (c. 1849-1896).
@@ -7952,6 +8010,18 @@ Mercury	15107	_("Goldstone Catena","catena")	CA	-15.624800	327.976500	102	_("Rad
 Mercury	15106	_("Arecibo Catena","catena")	CA	-27.577000	331.705400	139.793	_("Radio telescope in Puerto Rico.","origin")
 # TRANSLATORS: (Mercury); Radio telescope facility in Massachusetts.
 Mercury	15108	_("Haystack Catena","catena")	CA	4.421300	313.523700	274	_("Radio telescope facility in Massachusetts.","origin")
+# TRANSLATORS: (Mercury); Qutb al-Din; Persian astronomer, physicist, and poet who suggested “black dots” on the Sun to be the transiting Mercury and Venus (1236-1311).
+Mercury	16491	_("Al-Shirazi Dorsum","dorsum")	DO	-48.330000	197.640000	188	_("Qutb al-Din; Persian astronomer, physicist, and poet who suggested “black dots” on the Sun to be the transiting Mercury and Venus (1236-1311).","origin")
+# TRANSLATORS: (Mercury); 4th century BCE Chinese astronomer who predicted the time interval between Mercury-Earth conjunctions with (for the time) great accuracy.
+Mercury	16492	_("Gan De Dorsum","dorsum")	DO	13.650000	46.210000	251	_("4th century BCE Chinese astronomer who predicted the time interval between Mercury-Earth conjunctions with (for the time) great accuracy.","origin")
+# TRANSLATORS: (Mercury); Stanton J.; American astrophysicist (1937-2015).
+Mercury	16493	_("Peale Dorsum","dorsum")	DO	-61.600000	358.990000	199	_("Stanton J.; American astrophysicist (1937-2015).","origin")
+# TRANSLATORS: (Mercury); Origin: Gordon; American radio astronomer who measured the spin rate of Mercury by reflecting radar pulses from the planet's surface and studying the pattern of Doppler shifts of the returning signals (1926-2021).
+Mercury	16495	_("Pettengill Dorsum","dorsum")	DO	79.000000	350.040000	804	_("Origin: Gordon; American radio astronomer who measured the spin rate of Mercury by reflecting radar pulses from the planet's surface and studying the pattern of Doppler shifts of the returning signals (1926-2021).","origin")
+# TRANSLATORS: (Mercury); Nilakantha; Indian mathematician and astronomer who developed a partially heliocentric planetary model in which Mercury orbits the Sun (1444-1544).
+Mercury	16496	_("Somayāji Dorsum","dorsum")	DO	52.990000	195.630000	303	_("Nilakantha; Indian mathematician and astronomer who developed a partially heliocentric planetary model in which Mercury orbits the Sun (1444-1544).","origin")
+# TRANSLATORS: (Mercury); Newell J.; American geologist (1930-2017).
+Mercury	16497	_("Trask Dorsum","dorsum")	DO	56.220000	26.170000	360	_("Newell J.; American geologist (1930-2017).","origin")
 # TRANSLATORS: (Mercury); Eugene M.; Greco-French astronomer, defined classical nomenclature for albedo features of Mars (1870-1944).
 Mercury	298	_("Antoniadi Dorsum","dorsum")	DO	27.197100	330.349300	359.402	_("Eugene M.; Greco-French astronomer, defined classical nomenclature for albedo features of Mars (1870-1944).","origin")
 # TRANSLATORS: (Mercury); Giovanni V.; Italian astronomer (1835-1910).
@@ -8054,6 +8124,8 @@ Mercury	909	_("Budh Planitia","planitia")	PL	19.524500	209.538300	816	_("Hindu w
 Mercury	6025	_("Tir Planitia","planitia")	PL	-1.045000	183.314700	754	_("Persian word for the planet Mercury.","origin")
 # TRANSLATORS: (Mercury); Inca/Quechua word for the planet Mercury.
 Mercury	15559	_("Catuilla Planum","planum")	PM	-8.780000	114.220000	735	_("Inca/Quechua word for the planet Mercury.","origin")
+# TRANSLATORS: (Mercury); German; research ship that carried the first German arctic expedition in 1868 and the oldest polar research vessel in the world that is still seagoing today.
+Mercury	16494	_("Grönland Rupes","rupes")	RU	0.920000	77.540000	276	_("German; research ship that carried the first German arctic expedition in 1868 and the oldest polar research vessel in the world that is still seagoing today.","origin")
 # TRANSLATORS: (Mercury); British; a three-masted barquentine lead by Ernest Shackleton on the Imperial Trans-Antarctic Expedition (1914-1917).
 Mercury	16100	_("Endurance Rupes","rupes")	RU	21.600000	142.190000	237	_("British; a three-masted barquentine lead by Ernest Shackleton on the Imperial Trans-Antarctic Expedition (1914-1917).","origin")
 # TRANSLATORS: (Mercury); Lithuanian; research vessel deployed in the Baltic Sea during 1992-2010 to study the seasonal dynamics of phytoplankton communities and their development.
@@ -8186,6 +8258,8 @@ Mercury	16154	_("Providencia Rupes","rupes")	RU	1.940000	126.430000	310	_("Colom
 Mercury	16156	_("Hesperides Rupes","rupes")	RU	-2.980000	170.450000	374	_("Spanish; a global research vessel, used since 1991 for studies of geology, geophysics, hydrography, physical and chemical oceanography, marine biology as well as for logistical support to the Spanish Antarctic bases.","origin")
 # TRANSLATORS: (Mercury); Dutch; a research and survey vessel that has performed hydrographic and oceanographic surveys and sediment sampling since 1990 in the Atlantic (North Sea, Caribbean Sea), Indian, and Pacific Oceans.
 Mercury	16163	_("Pelagia Rupes","rupes")	RU	15.330000	141.410000	220	_("Dutch; a research and survey vessel that has performed hydrographic and oceanographic surveys and sediment sampling since 1990 in the Atlantic (North Sea, Caribbean Sea), Indian, and Pacific Oceans.","origin")
+# TRANSLATORS: (Mercury); Namibian; a deep-sea fisheries and multidisciplinary research vessel built for the Ministry of Fisheries and Marine Resources of the Republic of Namibia.
+Mercury	16506	_("Mirabilis Rupes","rupes")	RU	-25.120000	299.770000	453	_("Namibian; a deep-sea fisheries and multidisciplinary research vessel built for the Ministry of Fisheries and Marine Resources of the Republic of Namibia.","origin")
 # TRANSLATORS: (Mercury); Ancient city in Algeria.
 Mercury	15114	_("Timgad Vallis","vallis")	VA	60.884700	116.437900	116	_("Ancient city in Algeria.","origin")
 # TRANSLATORS: (Mercury); Ancient city in the Supe Valley, Peru.
@@ -10992,6 +11066,8 @@ Moon	5601	_("Slocum","crater")	AA	-3.154000	89.074600	12.152045	_("Frederick; Am
 Moon	5645	_("Sommerfeld","crater")	AA	64.829800	198.455000	150.88593	_("Arnold Johannes Wilhelm; German physicist (1868-1951).","origin")
 # TRANSLATORS: (Moon); Persian female name.
 Moon	5652	_("Soraya","crater")	AA	-12.865200	358.365800	1.9023191	_("Persian female name.","origin")
+# TRANSLATORS: (Moon); Verne R.; American planetary scientist (1936-2018).
+Moon	16449	_("Oberbeck","crater")	AA	-83.550000	68.140000	58	_("Verne R.; American planetary scientist (1936-2018).","origin")
 # TRANSLATORS: (Moon); Greek astronomer, chronologist (unkn-fl. 46 B.C.).
 Moon	5653	_("Sosigenes","crater")	AA	8.700000	17.595500	16.987068	_("Greek astronomer, chronologist (unkn-fl. 46 B.C.).","origin")
 # TRANSLATORS: (Moon); Sir Harold; British astronomer (1890-1960).
@@ -12826,6 +12902,8 @@ Moon	9362	_("Gassendi N","satellite feature")	SF	-18.068900	320.681000	3.7400255
 Moon	7324	_("Arago C","satellite feature")	SF	3.887900	21.477500	3.0342135	_("Dominique Francois Jean; French astronomer (1786-1853).","origin")
 # TRANSLATORS: (Moon); Antonin; Czechoslovakian astronomer (1901-1965).
 Moon	7622	_("Bečvář S","satellite feature")	SF	-3.301600	121.404200	15.576665	_("Antonin; Czechoslovakian astronomer (1901-1965).","origin")
+# TRANSLATORS: (Moon); Dean Benjamin; American astronomer (1901-1965).
+Moon	16505	_("McLaughlin D","satellite feature")	SF	48.920000	270.130000	11	_("Dean Benjamin; American astronomer (1901-1965).","origin")
 # TRANSLATORS: (Moon); Wladyslaw; Polish astronomer (1878-1962).
 Moon	8876	_("Dziewulski Q","satellite feature")	SF	20.546400	98.456300	28.227406	_("Wladyslaw; Polish astronomer (1878-1962).","origin")
 # TRANSLATORS: (Moon); George; British mathematician (1793-1841).
@@ -27353,7 +27431,7 @@ Titan	6999	_("Shikoku Facula","facula")	FA	-10.400000	195.900000	285	_("Japanese
 # TRANSLATORS: (Titan); Hawaiian island.
 Titan	7013	_("Oahu Facula","facula")	FA	5.000000	193.300000	465	_("Hawaiian island.","origin")
 # TRANSLATORS: (Titan); Australian island.
-Titan	16063	_("Tasmania Facula","facula")	FA	10.410000	192.630000	26	_("Australian island.","origin")
+Titan	16063	_("Tasmania Facula","facula")	FA	10.410000	167.370000	26	_("Australian island.","origin")
 # TRANSLATORS: (Titan); Armenian god famous for his beauty, also known as a resurrected god who dies and is reborn periodically.
 Titan	14274	_("Ara Fluctus","fluctus")	FL	39.800000	241.600000	70	_("Armenian god famous for his beauty, also known as a resurrected god who dies and is reborn periodically.","origin")
 # TRANSLATORS: (Titan); Persian goddess of beauty and chastity.
@@ -27530,6 +27608,12 @@ Titan	15095	_("Sionascaig Lacus","lacus")	LC	-41.520000	81.880000	143.2	_("Lake 
 Titan	15096	_("Urmia Lacus","lacus")	LC	-39.270000	83.450000	28.6	_("Lake in Iran.","origin")
 # TRANSLATORS: (Titan); Lake in Russia.
 Titan	15117	_("Ladoga Lacus","lacus")	LC	74.800000	333.900000	110	_("Lake in Russia.","origin")
+# TRANSLATORS: (Titan); Lake in the Dominican Republic.
+Titan	16057	_("Enriquillo Lacus","lacus")	LC	71.400000	237.590000	47	_("Lake in the Dominican Republic.","origin")
+# TRANSLATORS: (Titan); Lake in Norway.
+Titan	16058	_("Totak Lacus","lacus")	LC	74.030000	225.990000	20	_("Lake in Norway.","origin")
+# TRANSLATORS: (Titan); Lake in Finland.
+Titan	16059	_("Pielinen Lacus","lacus")	LC	71.340000	179.660000	88	_("Lake in Finland.","origin")
 # TRANSLATORS: (Titan); Lake in Haiti.
 Titan	16282	_("Robino Lacus","lacus")	LC	74.280000	219.540000	11	_("Lake in Haiti.","origin")
 # TRANSLATORS: (Titan); Lake in Guam.
@@ -27540,6 +27624,8 @@ Titan	16284	_("Dem Lacus","lacus")	LC	75.170000	221.590000	26	_("Lake in Burkina
 Titan	16285	_("Tibi Lacus","lacus")	LC	76.650000	224.250000	47	_("Lake in Sierra Leone.","origin")
 # TRANSLATORS: (Titan); Lake in Belize.
 Titan	16286	_("Vaca Lacus","lacus")	LC	77.000000	228.070000	46	_("Lake in Belize.","origin")
+# TRANSLATORS: (Titan); Lake in Panama.
+Titan	16061	_("Gatun Lacus","lacus")	LC	72.790000	178.040000	67	_("Lake in Panama.","origin")
 # TRANSLATORS: (Titan); Lake in Mexico.
 Titan	16281	_("Chapala Lacus","lacus")	LC	72.470000	217.370000	23	_("Lake in Mexico.","origin")
 # TRANSLATORS: (Titan); Lake in Argentina.
@@ -27578,8 +27664,8 @@ Titan	15578	_("Ypoa Lacus","lacus")	LC	73.400000	227.800000	39.2	_("Lake in Para
 Titan	15580	_("Rukwa Lacus","lacus")	LC	74.800000	225.200000	36	_("Lake in Tanzania.","origin")
 # TRANSLATORS: (Titan); Lake in Cameroon.
 Titan	15590	_("Lagdo Lacus","lacus")	LC	75.500000	234.300000	37.8	_("Lake in Cameroon.","origin")
-# TRANSLATORS: (Titan); Lake in Nauru.
-Titan	15591	_("Buada Lacus","lacus")	LC	76.400000	230.400000	10.3	_("Lake in Nauru.","origin")
+# TRANSLATORS: (Titan); Lake in Naoero.
+Titan	15591	_("Buada Lacus","lacus")	LC	76.400000	230.400000	10.3	_("Lake in Naoero.","origin")
 # TRANSLATORS: (Titan); Lake in France.
 Titan	15592	_("Annecy Lacus","lacus")	LC	76.800000	231.100000	20	_("Lake in France.","origin")
 # TRANSLATORS: (Titan); Lake in Indonesia.
@@ -27646,16 +27732,8 @@ Titan	15180	_("Müggel Lacus","lacus")	LC	84.440000	156.500000	170	_("Lake in Ge
 Titan	15900	_("Weija Lacus","lacus")	LC	68.770000	32.320000	12	_("Lake in Ghana.","origin")
 # TRANSLATORS: (Titan); Lake in Iraq.
 Titan	15179	_("Hammar Lacus","lacus")	LC	48.600000	51.710000	200	_("Lake in Iraq.","origin")
-# TRANSLATORS: (Titan); Lake in Norway.
-Titan	16058	_("Totak Lacus","lacus")	LC	74.030000	134.010000	20	_("Lake in Norway.","origin")
-# TRANSLATORS: (Titan); Lake in the Dominican Republic.
-Titan	16057	_("Enriquillo Lacus","lacus")	LC	71.400000	122.410000	47	_("Lake in the Dominican Republic.","origin")
-# TRANSLATORS: (Titan); Lake in Panama.
-Titan	16061	_("Gatun Lacus","lacus")	LC	72.790000	181.960000	67	_("Lake in Panama.","origin")
-# TRANSLATORS: (Titan); Lake in Finland.
-Titan	16059	_("Pielinen Lacus","lacus")	LC	71.340000	180.340000	88	_("Lake in Finland.","origin")
 # TRANSLATORS: (Titan); Lake in Turkmenistan and Uzbekistan.
-Titan	16062	_("Sarygamysh Lacus","lacus")	LC	84.640000	256.080000	19	_("Lake in Turkmenistan and Uzbekistan.","origin")
+Titan	16062	_("Sarygamysh Lacus","lacus")	LC	84.640000	103.920000	19	_("Lake in Turkmenistan and Uzbekistan.","origin")
 # TRANSLATORS: (Titan); Taino Indian (Antilles) sea goddess who taught the use of amulets.
 Titan	7017	_("Guabonito","large ringed feature")	LG	-10.900000	209.200000	55	_("Taino Indian (Antilles) sea goddess who taught the use of amulets.","origin")
 # TRANSLATORS: (Titan); Irish goddess of wisdom.
@@ -27678,6 +27756,10 @@ Titan	14791	_("Uyuni Lacuna","lacuna")	LU	66.300000	131.600000	27	_("Intermitten
 Titan	14786	_("Eyre Lacuna","lacuna")	LU	72.600000	134.900000	25.4	_("Intermittent lake in Australia.","origin")
 # TRANSLATORS: (Titan); Intermittent lake (salar) in Chile.
 Titan	14785	_("Atacama Lacuna","lacuna")	LU	68.200000	132.400000	35.9	_("Intermittent lake (salar) in Chile.","origin")
+# TRANSLATORS: (Titan); Intermittent lake in Mongolia.
+Titan	16056	_("Orog Lacuna","lacuna")	LU	70.850000	172.060000	42	_("Intermittent lake in Mongolia.","origin")
+# TRANSLATORS: (Titan); Intermittent lake in Slovenia.
+Titan	16060	_("Cerknica Lacuna","lacuna")	LU	71.120000	175.560000	96	_("Intermittent lake in Slovenia.","origin")
 # TRANSLATORS: (Titan); Intermittent lake on the border of India and Pakistan.
 Titan	15181	_("Kutch Lacuna","lacuna")	LU	88.400000	143.000000	175	_("Intermittent lake on the border of India and Pakistan.","origin")
 # TRANSLATORS: (Titan); Intermittent lake in Bosnia-Herzegovina.
@@ -27686,10 +27768,6 @@ Titan	15359	_("Veliko Lacuna","lacuna")	LU	-76.800000	326.900000	90	_("Intermitt
 Titan	15182	_("Nakuru Lacuna","lacuna")	LU	65.810000	266.000000	188	_("Intermittent lake in Kenya.","origin")
 # TRANSLATORS: (Titan); Intermittent lake in Australia.
 Titan	15183	_("Woytchugga Lacuna","lacuna")	LU	68.880000	251.000000	449	_("Intermittent lake in Australia.","origin")
-# TRANSLATORS: (Titan); Intermittent lake in Mongolia.
-Titan	16056	_("Orog Lacuna","lacuna")	LU	70.850000	187.940000	42	_("Intermittent lake in Mongolia.","origin")
-# TRANSLATORS: (Titan); Intermittent lake in Slovenia.
-Titan	16060	_("Cerknica Lacuna","lacuna")	LU	71.120000	184.440000	96	_("Intermittent lake in Slovenia.","origin")
 # TRANSLATORS: (Titan); Slavic god of New Year's happiness.
 Titan	14657	_("Polaznik Macula","macula")	MA	-41.100000	79.600000	346.9	_("Slavic god of New Year's happiness.","origin")
 # TRANSLATORS: (Titan); East Slavic god of matrimonial happiness.
@@ -27736,12 +27814,12 @@ Titan	14895	_("Gram Montes","mons")	MO	-9.900000	152.100000	260	_("Name of a mou
 Titan	14894	_("Echoriath Montes","mons")	MO	-7.400000	146.200000	930	_("Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.","origin")
 # TRANSLATORS: (Titan); Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.
 Titan	14892	_("Angmar Montes","mons")	MO	-10.000000	138.100000	230	_("Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.","origin")
+# TRANSLATORS: (Titan); Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.
+Titan	16055	_("Luin Montes","mons")	MO	81.980000	36.260000	156	_("Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.","origin")
 # TRANSLATORS: (Titan); Name of three massive peaks, the Mountains of Moria, at the midpoint of the Misty Mountains range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.
 Titan	15353	_("Moria Montes","mons")	MO	15.053800	169.548800	107	_("Name of three massive peaks, the Mountains of Moria, at the midpoint of the Misty Mountains range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.","origin")
 # TRANSLATORS: (Titan); Name of a mountain range (Ered Lithui, Ash Mountains), the northern border of the land of Mordor from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.
 Titan	15952	_("Lithui Montes","mons")	MO	84.680000	247.440000	200	_("Name of a mountain range (Ered Lithui, Ash Mountains), the northern border of the land of Mordor from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.","origin")
-# TRANSLATORS: (Titan); Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.
-Titan	16055	_("Luin Montes","mons")	MO	81.980000	323.740000	156	_("Name of a mountain range from Middle-earth, the fictional setting in fantasy novels by J.R.R. Tolkien.","origin")
 # TRANSLATORS: (Titan); Norwegian island.
 Titan	15077	_("Sotra Patera","patera")	PE	-14.540000	320.000000	40	_("Norwegian island.","origin")
 # TRANSLATORS: (Titan); Planet from the Dune series; home of the Fremen, a group of fictional people whose culture revolves around preservation and conservation of water, which is a rare commodity on the planet.
@@ -27749,7 +27827,7 @@ Titan	14656	_("Arrakis Planitia","planitia")	PL	-78.400000	243.000000	337.4	_("P
 # TRANSLATORS: (Titan); Planet from the Dune series, known for its musical instruments.
 Titan	14591	_("Chusuk Planitia","planitia")	PL	-5.000000	336.500000	125	_("Planet from the Dune series, known for its musical instruments.","origin")
 # TRANSLATORS: (Titan); Planet from the Dune series; the ninth planet in the star system Alkalurops, which provides advanced technology to the Imperium.
-Titan	16064	_("Xuttah Planitia","planitia")	PL	10.600000	192.310000	18	_("Planet from the Dune series; the ninth planet in the star system Alkalurops, which provides advanced technology to the Imperium.","origin")
+Titan	16064	_("Xuttah Planitia","planitia")	PL	10.600000	167.690000	18	_("Planet from the Dune series; the ninth planet in the star system Alkalurops, which provides advanced technology to the Imperium.","origin")
 # TRANSLATORS: (Titan); Planet from the Dune series; third planet of Epsilon Alangue, considered by many Zensunni Wanderers as their planet of origin.
 Titan	15262	_("Poritrin Planitia","planitia")	PL	48.000000	336.000000	1900	_("Planet from the Dune series; third planet of Epsilon Alangue, considered by many Zensunni Wanderers as their planet of origin.","origin")
 # TRANSLATORS: (Titan); Planet from the Dune series; the original home of the House Atriedes, a fictional noble family.
@@ -27774,6 +27852,8 @@ Titan	14923	_("Hetpet Regio","regio")	RE	-22.000000	68.000000	1080	_("Egyptian f
 Titan	14922	_("Concordia Regio","regio")	RE	-20.000000	119.000000	1500	_("Roman abstract divinity of harmony.","origin")
 # TRANSLATORS: (Titan); Puerto Rican goddess of happiness and weather.
 Titan	15682	_("Ochumare Regio","regio")	RE	10.400000	11.900000	939	_("Puerto Rican goddess of happiness and weather.","origin")
+# TRANSLATORS: (Titan); Named for Montego Bay, Jamaica.
+Titan	16053	_("Montego Sinus","sinus")	SI	80.760000	130.920000	83	_("Named for Montego Bay, Jamaica.","origin")
 # TRANSLATORS: (Titan); Fjord in Norway.
 Titan	15295	_("Rombaken Sinus","sinus")	SI	75.300000	127.100000	92.5	_("Fjord in Norway.","origin")
 # TRANSLATORS: (Titan); Bay in India.
@@ -27818,8 +27898,6 @@ Titan	15902	_("Avacha Sinus","sinus")	SI	82.870000	24.570000	51	_("Gulf and bay 
 Titan	15899	_("Fundy Sinus","sinus")	SI	83.260000	44.360000	91	_("Bay in Canada.","origin")
 # TRANSLATORS: (Titan); Cove in England.
 Titan	15898	_("Lulworth Sinus","sinus")	SI	67.190000	43.120000	24	_("Cove in England.","origin")
-# TRANSLATORS: (Titan); Named for Montego Bay, Jamaica.
-Titan	16053	_("Montego Sinus","sinus")	SI	80.760000	229.080000	83	_("Named for Montego Bay, Jamaica.","origin")
 # TRANSLATORS: (Titan); Bone; Gulf in Indonesia.
 Titan	15710	_("Boni Sinus","sinus")	SI	78.690000	14.620000	54	_("Bone; Gulf in Indonesia.","origin")
 # TRANSLATORS: (Titan); Gulf in Italy.

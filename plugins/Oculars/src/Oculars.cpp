@@ -132,6 +132,7 @@ Oculars::Oculars()
 	, flagGuiPanelEnabled(false)
 	, flagDMSDegrees(false)
 	, flagHorizontalCoordinates(false)
+	, flagShowCCDCenter(true)
 	, flagSemiTransparency(false)
 	, transparencyMask(85)
 	, flagHideGridsLines(false)
@@ -197,7 +198,7 @@ Oculars::Oculars()
 {
 	setObjectName("Oculars");
 	setFontSizeFromApp(StelApp::getInstance().getScreenFontSize());
-	connect(&StelApp::getInstance(), SIGNAL(screenFontSizeChanged(int)), this, SLOT(setFontSizeFromApp(int)));
+	connect(&StelApp::getInstance(), &StelApp::screenFontSizeChanged, this, &Oculars::setFontSizeFromApp);
 	connect(&StelApp::getInstance(), &StelApp::screenButtonScaleChanged, this,
 	        [this]{const int size = StelApp::getInstance().getScreenFontSize();
 	               setFontSizeFromApp(size); /* and repeat to apply all the geometry changes */
@@ -299,8 +300,8 @@ void Oculars::deinit()
 
 	StelCore *core = StelApp::getInstance().getCore();
 	StelSkyDrawer *skyDrawer = core->getSkyDrawer();
-	disconnect(skyDrawer, SIGNAL(customStarMagLimitChanged(double)), this, SLOT(setMagLimitStarsOcularsManual(double)));
-	disconnect(skyDrawer, SIGNAL(flagStarMagnitudeLimitChanged(bool)), this, SLOT(handleStarMagLimitToggle(bool)));
+	disconnect(skyDrawer, &StelSkyDrawer::customStarMagLimitChanged, this, &Oculars::setMagLimitStarsOcularsManual);
+	disconnect(skyDrawer, &StelSkyDrawer::flagStarMagnitudeLimitChanged, this, &Oculars::handleStarMagLimitToggle);
 	if (flagShowCCD)
 	{
 		// Retrieve and restore star scales
@@ -339,9 +340,9 @@ void Oculars::deinit()
 	settings->setValue("focuser_color", focuserColor.toStr());
 	settings->sync();
 
-	disconnect(this, SIGNAL(selectedOcularChanged(int)), this, SLOT(updateOcularReticle()));
-	//disconnect(&StelApp::getInstance(), SIGNAL(colorSchemeChanged(const QString&)), this, SLOT(setStelStyle(const QString&)));
-	disconnect(&StelApp::getInstance(), SIGNAL(languageChanged()), this, SLOT(retranslateGui()));
+	disconnect(this, &Oculars::selectedOcularChanged, this, &Oculars::updateOcularReticle);
+	//disconnect(&StelApp::getInstance(), &StelApp::colorSchemeChanged, this, &Oculars::setStelStyle);
+	disconnect(&StelApp::getInstance(), &StelApp::languageChanged, this, &Oculars::retranslateGui);
 
 	protractorTexture.clear();
 	protractorFlipVTexture.clear();
@@ -648,10 +649,11 @@ void Oculars::init()
 		// For historical reasons, name of .ini entry and description of checkbox (and therefore flag name) are reversed.
 		setFlagDMSDegrees( ! settings->value("use_decimal_degrees", false).toBool());
 		setFlagHorizontalCoordinates(settings->value("use_horizontal_coordinates", false).toBool());
+		setFlagShowCCDCenter(settings->value("show_ccd_center", true).toBool());
 		setFlagAutoLimitMagnitude(settings->value("autolimit_stellar_magnitude", true).toBool());
 		flagLimitStarsOculars=settings->value("limit_stellar_magnitude_oculars", false).toBool();
 		magLimitStarsOculars=settings->value("limit_stellar_magnitude_oculars_val", 12.).toDouble();
-		connect(this, SIGNAL(flagAutoLimitMagnitudeChanged(bool)), this, SLOT(handleAutoLimitToggle(bool))); // only after first initialisation!
+		connect(this, &Oculars::flagAutoLimitMagnitudeChanged, this, &Oculars::handleAutoLimitToggle); // only after first initialisation!
 		setFlagInitFovUsage(settings->value("use_initial_fov", false).toBool());
 		setFlagInitDirectionUsage(settings->value("use_initial_direction", false).toBool());
 		setFlagUseSemiTransparency(settings->value("use_semi_transparency", false).toBool());
@@ -695,13 +697,13 @@ void Oculars::init()
 	// enforce check existence of reticle for the current eyepiece
 	updateOcularReticle();
 
-	connect(&StelApp::getInstance(), SIGNAL(languageChanged()), this, SLOT(retranslateGui()));
-	connect(this, SIGNAL(selectedOcularChanged(int)), this, SLOT(updateOcularReticle()));
+	connect(&StelApp::getInstance(), &StelApp::languageChanged, this, &Oculars::retranslateGui);
+	connect(this, &Oculars::selectedOcularChanged, this, &Oculars::updateOcularReticle);
 	StelCore *core = StelApp::getInstance().getCore();
 	StelSkyDrawer *skyDrawer = core->getSkyDrawer();
-	connect(skyDrawer, SIGNAL(flagStarMagnitudeLimitChanged(bool)), this, SLOT(handleStarMagLimitToggle(bool)));
+	connect(skyDrawer, &StelSkyDrawer::flagStarMagnitudeLimitChanged, this, &Oculars::handleStarMagLimitToggle);
 	StelObjectMgr* objectMgr = GETSTELMODULE(StelObjectMgr);
-	connect(objectMgr, SIGNAL(selectedObjectChanged(StelModule::StelModuleSelectAction)), this, SLOT(updateLatestSelectedSSO()));
+	connect(objectMgr, &StelObjectMgr::selectedObjectChanged, this, &Oculars::updateLatestSelectedSSO);
 }
 
 void Oculars::determineMaxEyepieceAngle()
@@ -843,7 +845,7 @@ void Oculars::updateOcularReticle(void)
 	{
 		StelTextureMgr& manager = StelApp::getInstance().getTextureManager();
 		//Load OpenGL textures
-		StelTexture::StelTextureParams params;
+		StelTexture::Params params;
 		params.generateMipmaps = true;
 		reticleTexture = manager.createTexture(reticleTexturePath, params);
 	}
@@ -1137,8 +1139,13 @@ void Oculars::displayPopupMenu()
 		// we will also show the telescopes.
 		if (!oculars.isEmpty())
 		{
-			popup->addAction(q_("&Previous ocular"), this, SLOT(decrementOcularIndex()));
-			popup->addAction(q_("&Next ocular"), this, SLOT(incrementOcularIndex()));
+			QAction* action;
+			action = popup->addAction(q_("&Previous ocular"));
+			connect(action, &QAction::triggered, this, &Oculars::decrementOcularIndex);
+
+			action = popup->addAction(q_("&Next ocular"));
+			connect(action, &QAction::triggered, this, &Oculars::incrementOcularIndex);
+
 			QMenu* submenu = new QMenu(q_("Select &ocular"), popup);
 			int availableOcularCount = 0;
 			for (int index = 0; index < oculars.count(); ++index)
@@ -1185,7 +1192,7 @@ void Oculars::displayPopupMenu()
 		QAction* action = popup->addAction(q_("Toggle &crosshair"));
 		action->setCheckable(true);
 		action->setChecked(flagShowCrosshairs);
-		connect(action, SIGNAL(toggled(bool)), actionShowCrosshairs, SLOT(setChecked(bool)));
+		connect(action, &QAction::toggled, actionShowCrosshairs, &StelAction::setChecked);
 #endif
 	}
 	else
@@ -1197,7 +1204,7 @@ void Oculars::displayPopupMenu()
 		QAction* action = new QAction(q_("Configure &Oculars"), popup);
 		action->setCheckable(true);
 		action->setChecked(ocularDialog->visible());
-		connect(action, SIGNAL(triggered(bool)), ocularDialog, SLOT(setVisible(bool)));
+		connect(action, &QAction::triggered, ocularDialog, &OcularDialog::setVisible);
 		popup->addAction(action);
 		popup->addSeparator();
 
@@ -1206,7 +1213,7 @@ void Oculars::displayPopupMenu()
 			QAction* action = popup->addAction(q_("Toggle &CCD"));
 			action->setCheckable(true);
 			action->setChecked(flagShowCCD);
-			connect(action, SIGNAL(toggled(bool)), actionShowSensor, SLOT(setChecked(bool)));
+			connect(action, &QAction::toggled, actionShowSensor, &StelAction::setChecked);
 		}
 		
 		if (!flagShowCCD)
@@ -1214,15 +1221,20 @@ void Oculars::displayPopupMenu()
 			QAction* action = popup->addAction(q_("Toggle &Telrad"));
 			action->setCheckable(true);
 			action->setChecked(flagShowTelrad);
-			connect(action, SIGNAL(toggled(bool)), actionShowTelrad, SLOT(setChecked(bool)));
+			connect(action, &QAction::toggled, actionShowTelrad, &StelAction::setChecked);
 		}
 #endif
 
 		popup->addSeparator();
 		if (flagShowCCD && selectedCCDIndex > -1 && selectedTelescopeIndex > -1)
 		{
-			popup->addAction(q_("&Previous CCD"), this, SLOT(decrementCCDIndex()));
-			popup->addAction(q_("&Next CCD"), this, SLOT(incrementCCDIndex()));
+			QAction* action;
+			action = popup->addAction(q_("&Previous CCD"));
+			connect(action, &QAction::triggered, this, &Oculars::decrementCCDIndex);
+
+			action = popup->addAction(q_("&Next CCD"));
+			connect(action, &QAction::triggered, this, &Oculars::incrementCCDIndex);
+
 			QMenu* submenu = new QMenu(q_("&Select CCD"), popup);
 			for (int index = 0; index < ccds.count(); ++index)
 			{
@@ -1256,7 +1268,8 @@ void Oculars::displayPopupMenu()
 			submenu->addAction(QString("&9: +45") + QChar(0x00B0), submenu, [=](){rotateCCD(45);});
 			submenu->addAction(QString("&0: +90") + QChar(0x00B0), submenu, [=](){rotateCCD(90);});
 
-			submenu->addAction(q_("&Reset rotation"), this, SLOT(ccdRotationReset()));
+			action = submenu->addAction(q_("&Reset rotation"));
+			connect(action, &QAction::triggered, this, &Oculars::ccdRotationReset);
 			popup->addMenu(submenu);			
 			popup->addSeparator();
 		}
@@ -1609,10 +1622,10 @@ void Oculars::initializeActivationActions()
 		addAction(actionClockwisePrismName, ocularsGroup, actionClockwisePrismDescription, this, [=](){rotatePrism(angles.at(i));}, "");
 	}
 
-	connect(this, SIGNAL(selectedCCDChanged(int)),       this, SLOT(instrumentChanged()));	
-	connect(this, SIGNAL(selectedOcularChanged(int)),    this, SLOT(instrumentChanged()));
-	connect(this, SIGNAL(selectedTelescopeChanged(int)), this, SLOT(instrumentChanged()));	
-	connect(this, SIGNAL(selectedLensChanged(int)),      this, SLOT(instrumentChanged()));
+	connect(this, &Oculars::selectedCCDChanged,       this, &Oculars::instrumentChanged);
+	connect(this, &Oculars::selectedOcularChanged,    this, &Oculars::instrumentChanged);
+	connect(this, &Oculars::selectedTelescopeChanged, this, &Oculars::instrumentChanged);
+	connect(this, &Oculars::selectedLensChanged,      this, &Oculars::instrumentChanged);
 }
 
 bool Oculars::isBinocularDefined()
@@ -1961,20 +1974,23 @@ void Oculars::paintCCDBounds()
 		const double textRotationAngle = 180/M_PI * std::atan2(frameRightWinDir[1], frameRightWinDir[0]);
 		QTransform transform = QTransform().translate(centerScreen[0], centerScreen[1]).rotate(textRotationAngle);
 		QPoint a, b;
-		// draw cross at center
-		const int cross = qRound(10 * params.devicePixelsPerPixel); // use permanent size of cross (10px)
-		a = transform.map(QPoint(-cross, -cross));
-		b = transform.map(QPoint(cross, cross));
-		painter.drawLine2d(a.x(), a.y(), b.x(), b.y());
-		a = transform.map(QPoint(-cross, cross));
-		b = transform.map(QPoint(cross, -cross));
-		painter.drawLine2d(a.x(), a.y(), b.x(), b.y());
+		if (getFlagShowCCDCenter())
+		{
+			// draw cross at center
+			const int cross = qRound(10 * params.devicePixelsPerPixel); // use permanent size of cross (10px)
+			a = transform.map(QPoint(-cross, -cross));
+			b = transform.map(QPoint(cross, cross));
+			painter.drawLine2d(a.x(), a.y(), b.x(), b.y());
+			a = transform.map(QPoint(-cross, cross));
+			b = transform.map(QPoint(cross, -cross));
+			painter.drawLine2d(a.x(), a.y(), b.x(), b.y());
+		}
 		// calculate coordinates of the center and show it
 		Vec3d centerPosition;
 		equatProj->unProject(centerScreen[0], centerScreen[1], centerPosition);
 		double cx, cy;
 		QString cxt, cyt, coords;
-		bool withDecimalDegree = StelApp::getInstance().getFlagShowDecimalDegrees();
+		bool withDecimalDegree = StelApp::getInstance().getFlagUseDecDegreesCoords();
 		if (getFlagHorizontalCoordinates())
 		{
 			bool useSouthAzimuth = StelApp::getInstance().getFlagSouthAzimuthUsage();
@@ -2544,7 +2560,7 @@ void Oculars::unzoomOcular()
 		toggleLines(true);
 
 	StelApp::getInstance().getStelPropertyManager()->setStelPropertyValue("MilkyWay.saturation", milkyWaySaturation);
-	disconnect(skyDrawer, SIGNAL(customStarMagLimitChanged(double)), this, SLOT(setMagLimitStarsOcularsManual(double)));
+	disconnect(skyDrawer, &StelSkyDrawer::customStarMagLimitChanged, this, &Oculars::setMagLimitStarsOcularsManual);
 	// restore values, but keep current to enable toggling.
 	if (!getFlagAutoLimitMagnitude())
 	{
@@ -2743,7 +2759,8 @@ void Oculars::zoomOcular()
 	{
 		if (getFlagAutoLimitMagnitude())
 		{
-			disconnect(skyDrawer, SIGNAL(customStarMagLimitChanged(double)), this, SLOT(setMagLimitStarsOcularsManual(double))); // we want to keep the old manual value.
+			disconnect(skyDrawer, &StelSkyDrawer::customStarMagLimitChanged,
+			           this, &Oculars::setMagLimitStarsOcularsManual); // we want to keep the old manual value.
 			limitMag = computeLimitMagnitude(ocular, telescope);
 			// TODO: Is it really good to apply the star formula to DSO?
 			skyDrawer->setFlagNebulaMagnitudeLimit(true);
@@ -2754,7 +2771,8 @@ void Oculars::zoomOcular()
 		else
 		{	// It's possible that the user changes the custom magnitude while viewing, and then changes the ocular.
 			// Therefore we need a temporary connection.
-			connect(skyDrawer, SIGNAL(customStarMagLimitChanged(double)), this, SLOT(setMagLimitStarsOcularsManual(double)));
+			connect(skyDrawer, &StelSkyDrawer::customStarMagLimitChanged,
+			        this, &Oculars::setMagLimitStarsOcularsManual);
 		}
 		skyDrawer->setFlagStarMagnitudeLimit(true);
 	}
@@ -2794,10 +2812,17 @@ QMenu* Oculars::addLensSubmenu(QMenu* parent)
 	Q_ASSERT(parent);
 
 	QMenu *submenu = new QMenu(q_("&Lens"), parent);
-	submenu->addAction(q_("&Previous lens"), this, SLOT(decrementLensIndex()));
-	submenu->addAction(q_("&Next lens"), this, SLOT(incrementLensIndex()));
+	QAction* action;
+	action = submenu->addAction(q_("&Previous lens"));
+	connect(action, &QAction::triggered, this, &Oculars::decrementLensIndex);
+
+	action = submenu->addAction(q_("&Next lens"));
+	connect(action, &QAction::triggered, this, &Oculars::incrementLensIndex);
+
 	submenu->addSeparator();
-	submenu->addAction(q_("None"), this, SLOT(disableLens()));
+
+	action = submenu->addAction(q_("None"));
+	connect(action, &QAction::triggered, this, &Oculars::disableLens);
 
 	for (int index = 0; index < lenses.count(); ++index)
 	{
@@ -2825,8 +2850,14 @@ QMenu* Oculars::addTelescopeSubmenu(QMenu *parent)
 	Q_ASSERT(parent);
 
 	QMenu* submenu = new QMenu(q_("&Telescope"), parent);
-	submenu->addAction(q_("&Previous telescope"), this, SLOT(decrementTelescopeIndex()));
-	submenu->addAction(q_("&Next telescope"), this, SLOT(incrementTelescopeIndex()));
+
+	QAction* action;
+	action = submenu->addAction(q_("&Previous telescope"));
+	connect(action, &QAction::triggered, this, &Oculars::decrementTelescopeIndex);
+
+	action = submenu->addAction(q_("&Next telescope"));
+	connect(action, &QAction::triggered, this, &Oculars::incrementTelescopeIndex);
+
 	submenu->addSeparator();
 	for (int index = 0; index < telescopes.count(); ++index)
 	{
@@ -2874,6 +2905,19 @@ void Oculars::setFlagHorizontalCoordinates(const bool b)
 bool Oculars::getFlagHorizontalCoordinates() const
 {
 	return flagHorizontalCoordinates;
+}
+
+void Oculars::setFlagShowCCDCenter(const bool b)
+{
+	flagShowCCDCenter = b;
+	settings->setValue("show_ccd_center", b);
+	settings->sync();
+	emit flagShowCCDCenterChanged(b);
+}
+
+bool Oculars::getFlagShowCCDCenter() const
+{
+	return flagShowCCDCenter;
 }
 
 void Oculars::setFlagRequireSelection(const bool b)
@@ -3386,7 +3430,8 @@ void Oculars::handleAutoLimitToggle(bool on)
 		{
 			telescope = telescopes[selectedTelescopeIndex];
 		}
-		disconnect(skyDrawer, SIGNAL(customStarMagLimitChanged(double)), this, SLOT(setMagLimitStarsOcularsManual(double))); // keep the old manual value in config.
+		disconnect(skyDrawer, &StelSkyDrawer::customStarMagLimitChanged,
+		           this, &Oculars::setMagLimitStarsOcularsManual); // keep the old manual value in config.
 		double limitMag = computeLimitMagnitude(ocular, telescope);
 		// TODO: Is it really good to apply the star formula to DSO?
 		skyDrawer->setFlagNebulaMagnitudeLimit(true);
@@ -3396,7 +3441,8 @@ void Oculars::handleAutoLimitToggle(bool on)
 	}
 	else
 	{
-		connect(skyDrawer, SIGNAL(customStarMagLimitChanged(double)), this, SLOT(setMagLimitStarsOcularsManual(double)));
+		connect(skyDrawer, &StelSkyDrawer::customStarMagLimitChanged,
+		        this, &Oculars::setMagLimitStarsOcularsManual);
 		skyDrawer->setCustomStarMagnitudeLimit(magLimitStarsOculars);
 		skyDrawer->setFlagStarMagnitudeLimit(flagLimitStarsOculars);
 	}

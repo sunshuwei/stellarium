@@ -59,8 +59,8 @@ NebulaTextures::NebulaTextures()
 {
 	setObjectName("NebulaTextures");
 	configDialog = new NebulaTexturesDialog();
-	connect(StelApp::getInstance().getModule("StelSkyLayerMgr"),
-			SIGNAL(collectionLoaded()),configDialog,SLOT(initializeRefreshIfNeeded()));
+	const auto skyLayerMgr = GETSTELMODULE(StelSkyLayerMgr);
+	connect(skyLayerMgr, &StelSkyLayerMgr::collectionLoaded, configDialog, &NebulaTexturesDialog::initializeRefreshIfNeeded);
 }
 
 // Destructor for NebulaTextures, cleaning up resources if necessary.
@@ -99,8 +99,8 @@ void NebulaTextures::init()
 		if (gui != Q_NULLPTR)
 		{
 			StelButton* nebulaTexturesButton = new StelButton(Q_NULLPTR,
-				QPixmap(":/NebulaTextures/btNebulaTextures-on.png"),
-				QPixmap(":/NebulaTextures/btNebulaTextures-off.png"),
+				QPixmap(":/NebulaTextures/bt_NebulaTextures_On.png"),
+				QPixmap(":/NebulaTextures/bt_NebulaTextures_Off.png"),
 				QPixmap(":/graphicGui/miscGlow32x32.png"),
 				"actionShow_NebulaTextures",
 				false,
@@ -118,6 +118,7 @@ void NebulaTextures::init()
 // Draw method for the NebulaTextures module. Currently, it does nothing.
 void NebulaTextures::draw(StelCore* core)
 {
+	Q_UNUSED(core)
 }
 
 // Sets whether custom textures should be shown and refreshes the texture display.

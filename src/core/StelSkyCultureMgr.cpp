@@ -27,6 +27,8 @@
 #include "StelLocaleMgr.hpp"
 #include "ConstellationMgr.hpp"
 #include "Constellation.hpp"
+#include "AsterismMgr.hpp"
+#include "Asterism.hpp"
 #include "StelApp.hpp"
 
 #include <md4c-html.h>
@@ -39,8 +41,10 @@
 #include <QMap>
 #include <QMapIterator>
 #include <QDir>
+#include <QFile>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QJsonArray>
 #include <QRegularExpression>
 #include <QMetaEnum>
 
@@ -96,8 +100,38 @@ void StelSkyCultureMgr::applyStyleToMarkdown(QString& string)
 	} while(replaced);
 }
 
-QString StelSkyCultureMgr::markdownToHTML(QString input)
+QString StelSkyCultureMgr::markdownToHTML(QString input, bool preserveConstellationLinks)
 {
+	if (preserveConstellationLinks)
+	{
+		// Pre-process constellation links: [星座名称](constellation:星座英文名)
+		// Use custom protocol format to prevent QTextBrowser from auto-scrolling
+		static const QRegularExpression constellationLinkRe(R"(\[([^\]]+)\]\(constellation:([^\)]+)\))");
+		input.replace(constellationLinkRe, R"(<a href="stellarium://constellation/\2" class="constellation-link">\1</a>)");
+		
+		// Pre-process star links: [星名](star:HIP12345) or [星名](star:中文名)
+		static const QRegularExpression starLinkRe(R"(\[([^\]]+)\]\(star:([^\)]+)\))");
+		input.replace(starLinkRe, R"(<a href="stellarium://star/\2" class="star-link">\1</a>)");
+		
+		// Pre-process asterism links: [星群名称](asterism:星群ID)
+		static const QRegularExpression asterismLinkRe(R"(\[([^\]]+)\]\(asterism:([^\)]+)\))");
+		input.replace(asterismLinkRe, R"(<a href="stellarium://asterism/\2" class="asterism-link">\1</a>)");
+	}
+	else
+	{
+		// Convert to plain text to avoid display issues with the link format
+		static const QRegularExpression constellationLinkRe(R"(\[([^\]]+)\]\(constellation:[^\)]+\))");
+		input.replace(constellationLinkRe, R"(\1)");
+		
+		// Also convert star links to plain text
+		static const QRegularExpression starLinkRe(R"(\[([^\]]+)\]\(star:[^\)]+\))");
+		input.replace(starLinkRe, R"(\1)");
+		
+		// Also convert asterism links to plain text
+		static const QRegularExpression asterismLinkRe(R"(\[([^\]]+)\]\(asterism:[^\)]+\))");
+		input.replace(asterismLinkRe, R"(\1)");
+	}
+
 	const auto inputUTF8 = input.toStdString();
 
 	std::string outputUTF8;
@@ -163,11 +197,57 @@ StelSkyCultureMgr::~StelSkyCultureMgr()
 {
 }
 
+namespace
+{
+//! Sets the overall [begin, end] year span of a sky culture from the time properties of its
+//! territory.geojson polygon features. When no territory file or usable feature exists, the span
+//! defaults to the "unknown/present" sentinels.
+void deriveTimeSpanFromTerritory(const QString& cultureDir, int& beginTime, int& endTime)
+{
+	beginTime = StelSkyCulture::unknownBeginTime;
+	endTime   = StelSkyCulture::presentEndTime;
+
+	const QString filePath = StelFileMgr::findFile("skycultures/" + cultureDir + "/territory.geojson");
+	if (filePath.isEmpty()) return;
+
+	QFile file(filePath);
+	if (!file.open(QFile::ReadOnly)) return;
+
+	QJsonParseError error;
+	const auto jsonDoc = QJsonDocument::fromJson(file.readAll(), &error);
+	if (error.error != QJsonParseError::NoError || !jsonDoc.isObject()) return;
+
+	const auto features = jsonDoc.object().value("features").toArray();
+	bool found          = false;
+	for (const auto& feature : features)
+	{
+		const auto props = feature.toObject().value("properties").toObject();
+		const int featureBegin = props.value("beginTime").toInt(StelSkyCulture::unknownBeginTime);
+		const int featureEnd   = props.value("endTime").toInt(StelSkyCulture::presentEndTime);
+		if (!found)
+		{
+			beginTime = featureBegin;
+			endTime   = featureEnd;
+			found     = true;
+		}
+		else
+		{
+			beginTime = featureBegin < beginTime ? featureBegin : beginTime;
+			endTime   = featureEnd > endTime ? featureEnd : endTime;
+		}
+	}
+}
+} // anonymous namespace
+
 void StelSkyCultureMgr::makeCulturesList()
 {
 	QSet<QString> cultureDirNames = StelFileMgr::listContents("skycultures",StelFileMgr::Directory);
+	static const QRegularExpression backupDirectoryPattern(R"(\.bak[0-9]*$)");
 	for (const auto& dir : std::as_const(cultureDirNames))
 	{
+		if (backupDirectoryPattern.match(dir).hasMatch())
+			continue;
+
 		constexpr char indexFileName[] = "/index.json";
 		const QString filePath = StelFileMgr::findFile("skycultures/" + dir + indexFileName);
 		if (filePath.isEmpty())
@@ -221,8 +301,9 @@ void StelSkyCultureMgr::makeCulturesList()
 			culture.region = QJsonArray();
 			culture.region.append(data["region"]);
 		}
-		culture.beginTime = data["beginTime"].toInt();
-		culture.endTime = data["endTime"].toInt();
+		// The culture's time span is derived from its territory polygons (territory.geojson);
+		// any dates in index.json are intentionally ignored.
+		deriveTimeSpanFromTerritory(dir, culture.beginTime, culture.endTime);
 		if (data["constellations"].isArray())
 		{
 			culture.constellations = data["constellations"].toArray();
@@ -730,6 +811,45 @@ std::vector<std::pair<QString, QString>> StelSkyCultureMgr::getConstellationsDes
 	return descrMap;
 }
 
+std::vector<std::pair<QString, QString>> StelSkyCultureMgr::getAsterismsDescriptions(QString asterSection) const
+{
+	static const QRegularExpression startWithL5Section("^#####[^#]");
+	asterSection = asterSection.trimmed();
+	if (!asterSection.contains(startWithL5Section))
+	{
+		qDebug() << "StelSkyCultureMgr::getAsterismsDescriptions: bad format:" << asterSection;
+		return {};
+	}
+
+	static const QRegularExpression l5SectionNamePat("^[ \t]*#####[ \t]*([^#\n][^\n]*)$",
+	                                          QRegularExpression::MultilineOption);
+	std::vector<std::pair<QString/*asterism*/, QString/*description*/>> descrMap;
+	QString prevSectionName;
+	qsizetype prevBodyStartPos = -1;
+	for (auto it = l5SectionNamePat.globalMatch(asterSection); it.hasNext(); )
+	{
+		const auto match = it.next();
+		const auto sectionName = match.captured(1).trimmed();
+		const auto nameStartPos = match.capturedStart(0);
+		const auto bodyStartPos = match.capturedEnd(0);
+		if (!prevSectionName.isEmpty())
+		{
+			const auto sectionText = asterSection.mid(prevBodyStartPos, nameStartPos - prevBodyStartPos);
+			if (!sectionText.isEmpty())
+				descrMap.push_back({prevSectionName, sectionText});
+		}
+		prevBodyStartPos = bodyStartPos;
+		prevSectionName = sectionName;
+	}
+	if (prevBodyStartPos >= 0)
+	{
+		const auto sectionText = asterSection.mid(prevBodyStartPos);
+		if (!sectionText.isEmpty())
+			descrMap.push_back({prevSectionName, sectionText});
+	}
+	return descrMap;
+}
+
 QString StelSkyCultureMgr::convertMarkdownLevel2Section(const QString& markdown, const QString& sectionName,
                                                         const qsizetype bodyStartPos, const qsizetype bodyEndPos,
                                                         const StelTranslator& trans)
@@ -764,6 +884,27 @@ QString StelSkyCultureMgr::convertMarkdownLevel2Section(const QString& markdown,
 		return textTr;
 	}
 
+	if (textTr.isEmpty() && sectionName == "Asterisms")
+	{
+		const auto map = getAsterismsDescriptions(textEng);
+		if (map.empty()) return markdownToHTML(textEng);
+		const auto aMgr = GETSTELMODULE(AsterismMgr);
+		for (const auto& entry : map)
+		{
+			const auto asterEngName = entry.first;
+			const auto aster = aMgr->searchByNameI18n(asterEngName);
+			const auto asterName = aster ? aster->getNameI18n().trimmed() : asterEngName;
+			textTr += "<h4>" + asterName + "</h4>\n";
+			textTr += markdownToHTML(trans.qtranslate(entry.second.trimmed()));
+
+			if (aster)
+				reinterpret_cast<Asterism *>(aster.data())->setNarration(trans.qtranslate(entry.second.trimmed()));
+			else
+				qDebug() << "convertMarkdownLevel2Section: asterism not found: " << asterName;
+		}
+		return textTr;
+	}
+
 	if (textTr.isEmpty()) textTr = textEng;
 
 	if (sectionName.trimmed() == "References")
@@ -789,6 +930,7 @@ QString StelSkyCultureMgr::convertMarkdownLevel2SectionNarration(const QString& 
 							const qsizetype bodyStartPos, const qsizetype bodyEndPos,
 							const StelTranslator& trans)
 {
+	Q_UNUSED(sectionName)
 	//qDebug() << "=========convertMarkdownLevel2SectionNarration: " << sectionName;
 
 	auto textEng = markdown.mid(bodyStartPos, bodyEndPos - bodyStartPos);

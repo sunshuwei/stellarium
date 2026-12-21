@@ -20,6 +20,7 @@
 
 #include "AsterismMgr.hpp"
 #include "Asterism.hpp"
+#include "ConstellationMgr.hpp"
 #include "StarMgr.hpp"
 #include "StelApp.hpp"
 #include "StelProjector.hpp"
@@ -93,10 +94,9 @@ void AsterismMgr::init()
 
 	StelObjectMgr *objectManager = GETSTELMODULE(StelObjectMgr);
 	objectManager->registerStelObjectMgr(this);
-	connect(objectManager, SIGNAL(selectedObjectChanged(StelModule::StelModuleSelectAction)),
-			this, SLOT(selectedObjectChange(StelModule::StelModuleSelectAction)));
+	connect(objectManager, &StelObjectMgr::selectedObjectChanged, this, &AsterismMgr::selectedObjectChange);
 	StelApp *app = &StelApp::getInstance();
-	connect(app, SIGNAL(languageChanged()), this, SLOT(updateI18n()));
+	connect(app, &StelApp::languageChanged, this, &AsterismMgr::updateI18n);
 	connect(&app->getSkyCultureMgr(), &StelSkyCultureMgr::currentSkyCultureChanged, this, &AsterismMgr::updateSkyCulture);
 
 	QString displayGroup = N_("Display Options");
@@ -292,14 +292,26 @@ void AsterismMgr::draw(StelCore* core)
 	QFont font=QGuiApplication::font();
 	font.setPixelSize(fontSize);
 	sPainter.setFont(font);
+
+	// Bottom-to-top layer order: constellation boundaries (already drawn by
+	// ConstellationMgr::draw()), asterism lines, constellation lines,
+	// asterism labels, constellation labels.
 	drawLines(sPainter, core);
 	drawRayHelpers(sPainter, core);
+
+	ConstellationMgr* constellations = GETSTELMODULE(ConstellationMgr);
+	if (constellations)
+		constellations->drawLinesLayer(sPainter, core);
+
 	Vec3d vel(0.);
 	if (core->getUseAberration())
 	{
 		vel = core->getAberrationVec(core->getJDE());
 	}
 	drawNames(sPainter, vel);
+
+	if (constellations)
+		constellations->drawNamesLayer(sPainter, vel);
 }
 
 // Draw asterisms lines
@@ -771,8 +783,13 @@ void AsterismMgr::selectedObjectChange(StelModule::StelModuleSelectAction action
 	StelObjectMgr* omgr = GETSTELMODULE(StelObjectMgr);
 	Q_ASSERT(omgr);
 	const QList<StelObjectP> newSelected = omgr->getSelectedObject();
+	
+	// If nothing is selected, restore all asterisms
 	if (newSelected.empty())
+	{
+		setSelectedAsterism(nullptr);
 		return;
+	}
 
 	const QList<StelObjectP> newSelectedAsterisms = omgr->getSelectedObject("Asterism");
 	if (!newSelectedAsterisms.empty())

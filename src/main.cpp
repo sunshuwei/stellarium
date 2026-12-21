@@ -27,6 +27,7 @@
 #include "CLIProcessor.hpp"
 #include "StelIniParser.hpp"
 #include "StelUtils.hpp"
+#include "core/StelVersion.hpp"
 #ifdef ENABLE_SCRIPTING
 #include "StelScriptOutput.hpp"
 #endif
@@ -148,11 +149,16 @@ void clearCache()
 // Main stellarium procedure
 int main(int argc, char **argv)
 {
+#ifdef Q_OS_ANDROID
+	// adb logcat output already contains timestamps and log level, no need to add them to our emitted string
+	qSetMessagePattern("%{if-category}[%{category}] %{endif}%{message}");
+#else
 	qSetMessagePattern("[%{time process}][%{if-debug}DBG %{endif}"
 	                                     "%{if-info}INFO%{endif}"
 	                                     "%{if-warning}WARN%{endif}"
 	                                     "%{if-critical}CRIT%{endif}"
-	                                     "%{if-fatal}FATAL%{endif}] %{message}");
+	                                     "%{if-fatal}FATAL%{endif}]%{if-category} [%{category}]%{endif} %{message}");
+#endif
 	Q_INIT_RESOURCE(mainRes);
 #ifndef NO_GUI
 	Q_INIT_RESOURCE(guiRes);
@@ -188,6 +194,7 @@ int main(int argc, char **argv)
 	QCoreApplication::setApplicationVersion(StelUtils::getApplicationPublicVersion());
 	QCoreApplication::setOrganizationDomain("stellarium.org");
 	QCoreApplication::setOrganizationName("stellarium");
+	QGuiApplication::setDesktopFileName("org.stellarium.Stellarium");
 
 	QCoreApplication::setAttribute(Qt::AA_CompressHighFrequencyEvents);
 	// Support high DPI pixmaps and fonts
@@ -311,7 +318,7 @@ int main(int argc, char **argv)
 	int n=0;
 	for (const auto& i : StelFileMgr::getSearchPaths())
 	{
-		qInfo().noquote().nospace() << " [" << n << "]: " << QDir::toNativeSeparators(i);
+		qInfo().noquote().nospace() << "- [" << n << "]: " << QDir::toNativeSeparators(i);
 		++n;
 	}
 
@@ -477,14 +484,9 @@ int main(int argc, char **argv)
 
 	const auto virtSize = QSize(confSettings->value("video/screen_w", screenGeom.width()).toInt(),
 								confSettings->value("video/screen_h", screenGeom.height()).toInt());
-#ifdef Q_OS_WIN
-	const auto size = QSize(std::lround(virtSize.width()),
-				    std::lround(virtSize.height()));
-#else
 	const auto pixelRatio = qscreen->devicePixelRatio();
 	const auto size = QSize(std::lround(virtSize.width()/pixelRatio),
 				    std::lround(virtSize.height()/pixelRatio));
-#endif
 	mainWin.resize(size);
 
 	const bool fullscreen = confSettings->value("video/fullscreen", true).toBool();
@@ -496,22 +498,23 @@ int main(int argc, char **argv)
 		// the normal window. Therefore we crop the normal window to the
 		// screen area to ensure that the majority is not on another screen.
 		mainWin.setGeometry(mainWin.geometry() & screenGeom);
+		// This shows the window. Don't call mainWin.show() after this, or
+		// it will replace fullscreen with the platform default, which is
+		// "maximized" on Android, not "fullscreen".
+		// A notable difference is that in maximized state the notification
+		// bar overlap the app screen, absorbing taps and making it impossible
+		// to drag windows from there or select stars.
 		mainWin.setFullScreen(true);
 	}
 	else
 	{
 		const int x = confSettings->value("video/screen_x", 0).toInt();
 		const int y = confSettings->value("video/screen_y", 0).toInt();
-#ifdef Q_OS_WIN
-		mainWin.move(screenGeom.x() + x,
-			     screenGeom.y() + y);
-#else
 		mainWin.move(screenGeom.x() + x/pixelRatio,
 			     screenGeom.y() + y/pixelRatio);
-#endif
+		mainWin.show();
 	}
 
-	mainWin.show();
 	SplashScreen::finish(&mainWin);
 	qDebug() << "Max thread count (Global Pool): " << QThreadPool::globalInstance()->maxThreadCount();
 	// Share available cores with the TextureLoader and other jobs

@@ -1,7 +1,6 @@
 # This is the cmake config file for the RemoteControl plugin
-SET(REMOTECONTROL_VERSION "${VERSION}")
-ADD_DEFINITIONS(-DREMOTECONTROL_PLUGIN_VERSION="${REMOTECONTROL_VERSION}")
 ADD_DEFINITIONS(-DREMOTECONTROL_PLUGIN_LICENSE="GNU GPLv2 or later")
+# This plugin uses PACKAGE_VERSION from StelVersion.hpp, so no define for plugin version.
 SET(REMOTECONTROL_WEBROOT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/webroot/")
 ADD_DEFINITIONS(-DREMOTECONTROL_WEBROOT_PATH="${REMOTECONTROL_WEBROOT_PATH}")
 
@@ -34,6 +33,7 @@ INSTALL(DIRECTORY ${REMOTECONTROL_WEBROOT_PATH} DESTINATION ${SDATALOC}/webroot 
      PATTERN "*.gif"
      PATTERN "*.html"
      PATTERN "*.js"
+     PATTERN "*.yaml"
      PATTERN "*.css"
      PATTERN "*.eot"
      PATTERN "*.svg"
@@ -42,4 +42,5 @@ INSTALL(DIRECTORY ${REMOTECONTROL_WEBROOT_PATH} DESTINATION ${SDATALOC}/webroot 
      PATTERN "*.woff2"
      PATTERN "translate_files"
      PATTERN "*.ico"
+     PATTERN "*.txt"
 )

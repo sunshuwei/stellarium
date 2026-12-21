@@ -524,16 +524,11 @@ QString MeteorShower::getDesignation() const
 	return m_showerID;
 }
 
-Vec3f MeteorShower::getInfoColor(void) const
-{
-	return StelApp::getInstance().getVisionModeNight() ? Vec3f(0.6f, 0.0f, 0.0f) : Vec3f(1.0f, 1.0f, 1.0f);
-}
-
 QString MeteorShower::getInfoString(const StelCore* core, const InfoStringGroup& flags) const
 {
 	QString str, designation = getDesignation();
 	QTextStream oss(&str);
-	bool withDecimalDegree = StelApp::getInstance().getFlagShowDecimalDegrees();
+	bool withDecimalDegree = StelApp::getInstance().getFlagUseDecDegreesCoords();
 
 	const QMap<MeteorShower::Status, QString>mstMap={
 		{ ACTIVE_GENERIC, q_("generic data")},
@@ -805,6 +800,15 @@ QVariantMap MeteorShower::getInfoMap(const StelCore *core) const
 			}
 			map.insert("zhr-max", varStr);
 		}
+
+		static const double eclJ2000=GETSTELMODULE(SolarSystem)->getEarth()->getRotObliquity(2451545.0);
+
+		PlanetP sun = GETSTELMODULE(SolarSystem)->getSun();
+		double ra_equ, dec_equ, lambda, beta;
+		StelUtils::rectToSphe(&ra_equ,&dec_equ,sun->getJ2000EquatorialPos(core));
+		StelUtils::equToEcl(ra_equ, dec_equ, eclJ2000, &lambda, &beta);
+		if (lambda<0) lambda+=2.0*M_PI;
+		map.insert("solar_long_J2000", lambda*M_180_PI);
 	}
 
 	return map;

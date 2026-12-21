@@ -354,7 +354,7 @@ void Constellation::setNarration(const QString &narration)
 
 QString Constellation::getNarration(const StelCore *core, const InfoStringGroup &flags) const
 {
-	Q_UNUSED(flags)
+	Q_UNUSED(core) Q_UNUSED(flags)
 	const StelTranslator& trans = StelApp::getInstance().getLocaleMgr().getSkyCultureDescriptionsTranslator();
 
 	QString toBeSpoken=trans.qtranslate(narration);
@@ -592,10 +592,10 @@ QString Constellation::getInfoString(const StelCore *core, const InfoStringGroup
 	if (flags&ObjectType)
 		oss << QString("%1: <b>%2</b>").arg(q_("Type"), getObjectTypeI18n()) << "<br />";
 
-	oss << getSolarLunarInfoString(core, flags);
-
 	if (flags&Extra && !narration.isEmpty())
-		oss << QString("%1: ").arg(qc_("Legend", "constellation origin")) << StelUtils::wrapText(StelSkyCultureMgr::markdownToHTML(narration).remove(br).remove(img));
+		oss << QString("%1: ").arg(qc_("Legend", "constellation origin")) << StelUtils::wrapText(StelSkyCultureMgr::markdownToHTML(narration, false).remove(br).remove(img));
+
+	oss << getSolarLunarInfoString(core, flags);
 	postProcessInfoString(str, flags);
 
 	return str;

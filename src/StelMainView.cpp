@@ -59,11 +59,18 @@
 #include <QMessageBox>
 #include <QStandardPaths>
 #include <QStorageInfo>
+#ifdef Q_OS_ANDROID
+	#include "StelMovementMgr.hpp"
+	#include "StelObjectMgr.hpp"
+	#include <QGraphicsProxyWidget>
+	#include <QJniObject>
+	#include <QShortcut>
+#endif
 #ifdef Q_OS_WIN
-	#include <QPinchGesture>
 	#include <Windows.h>
 	#include <WinUser.h>
 #endif
+#include <QPinchGesture>
 #include <QOpenGLShader>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLFramebufferObject>
@@ -366,10 +373,6 @@ public:
 
 		setAcceptHoverEvents(true);
 
-#ifdef Q_OS_WIN
-		setAcceptTouchEvents(true);
-		grabGesture(Qt::PinchGesture);
-#endif
 		setAcceptedMouseButtons(Qt::LeftButton | Qt::RightButton | Qt::MiddleButton);
 		previousPaintTime = StelApp::getTotalRunTime();
 	}
@@ -497,57 +500,6 @@ protected:
 			mainView->thereWasAnEvent();
 	}
 
-	//*** Gesture and touch support, currently only for Windows
-#ifdef Q_OS_WIN
-	bool event(QEvent * e) override
-	{
-		bool r = false;
-		switch (e->type()){
-			case QEvent::TouchBegin:
-			case QEvent::TouchUpdate:
-			case QEvent::TouchEnd:
-			{
-				QTouchEvent *touchEvent = static_cast<QTouchEvent *>(e);
-				QList<QTouchEvent::TouchPoint> touchPoints = touchEvent->touchPoints();
-
-				if (touchPoints.count() == 1)
-					setAcceptedMouseButtons(Qt::LeftButton | Qt::RightButton | Qt::MiddleButton);
-
-				r = true;
-				break;
-			}
-			case QEvent::Gesture:
-				setAcceptedMouseButtons(Qt::NoButton);
-				r = gestureEvent(static_cast<QGestureEvent*>(e));
-				break;
-			default:
-				r = QGraphicsObject::event(e);
-		}
-		return r;
-	}
-
-private:
-	bool gestureEvent(QGestureEvent *event)
-	{
-		if (QGesture *pinch = event->gesture(Qt::PinchGesture))
-			pinchTriggered(static_cast<QPinchGesture *>(pinch));
-
-		return true;
-	}
-
-	void pinchTriggered(QPinchGesture *gesture)
-	{
-		QPinchGesture::ChangeFlags changeFlags = gesture->changeFlags();
-		if (changeFlags & QPinchGesture::ScaleFactorChanged) {
-			qreal zoom = gesture->scaleFactor();
-
-			if (zoom < 2 && zoom > 0.5){
-				StelApp::getInstance().handlePinch(zoom, true);
-			}
-		}
-	}
-#endif
-
 private:
 	//! Helper function to convert a QGraphicsSceneMouseEvent to a QMouseEvent suitable for StelApp consumption
 	QMouseEvent convertMouseEvent(QGraphicsSceneMouseEvent *event) const
@@ -646,6 +598,11 @@ StelMainView::StelMainView(QSettings* settings)
 	setAttribute(Qt::WA_OpaquePaintEvent);
 	setAttribute(Qt::WA_AcceptTouchEvents);
 	setAttribute(Qt::WA_TouchPadAcceptSingleTouchEvents);
+	// Register on the top-level view so Qt's pinch recognizer sees touch events before they are
+	// dispatched to child widgets and scene items. Those may leave TouchBegin unhandled to retain
+	// mouse synthesis for taps and drags, and consequently may not receive subsequent touch updates.
+	// Exclude child delivery from recognition to avoid processing events twice.
+	grabGesture(Qt::PinchGesture, Qt::DontStartGestureOnChildren);
 	setAutoFillBackground(false);
 	setMouseTracking(true);
 
@@ -654,11 +611,11 @@ StelMainView::StelMainView(QSettings* settings)
 	fpsTimer = new QTimer(this);
 	fpsTimer->setTimerType(Qt::PreciseTimer);
 	fpsTimer->setInterval(qRound(1000.f/minfps));
-	connect(fpsTimer,SIGNAL(timeout()),this,SLOT(fpsTimerUpdate()));
+	connect(fpsTimer, &QTimer::timeout, this, &StelMainView::fpsTimerUpdate);
 
 	cursorTimeoutTimer = new QTimer(this);
 	cursorTimeoutTimer->setSingleShot(true);
-	connect(cursorTimeoutTimer, SIGNAL(timeout()), this, SLOT(hideCursor()));
+	connect(cursorTimeoutTimer, &QTimer::timeout, this, &StelMainView::hideCursor);
 
 	// Can't create 2 StelMainView instances
 	Q_ASSERT(!singleton);
@@ -676,7 +633,7 @@ StelMainView::StelMainView(QSettings* settings)
 	setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	//because we only want child elements to have focus, we turn it off here
 	setFocusPolicy(Qt::NoFocus);
-	connect(this, SIGNAL(screenshotRequested()), this, SLOT(doScreenshot()));
+	connect(this, &StelMainView::screenshotRequested, this, &StelMainView::doScreenshot);
 
 #ifdef OPENGL_DEBUG_LOGGING
 	if (QApplication::testAttribute(Qt::AA_UseOpenGLES))
@@ -689,7 +646,7 @@ StelMainView::StelMainView(QSettings* settings)
 	else
 	{
 		glLogger = new QOpenGLDebugLogger(this);
-		connect(glLogger, SIGNAL(messageLogged(QOpenGLDebugMessage)), this, SLOT(logGLMessage(QOpenGLDebugMessage)));
+		connect(glLogger, &QOpenGLDebugLogger::messageLogged, this, &StelMainView::logGLMessage);
 	}
 #endif
 
@@ -701,6 +658,12 @@ StelMainView::StelMainView(QSettings* settings)
 	setScene(stelScene);
 	scene()->setItemIndexMethod(QGraphicsScene::NoIndex);
 	rootItem = new StelRootItem(this);
+
+#ifdef Q_OS_ANDROID
+	auto* back = new QShortcut(QKeySequence(Qt::Key_Back), this);
+	back->setAutoRepeat(false);
+	connect(back, &QShortcut::activated, this, &StelMainView::handleAndroidBack);
+#endif
 
 	// Workaround (see Bug #940638) Although we have already explicitly set
 	// LC_NUMERIC to "C" in main.cpp there seems to be a bug in OpenGL where
@@ -716,6 +679,55 @@ StelMainView::StelMainView(QSettings* settings)
     setRenderHint(QPainter::Antialiasing);
 }
 
+#ifdef Q_OS_ANDROID
+void StelMainView::handleAndroidBack()
+{
+	QGraphicsWidget* window = scene()->activeWindow();
+	if (!window)
+	{
+		// Without an active window, try to deselect the currently selected object, if any exists
+		if (StelApp::isInitialized() && StelApp::getInstance().getStelObjectMgr().getWasSelected())
+		{
+			StelApp::getInstance().getCore()->getMovementMgr()->deselection();
+			thereWasAnEvent();
+			return;
+		}
+
+		// So there's no selected object, let's go through inactive but visible windows and close the topmost one.
+		// The rectangular query respects stacking order even with NoIndex; the all-items overload ignores its sort order in that mode.
+		for (auto* item : scene()->items(scene()->itemsBoundingRect(), Qt::IntersectsItemBoundingRect, Qt::DescendingOrder))
+		{
+			if (item->isWindow() && item->isVisible())
+			{
+				window = static_cast<QGraphicsWidget*>(item);
+				break;
+			}
+		}
+	}
+	if (window)
+	{
+		// Close the embedded dialog so its rejected/visibleChanged signals are emitted.
+		const auto proxy = qobject_cast<QGraphicsProxyWidget*>(window);
+		if (proxy && proxy->widget())
+			proxy->widget()->close();
+		else
+			window->close();
+		thereWasAnEvent();
+		return;
+	}
+
+	using Android = QNativeInterface::QAndroidApplication;
+	Android::runOnAndroidMainThread([]
+	{
+		if (Android::isActivityContext())
+		{
+			QJniObject activity = Android::context();
+			activity.callMethod<jboolean>("moveTaskToBack", "(Z)Z", jboolean(JNI_TRUE));
+		}
+	});
+}
+#endif
+
 void StelMainView::resizeEvent(QResizeEvent* event)
 {
 	if(scene())
@@ -727,12 +739,40 @@ void StelMainView::resizeEvent(QResizeEvent* event)
 			guiItem->setGeometry(QRectF(0.0,0.0,sz.width(),sz.height()));
 		if (StelApp::isInitialized()  && !isFullScreen())
 		{
-			StelApp::immediateSave("video/screen_w", sz.width());
-			StelApp::immediateSave("video/screen_h", sz.height());
+			StelApp::immediateSave("video/screen_w", int(std::lround(sz.width() *devicePixelRatio())));
+			StelApp::immediateSave("video/screen_h", int(std::lround(sz.height()*devicePixelRatio())));
 		}
 		emit sizeChanged(sz);
 	}
 	QGraphicsView::resizeEvent(event);
+}
+
+bool StelMainView::event(QEvent* event)
+{
+	if (!StelApp::isInitialized())
+		return QGraphicsView::event(event);
+
+	if (event->type() == QEvent::Gesture)
+	{
+		const auto gestureEvent = static_cast<QGestureEvent*>(event);
+		if (const auto pinch = static_cast<QPinchGesture*>(gestureEvent->gesture(Qt::PinchGesture)))
+		{
+			const bool startedOrUpdated = pinch->state() == Qt::GestureStarted ||
+			                              pinch->state() == Qt::GestureUpdated;
+			if (startedOrUpdated && (pinch->changeFlags() & QPinchGesture::ScaleFactorChanged))
+			{
+				const qreal zoom = pinch->scaleFactor();
+				if (0.5 < zoom && zoom < 2)
+				{
+					StelApp::getInstance().handlePinch(zoom, true);
+					thereWasAnEvent();
+				}
+			}
+			gestureEvent->accept(pinch);
+			return true;
+		}
+	}
+	return QGraphicsView::event(event);
 }
 
 bool StelMainView::eventFilter(QObject *obj, QEvent *event)
@@ -875,7 +915,7 @@ void StelMainView::init()
 		else
 			qWarning()<<"Failed to initialize OpenGL debug logger";
 
-		connect(QOpenGLContext::currentContext(),SIGNAL(aboutToBeDestroyed()),this,SLOT(contextDestroyed()));
+		connect(QOpenGLContext::currentContext(), &QOpenGLContext::aboutToBeDestroyed, this, &StelMainView::contextDestroyed);
 		//for easier debugging, print the address of the main GL context
 		qDebug()<<"CurCtxPtr:"<<QOpenGLContext::currentContext();
 	}
@@ -963,7 +1003,7 @@ void StelMainView::init()
 	stelApp->setGui(gui);
 	stelApp->init(configuration);
 	//this makes sure the app knows how large the window is
-	connect(stelScene,SIGNAL(sceneRectChanged(QRectF)),stelApp,SLOT(glWindowHasBeenResized(QRectF)));
+	connect(stelScene, &StelGraphicsScene::sceneRectChanged, stelApp, &StelApp::glWindowHasBeenResized);
 #ifdef ENABLE_SPOUT
 	QObject::connect(stelScene, &StelGraphicsScene::sceneRectChanged, [&](const QRectF& rect)
 	{
@@ -1020,7 +1060,7 @@ void StelMainView::init()
 	StelGui* sgui = dynamic_cast<StelGui*>(stelApp->getGui());
 	if (sgui!=Q_NULLPTR)
 		setStyleSheet(sgui->getStelStyle().qtStyleSheet);
-	connect(stelApp, SIGNAL(visionNightModeChanged(bool)), this, SLOT(updateNightModeProperty(bool)));
+	connect(stelApp, &StelApp::visionNightModeChanged, this, &StelMainView::updateNightModeProperty);
 #endif
 
 	// I doubt this will have any effect on framerate, but may cause problems elsewhere?
@@ -1585,7 +1625,7 @@ void StelMainView::fpsTimerUpdate()
 	if(!updateQueued)
 	{
 		updateQueued = true;
-		QTimer::singleShot(0, glWidget, SLOT(update()));
+		QTimer::singleShot(0, glWidget, qOverload<>(&StelGLWidget::update));
 	}
 }
 
@@ -1620,19 +1660,15 @@ bool StelMainView::needsMaxFPS() const
 
 void StelMainView::moveEvent(QMoveEvent * event)
 {
-	const QPoint &pos=event->pos();
-
-	// We use the glWidget instead of the event, as we want the screen that shows most of the widget.
-	QWindow* win = glWidget->windowHandle();
-	if(win)
-	{
-		stelApp->setDevicePixelsPerPixel(win->devicePixelRatio());
-	}
+	const QPoint &pos=frameGeometry().topLeft(); // including frame! (Original event->pos() returns top-left of drawing area)
 
 	if (StelApp::isInitialized())
 	{
-		StelApp::immediateSave("video/screen_x", pos.x());
-		StelApp::immediateSave("video/screen_y", pos.y());
+		const qreal dpp = devicePixelRatio();
+		stelApp->setDevicePixelsPerPixel(dpp);
+
+		StelApp::immediateSave("video/screen_x", int(std::lround(pos.x()*dpp)));
+		StelApp::immediateSave("video/screen_y", int(std::lround(pos.y()*dpp)));
 	}
 }
 
@@ -1719,8 +1755,8 @@ void StelMainView::doScreenshot(void)
 	// First, image size:
 	glWidget->makeCurrent();
 	const auto pixelRatio = StelApp::getInstance().getDevicePixelsPerPixel();
-	int physImgWidth  = std::lround(stelScene->width() * pixelRatio);
-	int physImgHeight = std::lround(stelScene->height() * pixelRatio);
+	int physImgWidth  = int(stelScene->width() * pixelRatio);
+	int physImgHeight = int(stelScene->height() * pixelRatio);
 	bool nightModeWasEnabled=nightModeEffect->isEnabled();
 	nightModeEffect->setEnabled(false);
 	if (flagUseCustomScreenshotSize)
@@ -1784,8 +1820,8 @@ void StelMainView::doScreenshot(void)
 	StelProjector::StelProjectorParams pParams=core->getCurrentStelProjectorParams();
 	StelProjector::StelProjectorParams sParams=pParams;
 	//qCDebug(mainview) << "Screenshot Viewport: x" << pParams.viewportXywh[0] << "/y" << pParams.viewportXywh[1] << "/w" << pParams.viewportXywh[2] << "/h" << pParams.viewportXywh[3];
-	const auto virtImgWidth  = physImgWidth  / pixelRatio;
-	const auto virtImgHeight = physImgHeight / pixelRatio;
+	const auto virtImgWidth  = std::ceil(physImgWidth  / pixelRatio);
+	const auto virtImgHeight = std::ceil(physImgHeight / pixelRatio);
 	sParams.viewportXywh[2] = virtImgWidth;
 	sParams.viewportXywh[3] = virtImgHeight;
 

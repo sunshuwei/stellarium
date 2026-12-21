@@ -107,13 +107,14 @@ public:
 
 	//! Return a map like StelObject, but with a few extra tags:
 	// TODO: Describe the fields!
-	//! - status
+	//! - status (generic-data|confirmed-data|inactive)
 	//! - id
 	//! - type (translated string "meteor shower")
-	//! - speed (km/s)
-	//! - pop-idx (population index)
+	//! - velocity (km/s)
+	//! - population-index
 	//! - parent
-	//! - zhr-max (information string)
+	//! - zhr-max
+	//! - solar_long_J2000: Solar ecliptical longitude, J2000
 	QVariantMap getInfoMap(const StelCore *core) const override;
 	QString getType(void) const override { return METEORSHOWER_TYPE; }
 	QString getObjectType(void) const override { return N_("meteor shower"); }
@@ -123,7 +124,6 @@ public:
 	QString getNameI18n(void) const override	{ return q_(m_designation.trimmed()); }
 	Vec3d getJ2000EquatorialPos(const StelCore*) const override { return m_position; }
 	float getSelectPriority(const StelCore*) const override { return -4.0; }
-	Vec3f getInfoColor(void) const override;
 
 	//! @return approximate Julian day calculated from solar longitude (J2000)
 	static double JDfromSolarLongitude(double solarLong, int year);

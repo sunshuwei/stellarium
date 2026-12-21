@@ -258,6 +258,7 @@ star catalogs and also allows to hide or show additional buttons in
 the lower button bar. 
 
 \subsubsection{Customization of information displays}
+\label{sec:gui:configuration:extras:infoformat}
 The information display can be tweaked a bit with the options found in the GUI section ``Additional information settings''.
 
 \begin{description}
@@ -273,6 +274,7 @@ The information display can be tweaked a bit with the options found in the GUI s
 
 
 \subsubsection{Customization of button visibility on bottom toolbar}
+\label{sec:gui:configuration:extras:buttons}
 If your screen is too narrow to show all buttons
 or you simply don't need them because you prefer the keyboard shortcuts,
 you can choose your optimal setup. The selection of buttons is stored immediately. 
@@ -408,6 +410,19 @@ from touch-enabled devices like smartphones.
   By default Stellarium use black color.
 \end{description}
 
+\subsubsection{Toolbar position} \newFeature{26.3}
+The \emph{Toolbar location} drop-down in the Planetarium options section of the Tools tab lets you
+dock both toolbars to any of the four screen corners:
+\begin{description}
+\item[Bottom-left] Default position: tool button bar at the bottom, dialog button bar on the left.
+\item[Bottom-right] Tool button bar at the bottom, dialog button bar on the right.
+\item[Top-left] Tool button bar at the top, dialog button bar on the left. When the tool button bar is at the top,
+  the status row (location, FOV, date/time) moves below the buttons so it remains visible when
+  the bar is partially hidden.
+\item[Top-right] Tool button bar at the top, dialog button bar on the right.
+\end{description}
+The selection is saved as \key{toolbar\_corner} (integer 0--3) in the \texttt{[gui]} section.
+
 \paragraph{Multithreading} \label{sec:gui:configuration:tools:threads} 
 For every frame, the positions of all planets and minor bodies of the Solar system are computed. 
 Most of the other time between frame updates is needed for the actual frame drawing, 
@@ -483,7 +498,7 @@ print size in \mm\ is shown in the tooltip of the dpi spinner.
 for builds/platforms with Qt version less than 6.4.} You can select some speech engine, 
 then (hopefully) a list of voices for your user language becomes available from which you can choose. 
 You can influence pitch and speed (Rate) and balance volume against your system volume. 
-Then test the content of the text box with the \button{$\filledmedtriangleright$ Say}, or cut this off via \button{$\filledmedsquare$ Stop}.
+Then test the content of the text box with the \button{\speechplayicon{}Say}, or cut this off via \button{\speechstopicon{}Stop}.
 
 Speech output is available for data of the currently selected object. 
 In the Information tab (see \ref{sec:gui:configuration:info}), the right checkbox colums let you select 
@@ -494,7 +509,7 @@ The default hotkey for speech output is \key{Shift+R}. Pressing it another time 
 
 Also the long texts in the Landscape (see \ref{sec:gui:view:landscape}) and 
 Skyculture (\ref{sec:gui:view:skyculture}) tabs of the View Settings dialog can be narrated 
-with the \button{$\filledmedtriangleright$ Read text}/\button{$\filledmedsquare$ Stop} buttons 
+with the \button{\speechplayicon{}Read text}/\button{\speechstopicon{}Stop} buttons
 near the respective text boxes.
 
 \subsection{The Scripts Tab}
@@ -1391,6 +1406,15 @@ Fig.~\ref{fig:gui:AstroCalc:Ephemeris:PlanetOpposition}.
 
 It is only applicable for the outer planets, i.e. Mars through Neptune. The computation is quite intense, so showing 
 e.g. Neptune oppositions throughout its 165 year orbit might take a while if you're on a weak system.
+
+The time step \newFeature{26.4} \emph{Same azimuth and altitude} lists the moments when the object is at the same azimuth
+and altitude as at the current date and time. This helps to check in advance whether an event, e.g.\ a solar eclipse,
+can be seen from a particular spot: on any of these dates you can go there and see whether the object is hidden by
+buildings or terrain. Set the current date and time to the event, then choose the date range to search, e.g.\ the year
+before the event. The tolerance, i.e.\ the largest accepted distance from the current position, is set in the
+\guibutton[0.6]{0.1}{uibtTime.png}~\emph{Custom interval} window. For the Sun, the matches come in two groups per year
+of a few consecutive days each, one on each side of the solstice; those on the other side happen at a different time of day.
+Draw the ephemeris in horizontal coordinates to see the azimuth and altitude of each match.
 
 \subsection{The ``Risings, Transits, and Settings'' (RTS) Tab}
 \label{sec:gui:AstroCalc:RTS}

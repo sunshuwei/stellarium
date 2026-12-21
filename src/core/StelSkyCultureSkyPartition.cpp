@@ -22,6 +22,7 @@
 #include <QJsonArray>
 #include <QFont>
 #include <QFontMetrics>
+#include <limits>
 
 #include "StarMgr.hpp"
 #include "StelLocaleMgr.hpp"
@@ -40,7 +41,9 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
 	offset(0.0),
 	eclObl(0.0),
         offsetFromAries(0.0),
-        context()
+        context(),
+        labelLatitude(std::numeric_limits<double>::quiet_NaN()),
+        customOffset(std::numeric_limits<double>::quiet_NaN())
 {
 	// Parse defining centerline type
 	SkyLine::SKY_LINE_TYPE skylineType=SkyLine::ECLIPTIC_CULTURAL;
@@ -136,6 +139,7 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
 		name.pronounce = nameObj["pronounce"].toString();
 		name.transliteration = nameObj["transliteration"].toString();
 		name.translated = nameObj["english"].toString();
+		nameContext = nameObj["context"].toString();
 	}
 	else
 	{
@@ -161,6 +165,18 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
 		qWarning() << "No \"names\" array found in JSON data for zodiac or lunarSystem description";
 	}
 	Q_ASSERT(symbols.length() == names.length());
+
+	// Parse custom label latitude
+	if (json.contains("label_latitude") && json["label_latitude"].isDouble())
+	{
+		labelLatitude = json["label_latitude"].toDouble();
+	}
+
+	// Parse custom start offset (direct longitude offset)
+	if (json.contains("start_offset") && json["start_offset"].isDouble())
+	{
+		customOffset = json["start_offset"].toDouble();
+	}
 
 	if (json.contains("link"))
 	{
@@ -189,12 +205,50 @@ void StelSkyCultureSkyPartition::update(double deltaTime)
 	static StelCore *core=StelApp::getInstance().getCore();
 	static SolarSystem *solSys=GETSTELMODULE(SolarSystem);
 	eclObl = solSys->getEarth()->getRotObliquity(core->getJDE());
+	// The cultural offset is needed by the object info panel even if the partition lines are not drawn,
+	// therefore it must not be computed in draw() only.
+	updateOffsetFromAries();
 	centerLine->update(deltaTime);
+}
+
+// Compute the shift between the zero point of the coordinate axis (ecliptic longitude or RA of date)
+// and the zero point of the cultural scale.
+void StelSkyCultureSkyPartition::updateOffsetFromAries()
+{
+	static StelCore *core=StelApp::getInstance().getCore();
+	static StarMgr *starMgr=GETSTELMODULE(StarMgr);
+
+	// A direct offset given in the JSON file has priority.
+	if (!std::isnan(customOffset))
+	{
+		offsetFromAries = customOffset;
+		return;
+	}
+	// Only a single link star can define a shifted scale. Star-defined (Chinese mansions) or
+	// purely partition-based systems start at 0.
+	if (linkStars.length()!=1)
+		return;
+	const StelObjectP star=starMgr->searchHP(linkStars.first());
+	if (star.isNull())
+		return;
+
+	Vec3d pos=star->getEquinoxEquatorialPosAuto(core);
+	double ra, dec;
+	StelUtils::rectToSphe(&ra, &dec, pos);
+	if (frameType==StelCore::FrameObservercentricEclipticOfDate)
+	{
+		double lambda, beta;
+		StelUtils::equToEcl(ra, dec, eclObl, &lambda, &beta);
+		offsetFromAries=lambda*M_180_PI-offset;
+	}
+	else
+		offsetFromAries=ra*M_180_PI-offset;
 }
 
 
 void StelSkyCultureSkyPartition::draw(StelPainter& sPainter, const Vec3d &obsVelocity)
 {
+	Q_UNUSED(obsVelocity)
 	static StelSkyCultureMgr *scMgr=GETSTELMODULE(StelSkyCultureMgr);
 	static StarMgr *starMgr=GETSTELMODULE(StarMgr);
 	static StelCore *core=StelApp::getInstance().getCore();
@@ -208,23 +262,8 @@ void StelSkyCultureSkyPartition::draw(StelPainter& sPainter, const Vec3d &obsVel
 	const float yShift = vertFlipped ? -fontSize : 0.f;
 	const float screenScale = prj->getDevicePixelsPerPixel();
 
-	// If defined, find the necessary shift from single linkStar and offset
-	if (linkStars.length()==1)
-	{
-		const StelObjectP star=starMgr->searchHP(linkStars.first());
-		Vec3d pos=star->getEquinoxEquatorialPosAuto(core);
-		double ra, dec;
-		StelUtils::rectToSphe(&ra, &dec, pos);
-		if (frameType==StelCore::FrameObservercentricEclipticOfDate)
-		{
-			double lambda, beta;
-			Vec3d eclPos;
-			StelUtils::equToEcl(ra, dec, eclObl, &lambda, &beta);
-			offsetFromAries=lambda*M_180_PI-offset;
-		}
-		else
-			offsetFromAries=ra*M_180_PI-offset;
-	}
+	// If defined, find the necessary shift from single linkStar and offset, or use custom offset
+	updateOffsetFromAries();
 
 
 	if (linkStars.length()>1)
@@ -302,6 +341,14 @@ void StelSkyCultureSkyPartition::draw(StelPainter& sPainter, const Vec3d &obsVel
 	centerLine->setCulturalOffset(offsetFromAries);
 	centerLine->draw(sPainter, 1.f); // The second arg. is irrelevant, will be restored again in the caller...
 
+	// Helper function to get label latitude
+	auto getLabelLat = [this]() -> double {
+		if (!std::isnan(labelLatitude)) {
+			return labelLatitude * M_PI_180;
+		}
+		return (extent.at(0)<50. ? -extent.at(0)+0.2 : -10.) *M_PI_180;
+	};
+
 	// Symbols: At the beginning of the respective zone.
 	if (symbols.length() && linkStars.length()<2)
 	{
@@ -311,8 +358,7 @@ void StelSkyCultureSkyPartition::draw(StelPainter& sPainter, const Vec3d &obsVel
 			// To have tilted labels, we project a point 0.1deg from the actual label point and derive screen-based angle.
 			double lng  = (360./partitions[0]*i + offsetFromAries)*M_PI_180;
 			double lng1 = (360./partitions[0]*i + offsetFromAries + txtOffset)*M_PI_180;
-			// the displayed latitude is defined in the first LM.
-			double lat = (extent.at(0)<50. ? -extent.at(0)+0.2 : -10.) *M_PI_180;
+			double lat = getLabelLat();
 			Vec3d pos, pos1, scr, scr1;
 			StelUtils::spheToRect(lng, lat, pos);
 			StelUtils::spheToRect(lng1, lat, pos1);
@@ -338,7 +384,7 @@ void StelSkyCultureSkyPartition::draw(StelPainter& sPainter, const Vec3d &obsVel
 
 			//ra += 2.*M_PI_180; // push a bit into the mansion area. Problem: the narrow mansions...
 			double ra1 = ra+txtOffset*M_PI_180;
-			double dec1  = (extent.at(0)<50. ? -extent.at(0)+0.2 : -10.) *M_PI_180;
+			double dec1  = getLabelLat();
 			Vec3d pos, pos1, scr, scr1;
 			StelUtils::spheToRect(ra, dec1, pos);
 			StelUtils::spheToRect(ra1, dec1, pos1);
@@ -361,7 +407,7 @@ void StelSkyCultureSkyPartition::draw(StelPainter& sPainter, const Vec3d &obsVel
 			// To have tilted labels, we project a point 0.1deg from the actual label point and derive screen-based angle.
 			const double lng  = (360./partitions[0]*(double(i)+0.5) + offsetFromAries)*M_PI_180;
 			const double lng1 = (360./partitions[0]*(double(i)+0.5) + offsetFromAries+txtOffset)*M_PI_180;
-			const double lat  = (extent.at(0)<50. ? -extent.at(0)+0.2 : -10.) *M_PI_180;
+			const double lat  = getLabelLat();
 			Vec3d pos, pos1, scr, scr1;
 			StelUtils::spheToRect(lng, lat, pos);
 			StelUtils::spheToRect(lng1, lat, pos1);
@@ -387,7 +433,7 @@ void StelSkyCultureSkyPartition::draw(StelPainter& sPainter, const Vec3d &obsVel
 			StelUtils::rectToSphe(&ra, &dec, mid);
 
 			const double ra1 = ra+txtOffset*M_PI_180;
-			const double dec1  = (extent.at(0)<50. ? -extent.at(0)+0.2 : -10.) *M_PI_180;
+			const double dec1  = getLabelLat();
 			Vec3d pos, pos1, scr, scr1;
 			StelUtils::spheToRect(ra, dec1, pos);
 			StelUtils::spheToRect(ra1, dec1, pos1);
@@ -450,6 +496,7 @@ void StelSkyCultureSkyPartition::drawCap(StelPainter &sPainter, const SphericalC
 
 void StelSkyCultureSkyPartition::drawMansionCap(StelPainter &sPainter, const SphericalCap& viewPortSphericalCap, double latDeg, double lon1, double lon2) const
 {
+	Q_UNUSED(viewPortSphericalCap)
 	const double lat=latDeg*M_PI_180;
 	SphericalCap declinationCap(Vec3d(0.,0.,1.), std::sin(lat));
 	const Vec3d rotCenter(0,0,declinationCap.d);
@@ -475,21 +522,21 @@ void StelSkyCultureSkyPartition::updateI18n()
 	const StelTranslator& trans = StelApp::getInstance().getLocaleMgr().getSkyTranslator();
 
 	// The name of the system
-	name.translatedI18n = trans.tryQtranslate(name.translated, context);
+	name.translatedI18n = trans.tryQtranslate(name.translated, nameContext);
 	if (name.translatedI18n.isEmpty())
 	{
-		if (context.isEmpty())
+		if (nameContext.isEmpty())
 			name.translatedI18n = q_(name.translated);
 		else
-			name.translatedI18n = qc_(name.translated, context);
+			name.translatedI18n = qc_(name.translated, nameContext);
 	}
-	name.pronounceI18n = trans.tryQtranslate(name.pronounce, context);
+	name.pronounceI18n = trans.tryQtranslate(name.pronounce, nameContext);
 	if (name.pronounceI18n.isEmpty())
 	{
-		if (context.isEmpty())
+		if (nameContext.isEmpty())
 			name.pronounceI18n = q_(name.pronounce);
 		else
-			name.pronounceI18n = qc_(name.pronounce, context);
+			name.pronounceI18n = qc_(name.pronounce, nameContext);
 	}
 
 	// names array
@@ -586,34 +633,63 @@ QString StelSkyCultureSkyPartition::getLongitudeCoordinate(Vec3d &eqPos, bool na
 	}
 	else
 	{
-		// We only know Chinese mansions here. Provide Mansion symbol+name. So far I don't know any further subdivision.
-		static StarMgr *starMgr=GETSTELMODULE(StarMgr);
-		static StelCore *core=StelApp::getInstance().getCore();
-
+		// Equatorial coordinate system
 		const double raDeg=StelUtils::fmodpos(ra*M_180_PI, 360.); // object RA of date, degrees
-		const Vec3d starPos0=starMgr->searchHP(linkStars.at(0))->getEquinoxEquatorialPos(core);
-		double raStar0, decStar0;
-		StelUtils::rectToSphe(&raStar0, &decStar0, starPos0); // start of mansion 0.
-		const double raDeg0=StelUtils::fmodpos(raStar0*M_180_PI, 360.); // start RA of mansion 0, date, degrees
-		const double lngInMansions=StelUtils::fmodpos(raDeg-raDeg0, 360.); // object's 'longitude' counted from the start of mansion 0 along the equator, degrees.
 
-		int mansion=0;
-		while (mansion<linkStars.length()-1)
+		if (!linkStars.isEmpty())
 		{
-			int nextStarIdx=StelUtils::imod(mansion+1, 28);
-			Vec3d starPos=starMgr->searchHP(linkStars.at(nextStarIdx))->getEquinoxEquatorialPos(core);
-			double raStar, decStar;
-			StelUtils::rectToSphe(&raStar, &decStar, starPos); // start of next mansion.
-			double lngNxtMansion=StelUtils::fmodpos(raStar*M_180_PI-raDeg0, 360.);
-			if (lngNxtMansion>lngInMansions)
-				break;
-			++mansion;
-		}
-		QString mnName=scMgr->createCulturalLabel(names.at(mansion), scMgr->getScreenLabelStyle(), names.at(mansion).getOneIdentifier(narration));
+			// Chinese mansions with defining stars
+			static StarMgr *starMgr=GETSTELMODULE(StarMgr);
+			static StelCore *core=StelApp::getInstance().getCore();
 
-		if (narration)
-			return names.at(mansion).getOneIdentifier(narration);
+			const Vec3d starPos0=starMgr->searchHP(linkStars.at(0))->getEquinoxEquatorialPos(core);
+			double raStar0, decStar0;
+			StelUtils::rectToSphe(&raStar0, &decStar0, starPos0); // start of mansion 0.
+			const double raDeg0=StelUtils::fmodpos(raStar0*M_180_PI, 360.); // start RA of mansion 0, date, degrees
+			const double lngInMansions=StelUtils::fmodpos(raDeg-raDeg0, 360.); // object's 'longitude' counted from the start of mansion 0 along the equator, degrees.
+
+			int mansion=0;
+			while (mansion<linkStars.length()-1)
+			{
+				int nextStarIdx=StelUtils::imod(mansion+1, 28);
+				Vec3d starPos=starMgr->searchHP(linkStars.at(nextStarIdx))->getEquinoxEquatorialPos(core);
+				double raStar, decStar;
+				StelUtils::rectToSphe(&raStar, &decStar, starPos); // start of next mansion.
+				double lngNxtMansion=StelUtils::fmodpos(raStar*M_180_PI-raDeg0, 360.);
+				if (lngNxtMansion>lngInMansions)
+					break;
+				++mansion;
+			}
+			QString mnName=scMgr->createCulturalLabel(names.at(mansion), scMgr->getScreenLabelStyle(), names.at(mansion).getOneIdentifier(narration));
+
+			if (narration)
+				return names.at(mansion).getOneIdentifier(narration);
+			else
+				return QString("%1 - %2").arg(symbols.at(mansion), mnName);
+		}
+		else if (!partitions.isEmpty())
+		{
+			// Equatorial system defined by partitions (e.g., Chinese Jupiter Stations)
+			const double widthOfSign=(360./partitions.at(0));
+			// Like in the ecliptical branch, the cultural zero point (start_offset or link star) must be applied.
+			const double cultureRa=StelUtils::fmodpos(raDeg-offsetFromAries, 360.); // degrees from zero point of cultural scale
+			int sign=int(floor(cultureRa/widthOfSign));
+			sign=StelUtils::imod(sign, partitions.at(0)); // ensure within range
+			
+			if (narration)
+				return names.at(sign).getOneIdentifier(narration);
+			else
+				return QString("%1 - %2").arg(symbols.at(sign), names.at(sign).native);
+		}
 		else
-			return QString("%1 - %2").arg(symbols.at(mansion), mnName);
+		{
+			static bool reported=false;
+			if (!reported)
+			{
+				qWarning() << "No defining stars or partitions found for equatorial sky partition " << name.translated;
+				reported=true;
+			}
+			return QString();
+		}
 	}
 }

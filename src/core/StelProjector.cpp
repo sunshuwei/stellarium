@@ -90,13 +90,13 @@ QByteArray StelProjector::Mat4dTransform::getForwardTransformShader() const
 {
 	return 1+R"(
 #line 1 104
-uniform mat4 PROJECTOR_vertexToAltAzPosMatrix;
-uniform mat4 PROJECTOR_modelViewMatrix;
-vec3 modelViewForwardTransform(highp vec3 v)
+uniform highp mat4 PROJECTOR_vertexToAltAzPosMatrix;
+uniform highp mat4 PROJECTOR_modelViewMatrix;
+highp vec3 modelViewForwardTransform(highp vec3 v)
 {
 	return (PROJECTOR_modelViewMatrix * vec4(v,1)).xyz;
 }
-vec3 vertexToAltAzPos(highp vec3 v)
+highp vec3 vertexToAltAzPos(highp vec3 v)
 {
 	return (PROJECTOR_vertexToAltAzPosMatrix * vec4(v,1)).xyz;
 }
@@ -114,13 +114,13 @@ QByteArray StelProjector::Mat4dTransform::getBackwardTransformShader() const
 {
 	return 1+R"(
 #line 1 105
-uniform mat4 PROJECTOR_modelViewMatrixInverse;
-uniform mat4 PROJECTOR_worldPosToAltAzPosMatrix;
-vec3 modelViewBackwardTransform(vec3 worldPos)
+uniform highp mat4 PROJECTOR_modelViewMatrixInverse;
+uniform highp mat4 PROJECTOR_worldPosToAltAzPosMatrix;
+highp vec3 modelViewBackwardTransform(highp vec3 worldPos)
 {
 	return (PROJECTOR_modelViewMatrixInverse * vec4(worldPos,1)).xyz;
 }
-vec3 worldPosToAltAzPos(vec3 worldPos)
+highp vec3 worldPosToAltAzPos(highp vec3 worldPos)
 {
 	return (PROJECTOR_worldPosToAltAzPosMatrix * vec4(worldPos,1)).xyz;
 }
@@ -169,7 +169,7 @@ void StelProjector::init(const StelProjectorParams& params)
 	flipHorz = params.flipHorz ? -1.f : 1.f;
 	flipVert = params.flipVert ? -1.f : 1.f;
 	viewportFovDiameter = params.viewportFovDiameter * devicePixelsPerPixel;
-	pixelPerRad = 0.5f * static_cast<float>(viewportFovDiameter) / fovToViewScalingFactor(params.fov*(static_cast<float>(M_PI/360.)));
+	pixelPerRad = 0.5f * static_cast<float>(viewportFovDiameter) / fovToViewScalingFactor(M_PIf/360.f * params.fov);
 	widthStretch = params.widthStretch;
 	computeBoundingCap();
 }
@@ -269,7 +269,7 @@ SphericalRegionP StelProjector::getViewportConvexPolygon(float marginX, float ma
 	{
 		// Special case for handling degenerated cases, use full sky.
 		//qDebug() << "!ok";
-		return SphericalRegionP(reinterpret_cast<SphericalRegion*>(new AllSkySphericalRegion()));
+		return SphericalRegionP(new AllSkySphericalRegion());
 	}
 	e0.normalize();
 	e1.normalize();
@@ -317,7 +317,7 @@ float StelProjector::getScreenScale() const
 
 //! Get the current FOV diameter in degrees
 float StelProjector::getFov() const {
-	return 360.f/static_cast<float>(M_PI)*viewScalingFactorToFov(0.5f*static_cast<float>(viewportFovDiameter)/pixelPerRad);
+	return 360.f/M_PIf*viewScalingFactorToFov(0.5f*static_cast<float>(viewportFovDiameter)/pixelPerRad);
 }
 
 //! Get whether front faces need to be oriented in the clockwise direction

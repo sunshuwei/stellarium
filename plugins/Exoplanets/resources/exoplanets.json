@@ -18,10 +18,17 @@
 					"discovered": 2000,
 					"detectionMethod": "Radial Velocity, Astrometry",
 					"planetName": "b"
+				},
+				{
+					"period": 8.1127,
+					"eccentricity": 0.18,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "c"
 				}
 			],
 			"distance": 32.56,
-			"stype": "G5 IV",
+			"stype": "G5IV",
 			"smass": 1.13,
 			"smetal": 0.1,
 			"Vmag": 6.29,
@@ -36,7 +43,7 @@
 			"exoplanets":
 			[
 				{
-					"period": 4.4,
+					"period": 4.36305,
 					"semiAxis": 0.054,
 					"eccentricity": 0.376,
 					"discovered": 2022,
@@ -381,6 +388,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 1.8,
 					"period": 258.19,
 					"semiAxis": 0.81,
 					"eccentricity": 0.233,
@@ -390,6 +398,7 @@
 					"planetName": "b"
 				},
 				{
+					"mass": 1.9,
 					"period": 5000.0,
 					"semiAxis": 5.8,
 					"eccentricity": 0.12,
@@ -1619,6 +1628,33 @@
 			"RA": "20h26m15.8s",
 			"DE": "-29d43m13s"
 		},
+		"2MASS J2057+1406":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 36.09,
+					"period": 281.89,
+					"semiAxis": 0.75,
+					"eccentricity": 0.313,
+					"inclination": 57.15,
+					"angleDistance": 0.00037,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 110.13,
+			"stype": "K4V",
+			"smass": 0.689,
+			"smetal": -0.27,
+			"Vmag": 12.26,
+			"sradius": 0.687,
+			"effectiveTemp": 4590.0,
+			"starAltNames": "2MASS J20570943+1406590, Gaia DR3 1761619456801656064",
+			"RA": "20h57m9.4s",
+			"DE": "+14d6m58.9s"
+		},
 		"2MASS J2140+1625":
 		{
 			"exoplanets":
@@ -1830,6 +1866,30 @@
 			"starAltNames": "HD 113996",
 			"RA": "13h7m11s",
 			"DE": "+27d37m29s"
+		},
+		"41 Her A":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 9.5,
+					"period": 5858.25,
+					"semiAxis": 6.4,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity, Astrometry",
+					"planetName": "a"
+				}
+			],
+			"distance": 43.9,
+			"stype": "G8IV",
+			"smass": 1.09,
+			"smetal": -0.27,
+			"Vmag": 6.56,
+			"sradius": 2.82,
+			"effectiveTemp": 5100.0,
+			"starAltNames": "HD 151090, HIP 81991",
+			"RA": "16h44m59.9s",
+			"DE": "+6d5m17.3s"
 		},
 		"44 UMa":
 		{
@@ -2072,12 +2132,12 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.47,
-					"radius": 1.9,
-					"period": 4.2308,
+					"mass": 0.61,
+					"radius": 1.2,
+					"period": 4.2307966,
 					"semiAxis": 0.052,
 					"eccentricity": 0.0069,
-					"inclination": 80.0,
+					"inclination": 80.9,
 					"angleDistance": 0.003537,
 					"discovered": 1995,
 					"detectionMethod": "Radial Velocity",
@@ -2085,8 +2145,8 @@
 					"planetName": "b"
 				},
 				{
-					"mass": 70.0,
-					"semiAxis": 44.0,
+					"mass": 10.0,
+					"semiAxis": 37.0,
 					"discovered": 2011,
 					"detectionMethod": "Imaging, Astrometry",
 					"planetName": "c"
@@ -2144,10 +2204,10 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.84,
-					"period": 14.65314,
-					"semiAxis": 0.11339,
-					"eccentricity": 0.0023,
+					"mass": 0.868,
+					"period": 14.651552,
+					"semiAxis": 0.118,
+					"eccentricity": 0.0029,
 					"inclination": 89.73,
 					"angleDistance": 0.009303,
 					"discovered": 1996,
@@ -2155,18 +2215,18 @@
 					"planetName": "a"
 				},
 				{
-					"period": 44.373,
-					"semiAxis": 0.23735,
-					"eccentricity": 0.072,
+					"period": 44.3936,
+					"semiAxis": 0.247,
+					"eccentricity": 0.088,
 					"angleDistance": 0.019473,
 					"discovered": 2002,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "a"
 				},
 				{
-					"period": 5574.2,
-					"semiAxis": 5.446,
-					"eccentricity": 0.0269,
+					"period": 4799.0,
+					"semiAxis": 5.6,
+					"eccentricity": 0.0913,
 					"angleDistance": 0.466775,
 					"discovered": 2002,
 					"detectionMethod": "Radial Velocity",
@@ -2174,10 +2234,10 @@
 				},
 				{
 					"mass": 0.02703,
-					"radius": 0.1737,
-					"period": 0.7365478,
-					"semiAxis": 0.015439,
-					"eccentricity": 0.028,
+					"radius": 0.16558,
+					"period": 0.736546,
+					"semiAxis": 0.016,
+					"eccentricity": 0.01,
 					"inclination": 90.36,
 					"angleDistance": 0.001264,
 					"discovered": 2004,
@@ -2185,9 +2245,9 @@
 					"planetName": "a"
 				},
 				{
-					"period": 260.91,
-					"semiAxis": 0.7733,
-					"eccentricity": 0.08,
+					"period": 260.58,
+					"semiAxis": 0.802,
+					"eccentricity": 0.063,
 					"angleDistance": 0.06329,
 					"discovered": 2007,
 					"detectionMethod": "Radial Velocity",
@@ -2267,6 +2327,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 0.052,
 					"period": 4.215,
 					"semiAxis": 0.050201,
 					"eccentricity": 0.12,
@@ -2276,6 +2337,7 @@
 					"planetName": "b"
 				},
 				{
+					"mass": 0.021,
 					"period": 38.021,
 					"semiAxis": 0.2175,
 					"eccentricity": 0.14,
@@ -2334,6 +2396,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 8.0,
 					"period": 116.67,
 					"semiAxis": 0.48,
 					"eccentricity": 0.43,
@@ -2920,6 +2983,28 @@
 			"RA": "20h29m17s",
 			"DE": "-43d40m20s"
 		},
+		"ASKAP J1745-5051":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 52.0,
+					"period": 0.057,
+					"semiAxis": 0.00275,
+					"discovered": 2026,
+					"detectionMethod": "Other",
+					"planetName": "b"
+				}
+			],
+			"distance": 322.0,
+			"stype": "DA",
+			"smass": 0.8,
+			"sradius": 0.012,
+			"effectiveTemp": 14500.0,
+			"starAltNames": "Gaia DR3 5946454415417964032",
+			"RA": "17h45m0s",
+			"DE": "-50d51m0s"
+		},
 		"AT2021uey":
 		{
 			"exoplanets":
@@ -3079,6 +3164,30 @@
 			"effectiveTemp": 5142.0,
 			"RA": "23h10m51s",
 			"DE": "0d24m35s"
+		},
+		"BD+01 299":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 58.78,
+					"semiAxis": 1206.0,
+					"angleDistance": 31.0,
+					"discovered": 2016,
+					"detectionMethod": "Imaging",
+					"planetName": "b"
+				}
+			],
+			"distance": 38.91,
+			"stype": "K4.5V",
+			"smass": 0.69,
+			"smetal": -0.5,
+			"Vmag": 10.2,
+			"sradius": 0.727,
+			"effectiveTemp": 4435.0,
+			"starAltNames": "HIP 7794",
+			"RA": "1h40m17.9s",
+			"DE": "+1d51m21.4s"
 		},
 		"BD+03 2562":
 		{
@@ -3440,25 +3549,25 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.07,
-					"radius": 0.23,
-					"period": 41.6855,
-					"semiAxis": 0.241,
+					"mass": 0.0164,
+					"radius": 0.1989,
+					"period": 41.68547,
+					"semiAxis": 0.2226,
 					"eccentricity": 0.0,
-					"inclination": 89.55,
+					"inclination": 89.35,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
 			"distance": 180.39,
-			"stype": "G",
-			"smass": 1.67,
-			"smetal": -0.15,
-			"Vmag": 11.0,
-			"sradius": 1.08,
-			"effectiveTemp": 5766.0,
-			"starAltNames": "2MASS 03343623+2035574, 2MASS J03343623+2035574, EPIC 210848071, K2-56, TYC 1242-608-1, WISE J033436.26+203556.7",
+			"stype": "G2V",
+			"smass": 0.847,
+			"smetal": -0.24,
+			"Vmag": 10.85,
+			"sradius": 1.088,
+			"effectiveTemp": 5748.0,
+			"starAltNames": "K2-56, TIC 26123781, EPIC 210848071, TYC 1242-608-1, 2MASS J03343623+2035574, WISE J033436.26+203556.7",
 			"RA": "3h34m36.2s",
 			"DE": "+20d35m57.2s"
 		},
@@ -3493,14 +3602,15 @@
 			"exoplanets":
 			[
 				{
-					"mass": 30.0,
+					"mass": 56.0,
+					"radius": 0.85,
 					"semiAxis": 38000.0,
 					"discovered": 2024,
 					"detectionMethod": "Imaging",
 					"planetName": "b"
 				}
 			],
-			"distance": 34.0705,
+			"distance": 34.11,
 			"stype": "K6V",
 			"smass": 0.7,
 			"smetal": 0.04,
@@ -3942,6 +4052,15 @@
 					"planetName": "c"
 				},
 				{
+					"mass": 2.4,
+					"semiAxis": 26.0,
+					"eccentricity": 0.05,
+					"inclination": 89.0,
+					"discovered": 2025,
+					"detectionMethod": "Imaging",
+					"planetName": "d"
+				},
+				{
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
@@ -4170,6 +4289,14 @@
 					"discovered": 2011,
 					"detectionMethod": "Imaging",
 					"planetName": "b"
+				},
+				{
+					"period": 169.45,
+					"semiAxis": 0.199,
+					"eccentricity": 0.005,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "I"
 				}
 			],
 			"distance": 22.36,
@@ -4457,13 +4584,13 @@
 			"RA": "4h33m52s",
 			"DE": "+22d50m30s"
 		},
-		"COCONUTS-2A":
+		"COCONUTS-2":
 		{
 			"exoplanets":
 			[
 				{
-					"mass": 6.4,
-					"radius": 1.12,
+					"mass": 7.3,
+					"radius": 1.03,
 					"semiAxis": 6471.0,
 					"angleDistance": 594.0,
 					"discovered": 2021,
@@ -4779,7 +4906,7 @@
 				{
 					"mass": 1.03,
 					"radius": 1.49,
-					"period": 1.50896848,
+					"period": 1.50896846,
 					"semiAxis": 0.0254,
 					"eccentricity": 0.0,
 					"inclination": 83.96,
@@ -4790,12 +4917,13 @@
 				}
 			],
 			"distance": 460.0,
-			"stype": "G0V",
-			"smass": 0.95,
-			"smetal": 0.06,
+			"stype": "F7V",
+			"smass": 1.26,
+			"smetal": 0.065,
 			"Vmag": 13.6,
-			"sradius": 1.11,
-			"effectiveTemp": 6298.0,
+			"sradius": 1.29,
+			"effectiveTemp": 6355.0,
+			"starAltNames": "TOI-547",
 			"RA": "6h48m19s",
 			"DE": "-3d6m7.9s"
 		},
@@ -5878,7 +6006,7 @@
 				}
 			],
 			"distance": 518.549,
-			"stype": "sdB+M5V",
+			"stype": "sdB+L2V?",
 			"smass": 0.544,
 			"Vmag": 13.08,
 			"sradius": 0.164,
@@ -7263,6 +7391,24 @@
 			"RA": "10h7m5s",
 			"DE": "-66d10m51s"
 		},
+		"Gaia23bra":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.63,
+					"semiAxis": 4.85,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 12000.0,
+			"stype": "K",
+			"smass": 0.79,
+			"RA": "10h22m31s",
+			"DE": "-63d15m50.1s"
+		},
 		"Gaia-2":
 		{
 			"exoplanets":
@@ -7289,7 +7435,7 @@
 			"RA": "7h22m56.4s",
 			"DE": "+67d15m9.5s"
 		},
-		"Gaia-ASOI-047":
+		"PM J13580+3141":
 		{
 			"exoplanets":
 			[
@@ -7303,9 +7449,14 @@
 					"planetName": "b"
 				}
 			],
-			"smass": 0.639188,
-			"Vmag": 12.4629664,
-			"starAltNames": "GAIA DR3 1457486023639239296",
+			"distance": 73.3,
+			"stype": "K8V",
+			"smass": 0.652,
+			"smetal": 0.01,
+			"Vmag": 12.52,
+			"sradius": 0.641,
+			"effectiveTemp": 4088.0,
+			"starAltNames": "Gaia-ASOI-047, Gaia DR3 1457486023639239296",
 			"RA": "13h58m1.5s",
 			"DE": "+31d41m43.7s"
 		},
@@ -8003,22 +8154,23 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.0714,
-					"radius": 0.2329,
-					"period": 35.61253,
-					"semiAxis": 0.1932,
-					"eccentricity": 0.188,
-					"inclination": 89.33,
+					"mass": 0.0815,
+					"radius": 0.2506,
+					"period": 35.613442,
+					"semiAxis": 0.1904,
+					"eccentricity": 0.122,
+					"inclination": 89.38,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
 					"mass": 0.01164,
-					"radius": 0.07958,
-					"period": 7.78993,
-					"semiAxis": 0.0695,
-					"inclination": 88.9,
+					"radius": 0.08779,
+					"period": 7.789787,
+					"semiAxis": 0.0691,
+					"eccentricity": 0.25,
+					"inclination": 89.05,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
@@ -8040,6 +8192,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 0.017,
 					"period": 11.4407,
 					"semiAxis": 0.072,
 					"eccentricity": 0.094,
@@ -8512,32 +8665,6 @@
 			"RA": "1h14m34s",
 			"DE": "-53d56m32s"
 		},
-		"GJ 3090":
-		{
-			"exoplanets":
-			[
-				{
-					"mass": 0.01051,
-					"radius": 0.19,
-					"period": 2.8531054,
-					"semiAxis": 0.03165,
-					"eccentricity": 0.18,
-					"inclination": 87.14,
-					"discovered": 2022,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 22.444,
-			"smass": 0.519,
-			"smetal": -0.06,
-			"Vmag": 11.0,
-			"sradius": 0.516,
-			"effectiveTemp": 3556.0,
-			"starAltNames": "TOI-177",
-			"RA": "1h21m45s",
-			"DE": "-46d42m52s"
-		},
 		"GJ 3138":
 		{
 			"exoplanets":
@@ -8776,6 +8903,29 @@
 			"effectiveTemp": 3526.0,
 			"RA": "5h15m47s",
 			"DE": "-31d17m46s"
+		},
+		"GJ 3378":
+		{
+			"exoplanets":
+			[
+				{
+					"period": 21.45,
+					"semiAxis": 0.09673,
+					"eccentricity": 0.36,
+					"discovered": 2024,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 7.73,
+			"stype": "M4V",
+			"smass": 0.26,
+			"smetal": -0.05,
+			"sradius": 0.288,
+			"effectiveTemp": 3280.0,
+			"starAltNames": "G 192-13, LHS 1805",
+			"RA": "6h1m11s",
+			"DE": "+59d35m49.8s"
 		},
 		"GJ 338 B":
 		{
@@ -9034,8 +9184,8 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.001718,
-					"radius": 0.0526,
+					"mass": 0.001583,
+					"radius": 0.06566,
 					"period": 0.3219225,
 					"semiAxis": 0.0069,
 					"eccentricity": 0.1,
@@ -9417,7 +9567,7 @@
 				}
 			],
 			"distance": 10.2,
-			"stype": "M2.5",
+			"stype": "M2.5V",
 			"smass": 0.452,
 			"smetal": -0.32,
 			"Vmag": 10.68,
@@ -9485,12 +9635,12 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.00887,
-					"radius": 0.11643,
-					"period": 1.467119,
-					"semiAxis": 0.01734,
-					"eccentricity": 0.05,
-					"inclination": 88.4,
+					"mass": 0.008715,
+					"radius": 0.115,
+					"period": 1.46712127,
+					"semiAxis": 0.01714,
+					"eccentricity": 0.00086,
+					"inclination": 89.39,
 					"discovered": 2021,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
@@ -9511,9 +9661,9 @@
 			"exoplanets":
 			[
 				{
-					"mass": 60.0,
-					"radius": 0.9,
-					"semiAxis": 9706.0,
+					"mass": 68.0,
+					"radius": 1.0,
+					"semiAxis": 9708.0,
 					"angleDistance": 516.0,
 					"discovered": 2003,
 					"detectionMethod": "Imaging",
@@ -9536,8 +9686,8 @@
 			"exoplanets":
 			[
 				{
-					"mass": 4.0,
-					"radius": 0.96,
+					"mass": 25.2,
+					"radius": 0.92,
 					"semiAxis": 43.5,
 					"discovered": 2013,
 					"detectionMethod": "Imaging",
@@ -11510,7 +11660,7 @@
 				{
 					"mass": 0.183,
 					"radius": 0.947,
-					"period": 5.508029,
+					"period": 5.50802957,
 					"semiAxis": 0.0559,
 					"eccentricity": 0.106,
 					"inclination": 88.79,
@@ -12726,12 +12876,13 @@
 				}
 			],
 			"distance": 303.0,
+			"stype": "A8V",
 			"smass": 1.47,
 			"smetal": -0.25,
 			"Vmag": 10.47,
 			"sradius": 1.5,
 			"effectiveTemp": 7500.0,
-			"starAltNames": "2MASS 18185842+103",
+			"starAltNames": "BD+10 3472, TOI-7058, TYC 1014-973-1, 1SWASP J181858.42+103550.1, 2MASS J18185842+1035502",
 			"RA": "18h18m58.4s",
 			"DE": "+10d35m50.1s"
 		},
@@ -15660,16 +15811,26 @@
 			"exoplanets":
 			[
 				{
+					"mass": 3.26,
 					"period": 1919.0,
 					"semiAxis": 3.27,
-					"eccentricity": 0.31,
+					"eccentricity": 0.099,
+					"inclination": 26.207,
 					"discovered": 2021,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "b"
+				},
+				{
+					"period": 951.5,
+					"semiAxis": 2.05,
+					"eccentricity": 0.057,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "c"
 				}
 			],
 			"distance": 54.9,
-			"stype": "F9",
+			"stype": "F9/G0IV",
 			"smass": 1.28,
 			"smetal": -0.19,
 			"Vmag": 8.65,
@@ -16127,7 +16288,7 @@
 			"RA": "12h25m51s",
 			"DE": "-1d6m38s"
 		},
-		"HD108236":
+		"HD 108236":
 		{
 			"exoplanets":
 			[
@@ -16244,6 +16405,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 1.5,
 					"period": 395.4,
 					"semiAxis": 1.051,
 					"eccentricity": 0.07,
@@ -16253,6 +16415,7 @@
 					"planetName": "b"
 				},
 				{
+					"mass": 1.4,
 					"period": 1605.8,
 					"semiAxis": 2.68,
 					"eccentricity": 0.25,
@@ -16814,21 +16977,23 @@
 			"exoplanets":
 			[
 				{
-					"mass": 8.0,
-					"radius": 1.0,
-					"period": 109.75,
-					"semiAxis": 0.5109,
+					"mass": 1.55,
+					"radius": 1.05,
+					"period": 225.5504,
+					"semiAxis": 0.79,
 					"eccentricity": 0.395,
-					"inclination": 90.0,
+					"inclination": 89.8,
 					"discovered": 2022,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"radius": 1.29,
-					"period": 317.0,
-					"semiAxis": 1.0,
-					"inclination": 89.72,
+					"mass": 1.12,
+					"radius": 1.26,
+					"period": 314.0,
+					"semiAxis": 0.99,
+					"eccentricity": 0.0,
+					"inclination": 89.7,
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
@@ -16836,11 +17001,11 @@
 			],
 			"distance": 95.06,
 			"stype": "F3V",
-			"smass": 1.47,
-			"smetal": 0.0,
+			"smass": 1.28,
+			"smetal": -0.21,
 			"Vmag": 8.2,
-			"sradius": 1.49,
-			"effectiveTemp": 6651.0,
+			"sradius": 1.48,
+			"effectiveTemp": 6610.0,
 			"RA": "13h9m16s",
 			"DE": "-60d18m30s"
 		},
@@ -16907,6 +17072,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 1.6,
 					"period": 1135.0,
 					"semiAxis": 2.08,
 					"eccentricity": 0.32,
@@ -16932,7 +17098,7 @@
 			"exoplanets":
 			[
 				{
-					"mass": 1.11,
+					"mass": 1.09,
 					"period": 493.7,
 					"semiAxis": 1.18,
 					"eccentricity": 0.121,
@@ -16943,7 +17109,7 @@
 					"planetName": "b"
 				},
 				{
-					"mass": 1.47,
+					"mass": 1.5,
 					"period": 4339.85,
 					"semiAxis": 5.03,
 					"eccentricity": 0.074,
@@ -17206,6 +17372,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 2.0,
 					"period": 2627.08,
 					"semiAxis": 3.78,
 					"eccentricity": 0.16,
@@ -17279,9 +17446,12 @@
 			"exoplanets":
 			[
 				{
-					"period": 4.984,
+					"mass": 0.25783,
+					"radius": 0.955,
+					"period": 4.92666,
 					"semiAxis": 0.05873,
-					"eccentricity": 0.1,
+					"eccentricity": 0.054,
+					"inclination": 57.3,
 					"discovered": 2026,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "b"
@@ -17337,6 +17507,31 @@
 			"RA": "13h34m1.9s",
 			"DE": "+53d43m41.9s"
 		},
+		"HD 118865":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 26.6,
+					"radius": 0.99,
+					"semiAxis": 9200.0,
+					"angleDistance": 147.96,
+					"discovered": 2013,
+					"detectionMethod": "Imaging, Astrometry",
+					"planetName": "b"
+				}
+			],
+			"distance": 60.69,
+			"stype": "F7V",
+			"smass": 1.19,
+			"smetal": 0.2,
+			"Vmag": 7.98,
+			"sradius": 1.21,
+			"effectiveTemp": 6347.0,
+			"starAltNames": "HIP 66637, 2MASS J13393431+0105180",
+			"RA": "13h39m34.3s",
+			"DE": "+1d5m18.1s"
+		},
 		"HD 118904 A":
 		{
 			"exoplanets":
@@ -17387,6 +17582,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 0.72,
 					"period": 1945.0,
 					"semiAxis": 3.16,
 					"eccentricity": 0.041,
@@ -17396,6 +17592,7 @@
 					"planetName": "a"
 				},
 				{
+					"mass": 0.09,
 					"period": 37.91,
 					"semiAxis": 0.229,
 					"eccentricity": 0.3,
@@ -17539,6 +17736,28 @@
 			"RA": "2h2m27s",
 			"DE": "+2d48m57s"
 		},
+		"HD 125136":
+		{
+			"exoplanets":
+			[
+				{
+					"period": 849.77,
+					"eccentricity": 0.05,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 121.3,
+			"stype": "K0III",
+			"smass": 1.55,
+			"smetal": 0.02,
+			"Vmag": 7.4,
+			"sradius": 5.39,
+			"effectiveTemp": 4959.0,
+			"RA": "14h21m28.6s",
+			"DE": "-72d19m3.1s"
+		},
 		"HD 125271":
 		{
 			"exoplanets":
@@ -17675,6 +17894,29 @@
 			"RA": "14h23m15.2s",
 			"DE": "+1d14m29.6s"
 		},
+		"HD 126105":
+		{
+			"exoplanets":
+			[
+				{
+					"period": 524.0,
+					"semiAxis": 1.36,
+					"eccentricity": 0.103,
+					"discovered": 2019,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 83.08,
+			"stype": "K1III-IV",
+			"smass": 1.2,
+			"smetal": 0.0,
+			"Vmag": 7.34,
+			"sradius": 4.21,
+			"effectiveTemp": 4875.0,
+			"RA": "14h24m0s",
+			"DE": "-19d48m3s"
+		},
 		"HD 12648":
 		{
 			"exoplanets":
@@ -17723,6 +17965,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 0.41,
 					"period": 1244.0,
 					"semiAxis": 2.35,
 					"eccentricity": 0.41,
@@ -17748,7 +17991,7 @@
 			"exoplanets":
 			[
 				{
-					"mass": 2.382,
+					"mass": 2.5,
 					"period": 263.6,
 					"semiAxis": 0.843,
 					"eccentricity": 0.3598,
@@ -17759,7 +18002,7 @@
 					"planetName": "b"
 				},
 				{
-					"mass": 2.83,
+					"mass": 2.8,
 					"period": 1698.5275,
 					"semiAxis": 2.929,
 					"eccentricity": 0.0131,
@@ -17780,6 +18023,35 @@
 			"starAltNames": "HIP 9683",
 			"RA": "2h4m34s",
 			"DE": "+25d24m51s"
+		},
+		"HD 127195":
+		{
+			"exoplanets":
+			[
+				{
+					"period": 13.89,
+					"eccentricity": 0.04,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				},
+				{
+					"period": 837.0,
+					"eccentricity": 0.05,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "c"
+				}
+			],
+			"distance": 84.7,
+			"stype": "K1III",
+			"smass": 1.34,
+			"smetal": -0.04,
+			"Vmag": 7.2,
+			"sradius": 4.16,
+			"effectiveTemp": 4981.0,
+			"RA": "14h31m29.2s",
+			"DE": "-47d43m46.4s"
 		},
 		"HD 127506":
 		{
@@ -17820,6 +18092,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 3.4,
 					"period": 448.6,
 					"semiAxis": 1.099,
 					"eccentricity": 0.25,
@@ -17829,7 +18102,7 @@
 					"planetName": "b"
 				},
 				{
-					"mass": 3.79,
+					"mass": 1.9,
 					"period": 919.0,
 					"semiAxis": 1.76,
 					"eccentricity": 0.17,
@@ -17900,7 +18173,7 @@
 			"exoplanets":
 			[
 				{
-					"mass": 1.1,
+					"mass": 1.3,
 					"period": 10.72,
 					"semiAxis": 0.09,
 					"eccentricity": 0.044,
@@ -18403,12 +18676,20 @@
 			"exoplanets":
 			[
 				{
+					"mass": 1.0,
 					"period": 4540.0,
 					"semiAxis": 5.13,
 					"eccentricity": 0.103,
 					"discovered": 2021,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "b"
+				},
+				{
+					"period": 310.76,
+					"eccentricity": 0.48,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "c"
 				}
 			],
 			"distance": 47.874,
@@ -18451,7 +18732,7 @@
 			"exoplanets":
 			[
 				{
-					"mass": 50.5,
+					"mass": 38.3,
 					"period": 44926.0,
 					"semiAxis": 26.3,
 					"eccentricity": 0.63,
@@ -18603,6 +18884,13 @@
 					"discovered": 2013,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "c"
+				},
+				{
+					"period": 7661.0,
+					"eccentricity": 0.347,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "d"
 				}
 			],
 			"distance": 71.2,
@@ -18644,6 +18932,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 2.8,
 					"period": 4218.0,
 					"semiAxis": 5.15,
 					"eccentricity": 0.02,
@@ -18798,6 +19087,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 1.4,
 					"period": 94.44,
 					"semiAxis": 0.415,
 					"eccentricity": 0.04,
@@ -18806,6 +19096,7 @@
 					"planetName": "b"
 				},
 				{
+					"mass": 1.4,
 					"period": 201.99,
 					"semiAxis": 0.689,
 					"eccentricity": 0.048,
@@ -18814,6 +19105,7 @@
 					"planetName": "c"
 				},
 				{
+					"mass": 0.49,
 					"period": 1069.8,
 					"semiAxis": 2.09,
 					"eccentricity": 0.074,
@@ -18822,6 +19114,7 @@
 					"planetName": "d"
 				},
 				{
+					"mass": 1.0,
 					"period": 5000.0,
 					"semiAxis": 5.0,
 					"eccentricity": 0.26,
@@ -19011,19 +19304,23 @@
 			"exoplanets":
 			[
 				{
+					"mass": 1.23,
+					"radius": 1.2,
 					"period": 2.1974,
 					"semiAxis": 0.0379,
 					"eccentricity": 0.07,
+					"inclination": 78.0,
 					"discovered": 2016,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "b"
 				}
 			],
 			"distance": 48.7,
-			"stype": "F5",
+			"stype": "F6V",
 			"smass": 1.51,
-			"smetal": 0.15,
+			"smetal": 0.05,
 			"Vmag": 6.75,
+			"sradius": 1.61,
 			"effectiveTemp": 6380.0,
 			"RA": "15h53m37s",
 			"DE": "+68d43m12s"
@@ -19466,6 +19763,44 @@
 			"starProperName": "Timir",
 			"RA": "16h28m28s",
 			"DE": "-13d23m58.9s"
+		},
+		"HD 148797":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.1237,
+					"radius": 0.736,
+					"period": 42.146,
+					"semiAxis": 0.2568,
+					"eccentricity": 0.15,
+					"inclination": 88.7,
+					"discovered": 2025,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				},
+				{
+					"mass": 0.1246,
+					"radius": 0.7467,
+					"period": 68.1,
+					"semiAxis": 0.3536,
+					"eccentricity": 0.13,
+					"inclination": 90.0,
+					"discovered": 2025,
+					"detectionMethod": "Primary Transit",
+					"planetName": "c"
+				}
+			],
+			"distance": 171.79,
+			"stype": "F6IV-V",
+			"smass": 1.268,
+			"smetal": -0.093,
+			"Vmag": 9.57,
+			"sradius": 1.569,
+			"effectiveTemp": 6441.0,
+			"starAltNames": "TYC 8720-1711-1, 2MASS J16333911-5641563, Gaia DR3 5928516226857454464",
+			"RA": "16h33m39s",
+			"DE": "-56d41m57.4s"
 		},
 		"HD 149026":
 		{
@@ -21046,7 +21381,13 @@
 					"planetName": "b"
 				}
 			],
-			"stype": "F9/G0V",
+			"distance": 31.2,
+			"stype": "F8IV-V",
+			"smass": 1.15,
+			"smetal": -0.23,
+			"Vmag": 6.36,
+			"sradius": 1.356,
+			"effectiveTemp": 6108.0,
 			"starAltNames": "HIP 89844",
 			"RA": "18h17m24s",
 			"DE": "-28d17m20s"
@@ -21215,11 +21556,11 @@
 			"exoplanets":
 			[
 				{
-					"mass": 7.6,
-					"period": 14600.0,
-					"semiAxis": 11.0,
-					"eccentricity": 0.21,
-					"inclination": 129.9,
+					"mass": 6.78,
+					"period": 14773.93272,
+					"semiAxis": 10.961,
+					"eccentricity": 0.187,
+					"inclination": 129.839,
 					"discovered": 2022,
 					"detectionMethod": "Radial Velocity, Astrometry",
 					"planetName": "b"
@@ -21706,20 +22047,27 @@
 			"exoplanets":
 			[
 				{
-					"period": 6.4898,
-					"semiAxis": 0.06296,
+					"period": 6.49164,
+					"semiAxis": 0.062956,
 					"eccentricity": 0.066,
 					"discovered": 2017,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "b"
 				},
 				{
-					"period": 16.8191,
-					"semiAxis": 0.11878,
+					"period": 16.8124,
+					"semiAxis": 0.11873,
 					"eccentricity": 0.111,
 					"discovered": 2017,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "c"
+				},
+				{
+					"period": 61.376,
+					"semiAxis": 0.2815,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "d"
 				}
 			],
 			"distance": 26.4,
@@ -23109,16 +23457,26 @@
 			"RA": "21h6m40s",
 			"DE": "+3d48m11s"
 		},
-		"HD 202206 A":
+		"HD 202206":
 		{
 			"exoplanets":
 			[
 				{
-					"mass": 17.9,
-					"period": 1260.0,
-					"semiAxis": 2.41,
+					"mass": 21.55,
+					"period": 256.26,
+					"semiAxis": 0.81,
+					"eccentricity": 0.426,
+					"inclination": 51.0,
+					"discovered": 2002,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				},
+				{
+					"mass": 3.09,
+					"period": 1299.22,
+					"semiAxis": 2.39,
 					"eccentricity": 0.22,
-					"inclination": 7.7,
+					"inclination": 50.7,
 					"angleDistance": 0.055028,
 					"discovered": 2004,
 					"detectionMethod": "Radial Velocity",
@@ -23126,12 +23484,12 @@
 				}
 			],
 			"distance": 45.54,
-			"stype": "G8 V",
-			"smass": 1.13,
-			"smetal": 0.37,
-			"Vmag": 8.08,
-			"sradius": 1.02,
-			"effectiveTemp": 5750.0,
+			"stype": "G2V",
+			"smass": 1.06,
+			"smetal": 0.23,
+			"Vmag": 8.07,
+			"sradius": 1.04,
+			"effectiveTemp": 5764.23,
 			"RA": "21h14m57s",
 			"DE": "-20d47m21s"
 		},
@@ -25210,6 +25568,14 @@
 					"planetName": "e"
 				}
 			],
+			"distance": 105.48,
+			"stype": "G2V",
+			"smass": 1.013,
+			"smetal": 0.05,
+			"Vmag": 9.71,
+			"sradius": 1.147,
+			"effectiveTemp": 5784.0,
+			"starAltNames": "K2-420",
 			"RA": "23h54m33.4s",
 			"DE": "-4d43m23.8s"
 		},
@@ -26086,11 +26452,13 @@
 				}
 			],
 			"distance": 197.98,
+			"stype": "F2V",
 			"smass": 1.44,
 			"smetal": 0.02,
 			"Vmag": 9.59,
 			"sradius": 1.57,
 			"effectiveTemp": 6801.0,
+			"starAltNames": "TOI-135",
 			"RA": "0h29m19s",
 			"DE": "-76d18m15s"
 		},
@@ -26112,6 +26480,32 @@
 			"Vmag": 8.25,
 			"RA": "4h19m44.9s",
 			"DE": "-41d57m37s"
+		},
+		"HD 278555":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.84,
+					"radius": 0.98,
+					"period": 28.842438,
+					"semiAxis": 0.1985,
+					"eccentricity": 0.085,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 282.3,
+			"stype": "F8IV",
+			"smass": 1.255,
+			"smetal": -0.15,
+			"Vmag": 11.0,
+			"sradius": 1.624,
+			"effectiveTemp": 6185.0,
+			"starAltNames": "TIC 137966491",
+			"RA": "3h21m28.3s",
+			"DE": "+32d54m49.7s"
 		},
 		"HD 27894":
 		{
@@ -26580,11 +26974,12 @@
 			"exoplanets":
 			[
 				{
-					"mass": 42.18,
-					"period": 990.08,
+					"mass": 42.3,
+					"period": 989.2,
 					"semiAxis": 2.009,
-					"eccentricity": 0.6605,
-					"inclination": 85.0,
+					"eccentricity": 0.663,
+					"inclination": 84.7,
+					"angleDistance": 0.0016,
 					"discovered": 2012,
 					"detectionMethod": "Radial Velocity, Astrometry",
 					"planetName": "b"
@@ -26636,6 +27031,14 @@
 					"discovered": 2014,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "b"
+				},
+				{
+					"period": 149.9,
+					"semiAxis": 0.5,
+					"eccentricity": 0.496,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "c"
 				}
 			],
 			"distance": 57.0,
@@ -28368,9 +28771,9 @@
 					"planetName": "b"
 				},
 				{
-					"period": 1353.6,
-					"semiAxis": 2.395,
-					"eccentricity": 0.249,
+					"period": 5838.0,
+					"semiAxis": 6.35,
+					"eccentricity": 0.47,
 					"angleDistance": 0.063293,
 					"discovered": 2008,
 					"detectionMethod": "Radial Velocity",
@@ -28378,11 +28781,12 @@
 				}
 			],
 			"distance": 37.84,
-			"stype": "G5V",
-			"smass": 0.99,
-			"smetal": 0.23,
+			"stype": "G4V",
+			"smass": 1.0,
+			"smetal": 0.2,
 			"Vmag": 7.8,
-			"effectiveTemp": 5675.0,
+			"sradius": 1.1,
+			"effectiveTemp": 5641.0,
 			"RA": "6h36m9s",
 			"DE": "-27d37m19.9s"
 		},
@@ -29853,6 +30257,33 @@
 			"RA": "8h21m28s",
 			"DE": "-39d42m19s"
 		},
+		"HD 715":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.635,
+					"radius": 1.07,
+					"period": 56.4,
+					"semiAxis": 0.336,
+					"eccentricity": 0.21,
+					"inclination": 88.9,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 165.4,
+			"stype": "F8IV",
+			"smass": 1.6,
+			"smetal": 0.09,
+			"Vmag": 8.77,
+			"sradius": 2.5,
+			"effectiveTemp": 6070.0,
+			"starAltNames": "TOI-6893",
+			"RA": "0h11m34.2s",
+			"DE": "+4d46m1.6s"
+		},
 		"HD 71827 A":
 		{
 			"exoplanets":
@@ -30674,6 +31105,7 @@
 			],
 			"distance": 108.968,
 			"stype": "K2III-IV",
+			"smetal": 0.25,
 			"Vmag": 7.68,
 			"sradius": 5.424,
 			"effectiveTemp": 4692.0,
@@ -31546,13 +31978,13 @@
 				}
 			],
 			"distance": 33.37,
-			"stype": "G2V",
+			"stype": "G1IV-V",
 			"smass": 1.25,
 			"smetal": 0.06,
 			"Vmag": 6.5,
 			"sradius": 1.54,
 			"effectiveTemp": 5861.0,
-			"starAltNames": "HR 4027",
+			"starAltNames": "24 LMi, HR 4027",
 			"RA": "10h16m28s",
 			"DE": "+28d40m57s"
 		},
@@ -31697,11 +32129,11 @@
 			"exoplanets":
 			[
 				{
-					"mass": 38.09,
-					"period": 497.5,
-					"semiAxis": 1.205,
-					"eccentricity": 0.4485,
-					"inclination": 51.2,
+					"mass": 42.0,
+					"period": 499.25,
+					"semiAxis": 1.241,
+					"eccentricity": 0.449,
+					"inclination": 51.9,
 					"discovered": 2008,
 					"detectionMethod": "Radial Velocity, Astrometry",
 					"planetName": "b"
@@ -32803,6 +33235,33 @@
 			"RA": "2h9m44.4s",
 			"DE": "-30d44m46.4s"
 		},
+		"HIP 105707":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 32.2,
+					"period": 665.32,
+					"semiAxis": 1.339,
+					"eccentricity": 0.586,
+					"inclination": 127.3,
+					"angleDistance": 0.00091,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 50.324,
+			"stype": "K6.5V",
+			"smass": 0.7,
+			"smetal": 0.1,
+			"Vmag": 11.2,
+			"sradius": 0.679,
+			"effectiveTemp": 4254.0,
+			"starAltNames": "LP 341-28",
+			"RA": "21h24m36.6s",
+			"DE": "+32d7m22.7s"
+		},
 		"HIP 105854":
 		{
 			"exoplanets":
@@ -32818,10 +33277,12 @@
 			],
 			"distance": 80.84,
 			"stype": "K2III",
-			"smass": 2.1,
-			"smetal": 0.31,
+			"smass": 1.0,
+			"smetal": 0.17,
 			"Vmag": 5.64,
-			"effectiveTemp": 4780.0,
+			"sradius": 10.3,
+			"effectiveTemp": 4618.0,
+			"starAltNames": "HD 203949",
 			"RA": "21h26m23s",
 			"DE": "-37d49m46s"
 		},
@@ -33219,6 +33680,31 @@
 			"RA": "3h40m29.3s",
 			"DE": "-47d55m30.5s"
 		},
+		"HIP 17453":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 53.0,
+					"period": 1219100.0,
+					"semiAxis": 287.0,
+					"eccentricity": 0.79,
+					"inclination": 106.8,
+					"angleDistance": 2.9,
+					"discovered": 2026,
+					"detectionMethod": "Imaging",
+					"planetName": "b"
+				}
+			],
+			"distance": 80.5,
+			"stype": "A0Vp",
+			"smass": 2.08,
+			"smetal": -0.06,
+			"effectiveTemp": 9400.0,
+			"starAltNames": "HD 23258, Gaia DR3 63478624499091968",
+			"RA": "3h44m28.1s",
+			"DE": "+20d55m43.4s"
+		},
 		"HIP 18606":
 		{
 			"exoplanets":
@@ -33578,6 +34064,29 @@
 			"starAltNames": "K2-93",
 			"RA": "8h26m28s",
 			"DE": "+10d4m49s"
+		},
+		"HIP 45839":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 45.2,
+					"period": 35952.5,
+					"semiAxis": 17.9,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity, Astrometry",
+					"planetName": "b"
+				}
+			],
+			"distance": 24.15,
+			"stype": "K4V",
+			"smass": 0.72,
+			"smetal": 0.11,
+			"sradius": 0.74,
+			"effectiveTemp": 4550.0,
+			"starAltNames": "HD 80632, Gaia DR3 5746426720312132608",
+			"RA": "9h20m44.3s",
+			"DE": "-5d45m14.2s"
 		},
 		"HIP 47110":
 		{
@@ -33982,6 +34491,60 @@
 			"RA": "12h22m7.7s",
 			"DE": "-58d26m40.8s"
 		},
+		"HIP 60865":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 44.29,
+					"period": 528.08,
+					"semiAxis": 1.15,
+					"eccentricity": 0.261,
+					"inclination": 82.73,
+					"angleDistance": 0.00098,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 74.654,
+			"stype": "K8V",
+			"smass": 0.683,
+			"smetal": 0.02,
+			"Vmag": 12.25,
+			"sradius": 0.679,
+			"effectiveTemp": 4142.0,
+			"starAltNames": "G 123-34",
+			"RA": "12h28m30.8s",
+			"DE": "+35d16m36.7s"
+		},
+		"HIP 61637":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 47.8,
+					"radius": 1.149,
+					"period": 6.829104,
+					"semiAxis": 0.1005,
+					"eccentricity": 0.054,
+					"inclination": 86.6,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 212.1,
+			"stype": "A0IV",
+			"smass": 2.86,
+			"smetal": 0.04,
+			"Vmag": 6.33,
+			"sradius": 4.33,
+			"effectiveTemp": 9180.0,
+			"starAltNames": "HD 109860, HR 4805, TOI-5401",
+			"RA": "12h38m4.4s",
+			"DE": "+3d16m56.7s"
+		},
 		"HIP 63242":
 		{
 			"exoplanets":
@@ -33995,11 +34558,14 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 135.0,
+			"distance": 156.456,
 			"stype": "G8III",
 			"smass": 1.54,
-			"smetal": -0.31,
+			"smetal": -0.28,
 			"Vmag": 6.86,
+			"sradius": 10.9,
+			"effectiveTemp": 4793.0,
+			"starAltNames": "HD 112410",
 			"RA": "12h57m31.9s",
 			"DE": "-65d38m47s"
 		},
@@ -35228,6 +35794,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 3.2,
 					"period": 27400.0,
 					"semiAxis": 18.0,
 					"eccentricity": 0.84,
@@ -35252,23 +35819,23 @@
 			"exoplanets":
 			[
 				{
-					"mass": 7.0,
+					"mass": 4.65,
 					"radius": 1.2,
 					"period": 164250.0,
-					"semiAxis": 68.0,
-					"eccentricity": 0.0,
-					"inclination": 28.0,
+					"semiAxis": 68.79,
+					"eccentricity": 0.04,
+					"inclination": 25.3,
 					"angleDistance": 1.725888,
 					"discovered": 2008,
 					"detectionMethod": "Imaging",
 					"planetName": "b"
 				},
 				{
-					"mass": 8.3,
+					"mass": 9.02,
 					"radius": 1.3,
 					"period": 82145.0,
-					"semiAxis": 42.9,
-					"eccentricity": 0.0,
+					"semiAxis": 43.44,
+					"eccentricity": 0.02,
 					"inclination": 28.0,
 					"angleDistance": 1.088832,
 					"discovered": 2008,
@@ -35276,37 +35843,45 @@
 					"planetName": "c"
 				},
 				{
-					"mass": 8.3,
+					"mass": 9.17,
 					"radius": 1.2,
 					"period": 41054.0,
-					"semiAxis": 27.0,
+					"semiAxis": 25.85,
 					"eccentricity": 0.1,
-					"inclination": 28.0,
+					"inclination": 28.2,
 					"angleDistance": 0.685279,
 					"discovered": 2008,
 					"detectionMethod": "Imaging",
 					"planetName": "d"
 				},
 				{
-					"mass": 9.6,
+					"mass": 11.67,
 					"radius": 1.17,
 					"period": 18000.0,
-					"semiAxis": 16.4,
-					"eccentricity": 0.15,
-					"inclination": 25.0,
+					"semiAxis": 15.8,
+					"eccentricity": 0.13,
+					"inclination": 22.38,
 					"angleDistance": 0.36802,
 					"discovered": 2010,
 					"detectionMethod": "Imaging",
 					"planetName": "e"
+				},
+				{
+					"mass": 11.5,
+					"semiAxis": 2.5,
+					"discovered": 2023,
+					"detectionMethod": "Astrometry",
+					"planetName": "f"
 				}
 			],
 			"distance": 39.4,
 			"stype": "A5V",
-			"smass": 1.56,
-			"smetal": -0.47,
+			"smass": 1.52,
+			"smetal": -0.52,
 			"Vmag": 5.96,
 			"sradius": 1.5,
-			"starAltNames": "HD 218396",
+			"effectiveTemp": 7193.0,
+			"starAltNames": "HD 218396, V342 Peg",
 			"RA": "23h7m28.9s",
 			"DE": "+21d8m3s"
 		},
@@ -36143,24 +36718,33 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.094,
-					"radius": 0.301,
-					"period": 8.267704,
-					"semiAxis": 0.0796,
-					"inclination": 88.95,
+					"mass": 0.0157,
+					"radius": 0.28058,
+					"period": 8.2669721,
+					"semiAxis": 0.078,
+					"eccentricity": 0.0,
+					"inclination": 88.21,
 					"discovered": 2017,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
+				},
+				{
+					"period": 5.02173,
+					"semiAxis": 0.0559,
+					"eccentricity": 0.0,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "c"
 				}
 			],
 			"distance": 199.28,
-			"stype": "K1",
-			"smass": 0.99,
-			"smetal": 0.25,
-			"Vmag": 12.0,
-			"sradius": 0.91,
-			"effectiveTemp": 5464.0,
-			"starAltNames": "2MASS J08214087+1329512, EPIC 211525389, TYC 807-1019-1, WISE J082140.87+132951.1",
+			"stype": "G7V",
+			"smass": 0.925,
+			"smetal": 0.16,
+			"Vmag": 11.75,
+			"sradius": 0.887,
+			"effectiveTemp": 5400.0,
+			"starAltNames": "EPIC 211525389, TYC 807-1019-1, TOI-5164, 2MASS J08214087+1329512, WISE J082140.87+132951.1",
 			"RA": "8h21m40.8s",
 			"DE": "+13d29m51.1s"
 		},
@@ -38339,14 +38923,6 @@
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "d"
-				},
-				{
-					"radius": 0.1097,
-					"period": 2.1529,
-					"semiAxis": 0.0318,
-					"discovered": 2020,
-					"detectionMethod": "Primary Transit",
-					"planetName": "e"
 				}
 			],
 			"distance": 329.041,
@@ -38365,20 +38941,25 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.138,
-					"period": 16.995731,
+					"mass": 0.0343,
+					"radius": 0.10849,
+					"period": 16.977959,
 					"semiAxis": 0.1229,
+					"eccentricity": 0.574,
+					"inclination": 88.36,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 75.79,
-			"smass": 0.86,
-			"smetal": -0.07,
-			"sradius": 0.78,
-			"effectiveTemp": 5220.0,
-			"starAltNames": "2MASS J08363360+1427429, EPIC 211594205, TYC 809-394-1, WISE J083633.69+142742.8",
+			"distance": 75.586,
+			"stype": "G8V",
+			"smass": 0.759,
+			"smetal": -0.2,
+			"Vmag": 10.34,
+			"sradius": 0.76,
+			"effectiveTemp": 5214.0,
+			"starAltNames": "EPIC 211594205, TYC 809-394-1, BD+14 1931, 2MASS J08363360+1427429, WISE J083633.69+142742.8",
 			"RA": "8h36m33.6s",
 			"DE": "+14d27m42.9s"
 		},
@@ -38772,7 +39353,7 @@
 			"smetal": 0.08,
 			"sradius": 0.93,
 			"effectiveTemp": 5667.0,
-			"starAltNames": "WISE J132934.44-072226.3, EPIC 212735333A, 2MASS J13293447-0722262A",
+			"starAltNames": "WISE J132934.44-072226.3, EPIC 212735333, 2MASS J13293447-0722262",
 			"RA": "13h29m34.4s",
 			"DE": "-7d22m26.4s"
 		},
@@ -38999,20 +39580,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.122,
-					"period": 9.695101,
-					"inclination": 88.43,
+					"radius": 0.11286,
+					"period": 9.6952,
+					"semiAxis": 0.0824,
+					"eccentricity": 0.23,
+					"inclination": 89.12,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 166.93,
-			"smass": 0.79,
-			"smetal": -0.07,
-			"sradius": 0.76,
-			"effectiveTemp": 5000.0,
-			"starAltNames": "2MASS J00510570-0111452, EPIC 220170303, WISE J005105.68-011145.1",
+			"distance": 166.147,
+			"stype": "K0V",
+			"smass": 0.793,
+			"smetal": -0.021,
+			"Vmag": 12.4,
+			"sradius": 0.765,
+			"effectiveTemp": 5026.0,
+			"starAltNames": "WISE J005105.68-011145.1, EPIC 220170303, 2MASS J00510570-0111452",
 			"RA": "0h51m5.6s",
 			"DE": "-1d11m45.2s"
 		},
@@ -39021,20 +39606,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.272,
-					"period": 7.055784,
-					"inclination": 87.649,
+					"radius": 0.2828,
+					"period": 7.055908,
+					"semiAxis": 0.0738,
+					"eccentricity": 0.28,
+					"inclination": 88.76,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 586.87,
-			"smass": 1.01,
-			"smetal": 0.07,
-			"sradius": 1.18,
-			"effectiveTemp": 5755.0,
-			"starAltNames": "2MASS J01093180-0031031, EPIC 220186645, WISE J010931.80-003103.7",
+			"distance": 577.235,
+			"stype": "G2IV-V",
+			"smass": 1.076,
+			"smetal": 0.21,
+			"Vmag": 12.98,
+			"sradius": 1.253,
+			"effectiveTemp": 5783.0,
+			"starAltNames": "WISE J010931.80-003103.7, EPIC 220186645, 2MASS J01093180-0031031",
 			"RA": "1h9m31.8s",
 			"DE": "-0d31m3.4s"
 		},
@@ -39111,20 +39700,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.15,
+					"radius": 0.1494,
 					"period": 4.190948,
-					"inclination": 88.043,
+					"semiAxis": 0.04878,
+					"eccentricity": 0.37,
+					"inclination": 86.94,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 258.76,
-			"smass": 0.93,
-			"smetal": -0.11,
-			"sradius": 0.86,
-			"effectiveTemp": 5582.0,
-			"starAltNames": "2MASS J01230698+0053210, EPIC 220225178, WISE J012306.96+005320.5",
+			"distance": 256.887,
+			"stype": "G5V",
+			"smass": 0.881,
+			"smetal": -0.064,
+			"Vmag": 12.58,
+			"sradius": 0.872,
+			"effectiveTemp": 5500.0,
+			"starAltNames": "WISE J012306.96+005320.5, EPIC 220225178, 2MASS J01230698+0053210",
 			"RA": "1h23m6.9s",
 			"DE": "0d53m21s"
 		},
@@ -39142,11 +39735,12 @@
 				}
 			],
 			"distance": 76.67,
+			"stype": "K2V",
 			"smass": 0.74,
 			"smetal": -0.06,
 			"sradius": 0.71,
 			"effectiveTemp": 4720.0,
-			"starAltNames": "2MASS J00584575+0123014, EPIC 220241529, TYC 12-531-1, WISE J005845.70+012259.1",
+			"starAltNames": "EPIC 220241529, TYC 12-531-1, BD+00 153, 2MASS J00584575+0123014, WISE J005845.70+012259.1",
 			"RA": "0h58m45.7s",
 			"DE": "+1d23m1.7s"
 		},
@@ -39155,20 +39749,22 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.073,
-					"period": 0.570233,
-					"inclination": 84.105,
+					"radius": 0.0767,
+					"period": 0.57023,
+					"inclination": 89.2,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 177.39,
+			"distance": 176.51,
+			"stype": "G5V",
 			"smass": 0.91,
-			"smetal": 0.05,
-			"sradius": 0.85,
-			"effectiveTemp": 5396.0,
-			"starAltNames": "2MASS J01103382+0134416, EPIC 220250254, TYC 20-536-1, WISE J011033.88+013442.1",
+			"smetal": 0.0,
+			"Vmag": 11.53,
+			"sradius": 0.89,
+			"effectiveTemp": 5500.0,
+			"starAltNames": "WISE J011033.88+013442.1, EPIC 220250254, TYC 20-536-1, 2MASS J01103382+0134416",
 			"RA": "1h10m33.8s",
 			"DE": "+1d34m41.7s"
 		},
@@ -39177,9 +39773,11 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.123,
-					"period": 0.669558,
-					"inclination": 81.569,
+					"radius": 0.11883,
+					"period": 0.669561,
+					"semiAxis": 0.01419,
+					"eccentricity": 0.19,
+					"inclination": 84.1,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
@@ -39245,20 +39843,21 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.217,
-					"period": 8.596802,
+					"radius": 0.2239,
+					"period": 8.59656,
 					"semiAxis": 0.0834,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 303.28,
-			"smass": 1.05,
-			"smetal": 0.05,
-			"sradius": 1.27,
-			"effectiveTemp": 5854.0,
-			"starAltNames": "2MASS J00593025+0413402, EPIC 220376054, TYC 15-882-1, WISE J005930.24+041340.0",
+			"distance": 300.64,
+			"stype": "G2IV-V",
+			"smass": 1.03,
+			"smetal": 0.04,
+			"sradius": 1.236,
+			"effectiveTemp": 5875.0,
+			"starAltNames": "EPIC 220376054, WISE J005930.24+041340.0, TYC 15-882-1, 2MASS J00593025+0413402",
 			"RA": "0h59m30.2s",
 			"DE": "+4d13m40s"
 		},
@@ -39275,12 +39874,14 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 408.67,
+			"distance": 403.964,
+			"stype": "G4V",
 			"smass": 1.0,
 			"smetal": 0.11,
+			"Vmag": 13.0,
 			"sradius": 0.97,
 			"effectiveTemp": 5704.0,
-			"starAltNames": "2MASS J01135281+0607261, EPIC 220471666, WISE J011352.81+060725.9",
+			"starAltNames": "WISE J011352.81+060725.9, EPIC 220471666, 2MASS J01135281+0607261",
 			"RA": "1h13m52.8s",
 			"DE": "+6d7m26s"
 		},
@@ -39301,13 +39902,13 @@
 				}
 			],
 			"distance": 115.84,
-			"stype": "K5 V",
+			"stype": "K5V",
 			"smass": 0.7,
 			"smetal": 0.0,
 			"Vmag": 12.48,
 			"sradius": 0.72,
 			"effectiveTemp": 4503.0,
-			"starAltNames": "2MASS J00455526+0620490, EPIC 220481411, WISE J004555.25+062049.2",
+			"starAltNames": "EPIC 220481411, TOI-4533, 2MASS J00455526+0620490, WISE J004555.25+062049.2",
 			"RA": "0h45m55.2s",
 			"DE": "+6d20m49s"
 		},
@@ -39324,12 +39925,13 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 386.01,
+			"distance": 381.878,
+			"stype": "F9/G0IV-V",
 			"smass": 1.1,
 			"smetal": 0.04,
-			"sradius": 1.33,
-			"effectiveTemp": 5967.0,
-			"starAltNames": "2MASS J00451161+0628536, EPIC 220487418, WISE J004511.60+062853.6",
+			"sradius": 1.264,
+			"effectiveTemp": 6004.0,
+			"starAltNames": "WISE J004511.60+062853.6, EPIC 220487418, 2MASS J00451161+0628536",
 			"RA": "0h45m11.6s",
 			"DE": "+6d28m53.6s"
 		},
@@ -39353,7 +39955,7 @@
 			"Vmag": 12.92,
 			"sradius": 1.058,
 			"effectiveTemp": 5710.0,
-			"starAltNames": "2MASS J00511431+0650473, EPIC 220503236, WISE J005114.31+065047.1",
+			"starAltNames": "WISE J005114.31+065047.1, EPIC 220503236, 2MASS J00511431+0650473",
 			"RA": "0h51m14.3s",
 			"DE": "+6d50m47.2s"
 		},
@@ -39514,27 +40116,35 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.079,
-					"period": 0.50565,
-					"semiAxis": 0.0127,
+					"mass": 0.0088,
+					"radius": 0.0705,
+					"period": 0.505608,
+					"semiAxis": 0.01271,
+					"eccentricity": 0.0,
+					"inclination": 78.1,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"radius": 0.14,
-					"period": 4.56327,
-					"semiAxis": 0.0549,
+					"mass": 0.0132,
+					"radius": 0.1258,
+					"period": 4.56395,
+					"semiAxis": 0.0551,
+					"eccentricity": 0.0,
+					"inclination": 88.2,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
 				}
 			],
 			"distance": 201.1,
-			"smass": 1.06,
-			"smetal": 0.12,
-			"sradius": 0.99,
-			"effectiveTemp": 5835.0,
+			"stype": "G1V",
+			"smass": 1.07,
+			"smetal": 0.18,
+			"Vmag": 11.4,
+			"sradius": 1.05,
+			"effectiveTemp": 5858.0,
 			"starAltNames": "2MASS J12211347-1016552, EPIC 228721452, WISE J122113.48-101655.4",
 			"RA": "12h21m13.4s",
 			"DE": "-10d16m55.3s"
@@ -39574,20 +40184,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.311,
+					"radius": 0.3221,
 					"period": 15.87209,
 					"semiAxis": 0.134,
+					"eccentricity": 0.23,
+					"inclination": 88.64,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
 			"distance": 360.3,
-			"smass": 1.27,
-			"smetal": 0.38,
+			"stype": "G5",
+			"smass": 1.482,
+			"smetal": 0.486,
+			"Vmag": 11.84,
 			"sradius": 1.7,
-			"effectiveTemp": 5742.0,
-			"starAltNames": "2MASS J12260991-0937292, EPIC 228734900, TYC 5527-378-1, WISE J122609.87-093729.3",
+			"effectiveTemp": 5520.0,
+			"starAltNames": "EPIC 228734900, WISE J122609.87-093729.3, TYC 5527-378-1, 2MASS J12260991-0937292",
 			"RA": "12h26m9.9s",
 			"DE": "-9d37m29.2s"
 		},
@@ -39596,20 +40210,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.137,
-					"period": 3.27108,
-					"semiAxis": 0.0413,
+					"radius": 0.1373,
+					"period": 3.27109,
+					"semiAxis": 0.04095,
+					"eccentricity": 0.22,
+					"inclination": 87.6,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 211.2,
-			"smass": 0.88,
-			"smetal": -0.03,
-			"sradius": 0.91,
-			"effectiveTemp": 5424.0,
-			"starAltNames": "2MASS J12143498-0933454, EPIC 228736155, WISE J121434.96-093345.4",
+			"distance": 211.265,
+			"stype": "G8V",
+			"smass": 0.856,
+			"smetal": -0.05,
+			"Vmag": 12.34,
+			"sradius": 0.889,
+			"effectiveTemp": 5288.0,
+			"starAltNames": "WISE J121434.96-093345.4, EPIC 228736155, 2MASS J12143498-0933454",
 			"RA": "12h14m34.9s",
 			"DE": "-9d33m45.5s"
 		},
@@ -39768,12 +40386,13 @@
 				}
 			],
 			"distance": 295.0,
+			"stype": "G3V",
 			"smass": 1.01,
 			"smetal": 0.14,
 			"Vmag": 12.7,
 			"sradius": 0.95,
 			"effectiveTemp": 5695.0,
-			"starAltNames": "2MASS J19162203-1546159, EPIC 219800881, WISE J191622.03-154616.4",
+			"starAltNames": "WISE J191622.03-154616.4, EPIC 219800881, 2MASS J19162203-1546159",
 			"RA": "19h16m22s",
 			"DE": "-15d46m15.9s"
 		},
@@ -39782,25 +40401,35 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.398,
-					"radius": 1.0,
+					"mass": 0.427,
+					"radius": 1.037,
 					"period": 11.168454,
-					"semiAxis": 0.10356,
-					"eccentricity": 0.258,
-					"inclination": 89.14,
+					"semiAxis": 0.1016,
+					"eccentricity": 0.245,
+					"inclination": 89.83,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
+				},
+				{
+					"mass": 5.31,
+					"period": 1950.0,
+					"semiAxis": 3.17,
+					"eccentricity": 0.352,
+					"inclination": 88.65,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "a"
 				}
 			],
-			"distance": 131.21,
-			"stype": "F9/G0V",
-			"smass": 1.19,
-			"smetal": 0.1,
+			"distance": 129.22,
+			"stype": "F8V",
+			"smass": 1.121,
+			"smetal": 0.106,
 			"Vmag": 9.8,
-			"sradius": 1.16,
-			"effectiveTemp": 6154.0,
-			"starAltNames": "2MASS J04550395+1839164, BD+18 753, EPIC 247098361, GSC 01284-00745, HD 286123, TYC 1284-745-1, WISE J045504.00+183915.8",
+			"sradius": 1.21,
+			"effectiveTemp": 6100.0,
+			"starAltNames": "2MASS J04550395+1839164, BD+18 753, EPIC 247098361, GSC 01284-00745, HD 286123, WISE J045504.00+183915.8, TOI-4606",
 			"RA": "4h55m3.9s",
 			"DE": "+18d39m16.3s"
 		},
@@ -40178,11 +40807,11 @@
 				}
 			],
 			"distance": 260.2,
-			"stype": "K4V",
-			"smass": 0.74,
+			"stype": "K7V",
+			"smass": 0.64,
 			"smetal": -0.08,
-			"sradius": 0.69,
-			"effectiveTemp": 4667.0,
+			"sradius": 0.762,
+			"effectiveTemp": 4093.0,
 			"starAltNames": "WISE J123534.44-100409.2, EPIC 228725791, 2MASS J12353448-1004091",
 			"RA": "12h35m34.4s",
 			"DE": "-10d4m9.2s"
@@ -40275,20 +40904,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.218,
-					"period": 4.01457,
-					"semiAxis": 0.0459,
+					"radius": 0.242,
+					"period": 4.01392,
+					"semiAxis": 0.04606,
+					"eccentricity": 0.21,
+					"inclination": 88.26,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 417.6,
-			"smass": 0.8,
-			"smetal": -0.09,
-			"sradius": 0.81,
-			"effectiveTemp": 5172.0,
-			"starAltNames": "2MASS J12200763-0858328, EPIC 228748826, WISE J122007.58-085832.6",
+			"distance": 414.708,
+			"stype": "K0V",
+			"smass": 0.809,
+			"smetal": -0.02,
+			"Vmag": 14.3,
+			"sradius": 0.797,
+			"effectiveTemp": 5003.0,
+			"starAltNames": "WISE J122007.58-085832.6, EPIC 228748826, 2MASS J12200763-0858328",
 			"RA": "12h20m7.6s",
 			"DE": "-8d58m32.8s"
 		},
@@ -40561,24 +41194,25 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.0466,
-					"radius": 0.215,
-					"period": 50.818947,
+					"mass": 0.0485,
+					"radius": 0.2242,
+					"period": 50.819172,
 					"semiAxis": 0.2573,
-					"inclination": 89.24,
+					"eccentricity": 0.08,
+					"inclination": 89.271,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
 			"distance": 163.23,
-			"stype": "G9 V",
+			"stype": "G7V",
 			"smass": 0.88,
 			"smetal": -0.08,
 			"Vmag": 11.6,
 			"sradius": 0.85,
 			"effectiveTemp": 5368.0,
-			"starAltNames": "2-MASS J08384378+1540503, EPIC211682544, 2MASS J08384378+1540503, EPIC 211682544, WISE J083843.73+154050.2",
+			"starAltNames": "TIC 21276520, EPIC 211682544, WISE J083843.73+154050.2, λOST J083843.77+154050.2, 2MASS J08384378+1540503",
 			"RA": "8h38m43.7s",
 			"DE": "+15d40m50.2s"
 		},
@@ -40634,13 +41268,13 @@
 				}
 			],
 			"distance": 139.22,
-			"stype": "G8V",
+			"stype": "G6V",
 			"smass": 0.92,
 			"smetal": 0.078,
 			"Vmag": 11.1,
 			"sradius": 0.98,
 			"effectiveTemp": 5477.0,
-			"starAltNames": "2MASS J22480755-1429407, EPIC 206011496, TYC 5818-486-1, WISE J224807.58-142941.1",
+			"starAltNames": "EPIC 206011496, TYC 5818-486-1, BD-15 6276, TOI-7511",
 			"RA": "22h48m7.5s",
 			"DE": "-14d29m40.8s"
 		},
@@ -40718,12 +41352,12 @@
 				}
 			],
 			"distance": 376.0,
-			"stype": "F5V",
-			"smass": 1.324,
+			"stype": "F5IV-V",
+			"smass": 1.34,
 			"smetal": 0.139,
 			"Vmag": 11.4,
-			"sradius": 1.624,
-			"effectiveTemp": 6189.0,
+			"sradius": 1.74,
+			"effectiveTemp": 6513.0,
 			"starAltNames": "TOI-2461, TYC 1283-739-1, 2MASS J05154075+1616435",
 			"RA": "5h15m40.7s",
 			"DE": "+16d16m43.4s"
@@ -40949,17 +41583,17 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.2,
-					"period": 3.280961,
-					"semiAxis": 0.04,
+					"radius": 0.2088,
+					"period": 3.2809626,
+					"semiAxis": 0.0277,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
 				},
 				{
-					"radius": 0.209,
-					"period": 8.438756,
-					"semiAxis": 0.075,
+					"radius": 0.1972,
+					"period": 8.4388385,
+					"semiAxis": 0.0881,
 					"discovered": 2018,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
@@ -40967,12 +41601,12 @@
 			],
 			"distance": 123.438,
 			"stype": "K3V",
-			"smass": 0.772,
-			"smetal": -0.023,
+			"smass": 0.77,
+			"smetal": -0.06,
 			"Vmag": 12.06,
-			"sradius": 0.735,
-			"effectiveTemp": 4783.55,
-			"starAltNames": "WISE J084840.76+202718.0, EPIC 212012119, TOI-5123",
+			"sradius": 0.69,
+			"effectiveTemp": 4841.0,
+			"starAltNames": "WISE J084840.76+202718.0, TOI-5123, EPIC 212012119",
 			"RA": "8h48m40.7s",
 			"DE": "+20d27m18.2s"
 		},
@@ -42324,20 +42958,24 @@
 			[
 				{
 					"mass": 7.8,
-					"radius": 0.174,
-					"period": 2.298,
-					"semiAxis": 0.041,
-					"inclination": 88.94,
+					"radius": 0.1829,
+					"period": 2.2979749,
+					"semiAxis": 0.02839,
+					"eccentricity": 0.44,
+					"inclination": 86.1,
 					"discovered": 2020,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 77.86,
-			"smass": 0.6,
-			"sradius": 0.58,
-			"effectiveTemp": 3855.0,
-			"starAltNames": "2MASS J10253725+0230516, EPIC 248480671, TIC 277833995, WISE J102537.29+023050.5",
+			"distance": 77.68,
+			"stype": "M0V",
+			"smass": 0.578,
+			"smetal": 0.148,
+			"Vmag": 13.68,
+			"sradius": 0.595,
+			"effectiveTemp": 3750.0,
+			"starAltNames": "EPIC 248480671, WISE J102537.29+023050.5, TOI-5524, 2MASS J10253725+0230516",
 			"RA": "10h25m37.2s",
 			"DE": "+2d30m51.6s"
 		},
@@ -42466,7 +43104,7 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 134.0,
+			"distance": 211.78,
 			"stype": "M3.5V",
 			"smass": 0.287,
 			"sradius": 0.282,
@@ -42995,7 +43633,7 @@
 			"Vmag": 13.444,
 			"sradius": 0.49,
 			"effectiveTemp": 4374.0,
-			"starAltNames": "EPIC 212081533",
+			"starAltNames": "EPIC 212081533, TOI-5111",
 			"RA": "9h5m26.7s",
 			"DE": "+21d40m7.3s"
 		},
@@ -43042,7 +43680,7 @@
 			"smetal": -0.18,
 			"sradius": 0.7,
 			"effectiveTemp": 4801.0,
-			"starAltNames": "EPIC 212132195",
+			"starAltNames": "EPIC 212132195, TOI-5558",
 			"RA": "8h23m56.8s",
 			"DE": "+22d39m46.9s"
 		},
@@ -43098,7 +43736,7 @@
 			"Vmag": 12.56,
 			"sradius": 0.85,
 			"effectiveTemp": 5077.0,
-			"starAltNames": "EPIC 212204403",
+			"starAltNames": "EPIC 212204403, TOI-5067",
 			"RA": "8h43m30.7s",
 			"DE": "+24d25m23.1s"
 		},
@@ -44293,7 +44931,7 @@
 			"Vmag": 12.82,
 			"sradius": 0.897,
 			"effectiveTemp": 5367.0,
-			"starAltNames": "EPIC 245943455",
+			"starAltNames": "EPIC 245943455, TOI-6834",
 			"RA": "23h30m51.3s",
 			"DE": "-11d4m38.4s"
 		},
@@ -44489,7 +45127,7 @@
 			"Vmag": 21.71,
 			"sradius": 0.704,
 			"effectiveTemp": 4197.0,
-			"starAltNames": "EPIC 246876040",
+			"starAltNames": "EPIC 246876040, TOI-6977",
 			"RA": "4h44m26.3s",
 			"DE": "+16d31m7.2s"
 		},
@@ -44651,20 +45289,20 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.02039,
-					"radius": 0.194,
-					"period": 10.054626,
+					"mass": 0.0208,
+					"radius": 0.1856,
+					"period": 10.0545244,
 					"semiAxis": 0.0775,
-					"eccentricity": 0.0,
+					"eccentricity": 0.08,
 					"inclination": 89.588,
 					"discovered": 2015,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"mass": 0.00673,
-					"radius": 0.165,
-					"period": 24.646582,
+					"mass": 0.00702,
+					"radius": 0.141,
+					"period": 24.6463461,
 					"semiAxis": 0.1405,
 					"eccentricity": 0.0,
 					"inclination": 89.905,
@@ -44673,9 +45311,9 @@
 					"planetName": "c"
 				},
 				{
-					"mass": 0.00881,
-					"radius": 0.135,
-					"period": 44.55646,
+					"mass": 0.00667,
+					"radius": 0.1303,
+					"period": 44.5581824,
 					"semiAxis": 0.2086,
 					"eccentricity": 0.0,
 					"inclination": 89.788,
@@ -44697,7 +45335,7 @@
 			"sradius": 0.56,
 			"effectiveTemp": 3896.0,
 			"hasHP": true,
-			"starAltNames": "2MASS J11292037-0127173, EPIC 201367065, WISE J112920.45-012718.0",
+			"starAltNames": "2MASS J11292037-0127173, EPIC 201367065, WISE J112920.45-012718.0, TOI-5146",
 			"RA": "11h29m20.3s",
 			"DE": "-1d27m17.2s"
 		},
@@ -45085,12 +45723,13 @@
 				}
 			],
 			"distance": 21.8043,
+			"stype": "M5V",
 			"smass": 0.1635,
 			"smetal": -0.13,
 			"Vmag": 12.0,
 			"sradius": 0.1965,
 			"effectiveTemp": 3173.0,
-			"starAltNames": "TOI-5557",
+			"starAltNames": "G 41-26, TOI-5557",
 			"RA": "9h8m49s",
 			"DE": "+11d51m41s"
 		},
@@ -45688,27 +46327,36 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.191,
-					"period": 6.67202,
-					"semiAxis": 0.0636,
+					"mass": 0.01252,
+					"radius": 0.1579,
+					"period": 6.67188,
+					"semiAxis": 0.0606,
+					"eccentricity": 0.0,
+					"inclination": 88.68,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"radius": 0.191,
-					"period": 16.1966,
-					"semiAxis": 0.1148,
+					"mass": 0.0208,
+					"radius": 0.1936,
+					"period": 16.19752,
+					"semiAxis": 0.1095,
+					"eccentricity": 0.0,
+					"inclination": 88.72,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
 				}
 			],
-			"distance": 112.83,
-			"smass": 0.77,
-			"sradius": 0.73,
-			"effectiveTemp": 4880.0,
-			"starAltNames": "2MASS J22172739-1211150, EPIC 206096602, WISE J221727.45-121114.9",
+			"distance": 112.467,
+			"stype": "K4V",
+			"smass": 0.667,
+			"smetal": -0.21,
+			"Vmag": 12.4,
+			"sradius": 0.666,
+			"effectiveTemp": 4662.0,
+			"starAltNames": "EPIC 206096602, TIC 434094657, 2MASS J22172739-1211150, WISE J221727.45-121114.9",
 			"RA": "22h17m27.3s",
 			"DE": "-12d11m14.9s"
 		},
@@ -46879,6 +47527,16 @@
 					"discovered": 2017,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
+				},
+				{
+					"mass": 34.0,
+					"period": 4380.0,
+					"semiAxis": 6.6,
+					"eccentricity": 0.43,
+					"inclination": 1.5,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity, Astrometry, TTV",
+					"planetName": "a"
 				}
 			],
 			"distance": 136.426,
@@ -47116,8 +47774,8 @@
 			"exoplanets":
 			[
 				{
-					"mass": 1.24,
-					"radius": 1.293,
+					"mass": 1.33,
+					"radius": 1.52,
 					"period": 2.734784,
 					"semiAxis": 0.0446,
 					"inclination": 83.92,
@@ -47127,11 +47785,13 @@
 				}
 			],
 			"distance": 129.0,
-			"smass": 1.535,
-			"smetal": 0.139,
+			"stype": "F2V",
+			"smass": 1.64,
+			"smetal": 0.46,
 			"Vmag": 8.54,
-			"sradius": 1.732,
-			"effectiveTemp": 6789.0,
+			"sradius": 1.75,
+			"effectiveTemp": 6770.0,
+			"starAltNames": "HD 33643, TOI-1682",
 			"RA": "5h13m11s",
 			"DE": "+33d19m5s"
 		},
@@ -52100,7 +52760,7 @@
 					"eccentricity": 0.0,
 					"inclination": 86.05,
 					"discovered": 2015,
-					"detectionMethod": "Microlensing",
+					"detectionMethod": "Primary Transit",
 					"planetName": "c"
 				}
 			],
@@ -67845,7 +68505,7 @@
 			[
 				{
 					"radius": 0.19922,
-					"period": 15.13589954,
+					"period": 15.13590922,
 					"semiAxis": 0.1286,
 					"eccentricity": 0.0,
 					"inclination": 89.44,
@@ -71055,12 +71715,12 @@
 				}
 			],
 			"distance": 408.0,
-			"stype": "K4V",
-			"smass": 0.758,
-			"smetal": 0.24,
+			"stype": "K5V",
+			"smass": 0.667,
+			"smetal": -0.2,
 			"Vmag": 15.31,
-			"sradius": 0.775,
-			"effectiveTemp": 4701.0,
+			"sradius": 0.639,
+			"effectiveTemp": 4514.0,
 			"starAltNames": "KIC 7877978, KOI-2760",
 			"RA": "19h5m29.2s",
 			"DE": "+43d41m30.9s"
@@ -75035,6 +75695,40 @@
 			"RA": "19h6m21.7s",
 			"DE": "+38d33m29.8s"
 		},
+		"Kepler-2004":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 10.0,
+					"radius": 0.9519,
+					"period": 46.14827,
+					"semiAxis": 0.2668,
+					"eccentricity": 0.034,
+					"inclination": 88.24,
+					"discovered": 2014,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				},
+				{
+					"period": 80.1,
+					"eccentricity": 0.032,
+					"discovered": 2014,
+					"detectionMethod": "TTV",
+					"planetName": "c"
+				}
+			],
+			"distance": 660.138,
+			"stype": "G0IV",
+			"smass": 1.04,
+			"smetal": 0.03,
+			"Vmag": 12.68,
+			"sradius": 2.262,
+			"effectiveTemp": 5801.93,
+			"starAltNames": "KOI-319, TOI-7460",
+			"RA": "19h20m28.1s",
+			"DE": "+44d52m22.5s"
+		},
 		"Kepler-200":
 		{
 			"exoplanets":
@@ -76225,10 +76919,10 @@
 			[
 				{
 					"mass": 0.0286,
-					"radius": 0.187,
+					"radius": 0.1874,
 					"period": 289.863876,
 					"semiAxis": 0.812,
-					"eccentricity": 0.0,
+					"eccentricity": 0.72,
 					"inclination": 89.764,
 					"angleDistance": 0.004468,
 					"discovered": 2011,
@@ -76892,6 +77586,15 @@
 					"discovered": 2014,
 					"detectionMethod": "Primary Transit",
 					"planetName": "d"
+				},
+				{
+					"mass": 0.20787989,
+					"period": 31.101659,
+					"eccentricity": 0.0131,
+					"inclination": 88.738,
+					"discovered": 2026,
+					"detectionMethod": "TTV",
+					"planetName": "e"
 				}
 			],
 			"distance": 676.38,
@@ -77833,7 +78536,7 @@
 			"RA": "18h48m48s",
 			"DE": "+44d25m20.2s"
 		},
-		"Kepler-271 A":
+		"Kepler-271":
 		{
 			"exoplanets":
 			[
@@ -77845,7 +78548,7 @@
 					"inclination": 89.57,
 					"discovered": 2014,
 					"detectionMethod": "Primary Transit",
-					"planetName": "a"
+					"planetName": "b"
 				},
 				{
 					"radius": 0.0839,
@@ -77855,7 +78558,7 @@
 					"inclination": 89.79,
 					"discovered": 2014,
 					"detectionMethod": "Primary Transit",
-					"planetName": "a"
+					"planetName": "c"
 				},
 				{
 					"radius": 0.0598,
@@ -77865,7 +78568,7 @@
 					"inclination": 89.01,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
-					"planetName": "a"
+					"planetName": "d"
 				}
 			],
 			"distance": 404.542,
@@ -78529,40 +79232,30 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.023,
-					"radius": 0.192,
-					"period": 34.545,
+					"mass": 0.0777,
+					"radius": 0.20662,
+					"period": 34.5383,
 					"semiAxis": 0.21,
 					"eccentricity": 0.024,
-					"inclination": 89.59,
+					"inclination": 88.98,
 					"discovered": 2014,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"mass": 0.42,
-					"radius": 1.034,
-					"period": 125.8518,
+					"mass": 0.843,
+					"radius": 1.0233,
+					"period": 125.8723,
 					"semiAxis": 0.51,
 					"eccentricity": 0.0115,
-					"inclination": 89.794,
+					"inclination": 89.78,
 					"discovered": 2014,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
 				},
 				{
-					"mass": 0.013,
-					"radius": 0.239,
-					"period": 66.0634,
-					"semiAxis": 0.33,
-					"eccentricity": 0.0033,
-					"inclination": 89.73,
-					"discovered": 2014,
-					"detectionMethod": "Primary Transit",
-					"planetName": "d"
-				},
-				{
 					"mass": 0.0547,
+					"radius": 3.204,
 					"period": 330.0716,
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
@@ -80937,14 +81630,26 @@
 					"discovered": 2014,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
+				},
+				{
+					"radius": 0.2346,
+					"period": 85.517344,
+					"semiAxis": 0.3802,
+					"eccentricity": 0.0,
+					"inclination": 88.0,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "d"
 				}
 			],
-			"distance": 1349.45,
-			"smass": 1.04,
+			"distance": 1298.88,
+			"stype": "G0IV-V",
+			"smass": 1.05,
 			"smetal": -0.068,
-			"sradius": 1.0,
-			"effectiveTemp": 6088.0,
-			"starAltNames": "2MASS J19164790+4918205, KIC 11450414, KOI-1992, WISE J191647.89+491820.4",
+			"Vmag": 14.57,
+			"sradius": 1.45,
+			"effectiveTemp": 5833.0,
+			"starAltNames": "KIC 11450414, WISE J191647.89+491820.4, KOI-1992, 2MASS J19164790+4918205",
 			"RA": "19h16m47.9s",
 			"DE": "+49d18m20.5s"
 		},
@@ -82126,18 +82831,20 @@
 				{
 					"period": 51.196,
 					"semiAxis": 0.25,
+					"eccentricity": 0.0,
 					"discovered": 2014,
 					"detectionMethod": "TTV",
 					"planetName": "e"
 				}
 			],
-			"distance": 64.04,
-			"smass": 0.87,
-			"smetal": -0.32,
+			"distance": 63.92,
+			"stype": "sdG8",
+			"smass": 0.79,
+			"smetal": -0.36,
 			"Vmag": 10.3,
-			"sradius": 0.79,
-			"effectiveTemp": 5417.0,
-			"starAltNames": "KOI-245 , KIC 8478994 , 2MASS J18561431+4431052 , 2MASS J18561431+4431052, KIC 8478994, KOI-245, WISE J185614.24+443105.9",
+			"sradius": 0.789,
+			"effectiveTemp": 5357.0,
+			"starAltNames": "KOI-245, WISE J185614.24+443105.9, TIC 164652245, TOI-5980, 2MASS J18561431+4431052, BD+44 3020, KIC 8478994",
 			"RA": "18h56m14.3s",
 			"DE": "+44d31m5.2s"
 		},
@@ -83181,14 +83888,14 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 2700.0,
-			"stype": "F5 IV",
-			"smass": 1.48,
+			"distance": 2305.01,
+			"stype": "F5IV",
+			"smass": 1.46,
 			"smetal": 0.1,
 			"Vmag": 14.76,
-			"sradius": 2.13,
+			"sradius": 2.48,
 			"effectiveTemp": 6510.0,
-			"starAltNames": "2MASS J19471528+4731357, KIC 10418224, KOI-428, WISE J194715.29+473135.5",
+			"starAltNames": "KOI-428, KIC 10418224, TOI-7457, 2MASS J19471528+4731357, WISE J194715.29+473135.5",
 			"RA": "19h47m15.2s",
 			"DE": "+47d31m35.7s"
 		},
@@ -83964,13 +84671,14 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 1870.0,
-			"smass": 1.46,
+			"distance": 1878.31,
+			"stype": "G0IV",
+			"smass": 1.08,
 			"smetal": -0.01,
 			"Vmag": 14.5,
-			"sradius": 2.26,
-			"effectiveTemp": 6360.0,
-			"starAltNames": "KOI-206, 2MASS J19502247+4058381, KIC 5728139, WISE J195022.46+405838.0",
+			"sradius": 2.34,
+			"effectiveTemp": 5917.0,
+			"starAltNames": "KOI-206, TOI-7902, KIC 5728139, 2MASS J19502247+4058381, WISE J195022.46+405838.0",
 			"RA": "19h50m22.4s",
 			"DE": "+40d58m38.1s"
 		},
@@ -83990,12 +84698,14 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 1240.0,
-			"smass": 1.2,
-			"smetal": 0.25,
-			"sradius": 1.38,
-			"effectiveTemp": 5977.0,
-			"starAltNames": "KOI-614, 2MASS J19342073+4255440, KIC 7368664",
+			"distance": 1222.54,
+			"stype": "G2IV-V",
+			"smass": 1.03,
+			"smetal": 0.312,
+			"Vmag": 14.5,
+			"sradius": 1.425,
+			"effectiveTemp": 5765.45,
+			"starAltNames": "KOI-614, KIC 7368664, 2MASS J19342073+4255440",
 			"RA": "19h34m20.7s",
 			"DE": "+42d55m44s"
 		},
@@ -84015,13 +84725,14 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 2070.0,
-			"smass": 1.54,
-			"smetal": -0.18,
+			"distance": 1418.77,
+			"stype": "F9/G0IV",
+			"smass": 1.11,
+			"smetal": -0.12,
 			"Vmag": 14.0,
-			"sradius": 3.21,
-			"effectiveTemp": 6161.0,
-			"starAltNames": "KOI-680, 2MASS J19290895+4311502, KIC 7529266, WISE J192908.95+431150.1",
+			"sradius": 2.31,
+			"effectiveTemp": 6011.95,
+			"starAltNames": "KOI-680, TOI-4472, KIC 7529266, 2MASS J19290895+4311502, WISE J192908.95+431150.1",
 			"RA": "19h29m8.9s",
 			"DE": "+43d11m50.2s"
 		},
@@ -84098,7 +84809,8 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 145.0,
+			"distance": 179.88,
+			"stype": "M1V",
 			"smass": 0.54,
 			"smetal": 0.16,
 			"Vmag": 15.0,
@@ -84166,10 +84878,10 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.17,
+					"radius": 0.16942,
 					"period": 101.11141,
 					"semiAxis": 0.242,
-					"eccentricity": 0.34,
+					"eccentricity": 0.91,
 					"inclination": 89.93,
 					"discovered": 2015,
 					"detectionMethod": "Primary Transit",
@@ -84180,14 +84892,15 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 261.0,
-			"smass": 0.57,
-			"smetal": -0.3,
+			"distance": 301.03,
+			"stype": "M0V",
+			"smass": 0.636,
+			"smetal": -0.23,
 			"Vmag": 15.5,
-			"sradius": 0.56,
-			"effectiveTemp": 4134.0,
+			"sradius": 0.663,
+			"effectiveTemp": 3891.0,
 			"hasHP": true,
-			"starAltNames": "2MASS J19012398+4127079, KIC 6106282, KOI-4087, WISE J190124.00+412708.3",
+			"starAltNames": "KIC 6106282, WISE J190124.00+412708.3, KOI-4087, 2MASS J19012398+4127079",
 			"RA": "19h1m23.9s",
 			"DE": "+41d27m7.9s"
 		},
@@ -84206,13 +84919,14 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 284.0,
-			"smass": 0.57,
-			"smetal": -0.57,
+			"distance": 268.0,
+			"stype": "M0V",
+			"smass": 0.575,
+			"smetal": -0.01,
 			"Vmag": 15.5,
-			"sradius": 0.55,
-			"effectiveTemp": 4340.0,
-			"starAltNames": "2MASS J18581605+4900451, KIC 11284772, KOI-4622, WISE J185816.06+490045.6",
+			"sradius": 0.585,
+			"effectiveTemp": 4021.0,
+			"starAltNames": "KIC 11284772, WISE J185816.06+490045.6, KOI-4622, 2MASS J18581605+4900451",
 			"RA": "18h58m16s",
 			"DE": "+49d0m45.1s"
 		},
@@ -84452,14 +85166,14 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 270.12,
-			"stype": "G8 V",
-			"smass": 1.0,
-			"smetal": 0.07,
+			"distance": 268.041,
+			"stype": "G6V",
+			"smass": 0.95,
+			"smetal": 0.055,
 			"Vmag": 12.5,
-			"sradius": 1.05,
-			"effectiveTemp": 5493.0,
-			"starAltNames": "2MASS J19010446+4833360, KIC 11017901, KOI-1800, WISE J190104.44+483335.7",
+			"sradius": 0.897,
+			"effectiveTemp": 5461.54,
+			"starAltNames": "KOI-1800, TOI-4467, KIC 11017901, 2MASS J19010446+4833360, WISE J190104.44+483335.7",
 			"RA": "19h1m4.4s",
 			"DE": "+48d33m36s"
 		},
@@ -84610,32 +85324,20 @@
 			"exoplanets":
 			[
 				{
-					"period": 406.0,
-					"semiAxis": 0.9,
-					"eccentricity": 0.33,
-					"discovered": 2015,
-					"detectionMethod": "Timing",
-					"planetName": "a"
-				},
-				{
-					"period": 1460.0,
-					"semiAxis": 2.1,
-					"eccentricity": 0.29,
-					"discovered": 2022,
-					"detectionMethod": "Timing",
-					"planetName": "a"
-				},
-				{
-					"period": 43.0,
-					"semiAxis": 0.2,
-					"eccentricity": 0.0,
+					"period": 3003.95,
+					"semiAxis": 3.437,
+					"eccentricity": 0.391,
 					"discovered": 2022,
 					"detectionMethod": "Timing",
 					"planetName": "a"
 				}
 			],
+			"distance": 409.66,
 			"stype": "sdB+M",
 			"smass": 0.6,
+			"Vmag": 12.7,
+			"sradius": 0.203,
+			"effectiveTemp": 29564.0,
 			"starAltNames": "KIC 9472174, 2MASS J19383260+4603591",
 			"RA": "19h38m33s",
 			"DE": "+46d3m59s"
@@ -86525,17 +87227,21 @@
 				{
 					"radius": 0.616,
 					"period": 38.58422849,
+					"semiAxis": 0.2503,
+					"eccentricity": 0.0,
+					"inclination": 85.76,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
 			"distance": 749.0,
-			"smass": 1.54,
-			"smetal": 0.41,
-			"sradius": 1.98,
-			"effectiveTemp": 6392.0,
-			"starAltNames": "2MASS J19123695+4404077, KIC 8156120, KOI-318, WISE J191236.95+440407.7",
+			"stype": "F6IV",
+			"smass": 1.27,
+			"smetal": 0.23,
+			"sradius": 1.742,
+			"effectiveTemp": 6373.72,
+			"starAltNames": "TOI-5986, KOI-318, KIC 8156120, 2MASS J19123695+4404077, WISE J191236.95+440407.7",
 			"RA": "19h12m36.9s",
 			"DE": "+44d4m7.7s"
 		},
@@ -89242,7 +89948,7 @@
 			"smetal": 0.047,
 			"Vmag": 14.84,
 			"sradius": 0.943,
-			"effectiveTemp": 900.678,
+			"effectiveTemp": 5807.0,
 			"starAltNames": "KIC 10973664, WISE J192323.77+482457.5, KOI-601, 2MASS J19232377+4824576",
 			"RA": "19h23m23.7s",
 			"DE": "+48d24m57.6s"
@@ -90487,17 +91193,21 @@
 				{
 					"radius": 0.422,
 					"period": 41.43962808,
+					"semiAxis": 0.228,
+					"eccentricity": 0.0,
+					"inclination": 89.31,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 907.0,
+			"distance": 2302.45,
+			"stype": "K0IV",
 			"smass": 0.91,
 			"smetal": 0.15,
-			"sradius": 0.87,
-			"effectiveTemp": 5327.0,
-			"starAltNames": "2MASS J19421321+4901024, KIC 11304958, KOI-764, WISE J194213.22+490102.3",
+			"sradius": 2.37,
+			"effectiveTemp": 5107.0,
+			"starAltNames": "KIC 11304958, WISE J194213.22+490102.3, KOI-764A, 2MASS J19421321+4901024A",
 			"RA": "19h42m13.2s",
 			"DE": "+49d1m2.4s"
 		},
@@ -90575,17 +91285,21 @@
 				{
 					"radius": 1.176,
 					"period": 2.81650485,
+					"semiAxis": 0.0383,
+					"eccentricity": 0.0,
+					"inclination": 89.37,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 980.0,
-			"smass": 0.99,
+			"distance": 939.744,
+			"stype": "G6V",
+			"smass": 0.94,
 			"smetal": 0.07,
-			"sradius": 0.99,
-			"effectiveTemp": 5709.0,
-			"starAltNames": "2MASS J19480371+4913310, KIC 11414511, KOI-767, WISE J194803.71+491331.0",
+			"sradius": 1.013,
+			"effectiveTemp": 5413.0,
+			"starAltNames": "KIC 11414511, TOI-4482, KOI-767, 2MASS J19480371+4913310, WISE J194803.71+491331.0",
 			"RA": "19h48m3.7s",
 			"DE": "+49d13m31s"
 		},
@@ -90852,17 +91566,22 @@
 				{
 					"radius": 0.658,
 					"period": 12.61190667,
+					"semiAxis": 0.1058,
+					"eccentricity": 0.0,
+					"inclination": 88.17,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 951.0,
-			"smass": 0.92,
+			"distance": 1979.25,
+			"stype": "G5IV",
+			"smass": 0.95,
 			"smetal": -0.05,
-			"sradius": 0.89,
-			"effectiveTemp": 5559.0,
-			"starAltNames": "2MASS J19162693+5144145, KIC 12644822, KOI-791, WISE J191626.93+514414.3",
+			"Vmag": 15.55,
+			"sradius": 1.94,
+			"effectiveTemp": 5462.0,
+			"starAltNames": "KIC 12644822, TOI-7860, KOI-791, 2MASS J19162693+5144145, WISE J191626.93+514414.3",
 			"RA": "19h16m26.9s",
 			"DE": "+51d44m14.5s"
 		},
@@ -90915,17 +91634,22 @@
 				{
 					"radius": 0.944,
 					"period": 1.6255222,
+					"semiAxis": 0.0265,
+					"eccentricity": 0.0,
+					"inclination": 89.22,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
 			"distance": 1145.0,
-			"smass": 1.11,
-			"smetal": 0.15,
-			"sradius": 1.16,
-			"effectiveTemp": 5963.0,
-			"starAltNames": "2MASS J19352926+3825225, KIC 3351888, KOI-801, WISE J193529.24+382522.2",
+			"stype": "G6V",
+			"smass": 0.96,
+			"smetal": 0.388,
+			"Vmag": 15.2,
+			"sradius": 1.044,
+			"effectiveTemp": 5484.0,
+			"starAltNames": "KOI-801, KIC 3351888, TOI-4577, 2MASS J19352926+3825225, WISE J193529.24+382522.2",
 			"RA": "19h35m29.2s",
 			"DE": "+38d25m22.6s"
 		},
@@ -90936,17 +91660,22 @@
 				{
 					"radius": 1.084,
 					"period": 1.59474546,
+					"semiAxis": 0.0258,
+					"eccentricity": 0.0,
+					"inclination": 85.25,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1203.0,
-			"smass": 0.94,
+			"distance": 1490.94,
+			"stype": "G3V",
+			"smass": 1.02,
 			"smetal": -0.07,
-			"sradius": 0.92,
-			"effectiveTemp": 5649.0,
-			"starAltNames": "2MASS J19005131+3901389, KIC 3935914, KOI-809, WISE J190051.31+390138.9",
+			"Vmag": 16.0,
+			"sradius": 1.16,
+			"effectiveTemp": 5703.0,
+			"starAltNames": "KIC 3935914, TOI-4476, KOI-809, 2MASS J19005131+3901389, WISE J190051.31+390138.9",
 			"RA": "19h0m51.3s",
 			"DE": "+39d1m38.9s"
 		},
@@ -91246,16 +91975,21 @@
 				{
 					"radius": 0.328,
 					"period": 16.32976218,
+					"semiAxis": 0.1255,
+					"eccentricity": 0.0,
+					"inclination": 86.59,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1135.0,
-			"smass": 0.94,
+			"distance": 1995.57,
+			"stype": "G5IV",
+			"smass": 0.98,
 			"smetal": -0.03,
-			"sradius": 0.91,
-			"effectiveTemp": 5612.0,
+			"Vmag": 15.7,
+			"sradius": 1.68,
+			"effectiveTemp": 5568.0,
 			"starAltNames": "2MASS J19140239+4118063, KIC 6032497, KOI-845, WISE J191402.43+411806.2",
 			"RA": "19h14m2.3s",
 			"DE": "+41d18m6.3s"
@@ -91725,11 +92459,13 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 1126.0,
+			"distance": 2805.48,
+			"stype": "G2IV",
 			"smass": 0.88,
-			"smetal": -0.12,
-			"sradius": 0.85,
-			"effectiveTemp": 5485.0,
+			"smetal": -0.138,
+			"Vmag": 15.75,
+			"sradius": 2.09,
+			"effectiveTemp": 5652.2,
 			"starAltNames": "2MASS J19315172+4320470, KIC 7685981, KOI-893, WISE J193151.72+432046.7",
 			"RA": "19h31m51.7s",
 			"DE": "+43d20m47s"
@@ -91810,17 +92546,22 @@
 				{
 					"radius": 0.75,
 					"period": 4.70832654,
+					"semiAxis": 0.0539,
+					"eccentricity": 0.0,
+					"inclination": 89.71,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 880.0,
-			"smass": 0.95,
+			"distance": 1065.37,
+			"stype": "G5V",
+			"smass": 0.96,
 			"smetal": 0.0,
-			"sradius": 0.92,
-			"effectiveTemp": 5618.0,
-			"starAltNames": "2MASS J19543255+4410153, KIC 8255887, KOI-908, WISE J195432.54+441015.3",
+			"Vmag": 15.46,
+			"sradius": 1.147,
+			"effectiveTemp": 5490.0,
+			"starAltNames": "KIC 8255887, KOI-908, TOI-6090, 2MASS J19543255+4410153, WISE J195432.54+441015.3",
 			"RA": "19h54m32.5s",
 			"DE": "+44d10m15.3s"
 		},
@@ -91880,17 +92621,21 @@
 				{
 					"radius": 1.088,
 					"period": 4.08227507,
+					"semiAxis": 0.0479,
+					"eccentricity": 0.0,
+					"inclination": 89.51,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 965.0,
+			"distance": 1071.8,
+			"stype": "G5V",
 			"smass": 0.92,
 			"smetal": 0.0,
 			"sradius": 0.89,
 			"effectiveTemp": 5539.0,
-			"starAltNames": "2MASS J18591931+4439293, KIC 8544996, KOI-913, WISE J185919.31+443929.3",
+			"starAltNames": "KIC 8544996, TOI-4440, KOI-913, 2MASS J18591931+4439293, WISE J185919.31+443929.3",
 			"RA": "18h59m19.3s",
 			"DE": "+44d39m29.3s"
 		},
@@ -92070,17 +92815,21 @@
 				{
 					"radius": 1.238,
 					"period": 3.85560355,
+					"semiAxis": 0.0505,
+					"eccentricity": 0.0,
+					"inclination": 87.96,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
 			"distance": 1311.0,
+			"stype": "G2V",
 			"smass": 1.03,
 			"smetal": 0.04,
 			"sradius": 1.06,
 			"effectiveTemp": 5849.0,
-			"starAltNames": "2MASS J19453436+4534068, KIC 9166862, KOI-931",
+			"starAltNames": "KIC 9166862, TOI-5824, KOI-931, 2MASS J19453436+4534068",
 			"RA": "19h45m34.3s",
 			"DE": "+45d34m6.8s"
 		},
@@ -92420,16 +93169,21 @@
 				{
 					"radius": 0.225,
 					"period": 7.40742793,
+					"semiAxis": 0.0745,
+					"eccentricity": 0.0,
+					"inclination": 89.89,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1271.0,
-			"smass": 1.07,
+			"distance": 1705.99,
+			"stype": "G2IV",
+			"smass": 1.02,
 			"smetal": 0.08,
-			"sradius": 1.1,
-			"effectiveTemp": 5934.0,
+			"Vmag": 15.37,
+			"sradius": 1.536,
+			"effectiveTemp": 5730.42,
 			"starAltNames": "2MASS J19290309+3714131, KIC 1725016, KOI-1007",
 			"RA": "19h29m3s",
 			"DE": "+37d14m13.1s"
@@ -92580,16 +93334,21 @@
 				{
 					"radius": 0.179,
 					"period": 14.5596237,
+					"semiAxis": 0.116,
+					"eccentricity": 0.0,
+					"inclination": 89.93,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1192.0,
-			"smass": 1.06,
-			"smetal": 0.05,
-			"sradius": 1.08,
-			"effectiveTemp": 5935.0,
+			"distance": 1770.27,
+			"stype": "G0IV",
+			"smass": 1.11,
+			"smetal": -0.1873,
+			"Vmag": 15.35,
+			"sradius": 1.48,
+			"effectiveTemp": 6016.43,
 			"starAltNames": "2MASS J19330098+3750463, KIC 2584163, KOI-1031, WISE J193300.99+375046.2",
 			"RA": "19h33m0.9s",
 			"DE": "+37d50m46.2s"
@@ -92721,17 +93480,21 @@
 				{
 					"radius": 0.203,
 					"period": 41.805985,
+					"semiAxis": 0.233,
+					"eccentricity": 0.0,
+					"inclination": 89.97,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
 				}
 			],
-			"distance": 892.0,
-			"stype": "G1V",
+			"distance": 1073.48,
+			"stype": "G0IV",
 			"smass": 1.04,
 			"smetal": 0.06,
-			"sradius": 1.04,
-			"effectiveTemp": 5860.0,
+			"Vmag": 14.58,
+			"sradius": 1.889,
+			"effectiveTemp": 5907.0,
 			"starAltNames": "2MASS J19203156+4122534, KIC 6037187, KOI-1061, WISE J192031.57+412253.4",
 			"RA": "19h20m31.5s",
 			"DE": "+41d22m53.3s"
@@ -92819,17 +93582,22 @@
 				{
 					"radius": 1.131,
 					"period": 3.7705521,
+					"semiAxis": 0.0493,
+					"eccentricity": 0.0,
+					"inclination": 89.64,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1465.0,
-			"smass": 1.06,
+			"distance": 1898.26,
+			"stype": "G0IV-V",
+			"smass": 1.07,
 			"smetal": 0.02,
-			"sradius": 1.08,
-			"effectiveTemp": 5944.0,
-			"starAltNames": "2MASS J19250615+4719461, KIC 10272640, KOI-1074, WISE J192506.15+471946.2",
+			"Vmag": 15.57,
+			"sradius": 1.38,
+			"effectiveTemp": 5897.0,
+			"starAltNames": "KIC 10272640, TOI-4595, KOI-1074, 2MASS J19250615+4719461, WISE J192506.15+471946.2",
 			"RA": "19h25m6.1s",
 			"DE": "+47d19m46.1s"
 		},
@@ -92928,16 +93696,21 @@
 				{
 					"radius": 0.302,
 					"period": 6.10027804,
+					"semiAxis": 0.066,
+					"eccentricity": 0.0,
+					"inclination": 89.92,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1614.0,
-			"smass": 1.1,
+			"distance": 2297.62,
+			"stype": "G2IV",
+			"smass": 1.0,
 			"smetal": 0.09,
-			"sradius": 1.15,
-			"effectiveTemp": 5992.0,
+			"Vmag": 15.82,
+			"sradius": 1.75,
+			"effectiveTemp": 5658.0,
 			"starAltNames": "2MASS J19324428+3758114, KIC 2721030, KOI-1094, WISE J193244.25+375811.0",
 			"RA": "19h32m44.2s",
 			"DE": "+37d58m11.4s"
@@ -92949,16 +93722,21 @@
 				{
 					"radius": 0.592,
 					"period": 161.5280101,
+					"semiAxis": 0.5874,
+					"eccentricity": 0.0,
+					"inclination": 90.0,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1185.0,
-			"smass": 0.96,
+			"distance": 2251.03,
+			"stype": "G2IV",
+			"smass": 1.01,
 			"smetal": -0.05,
-			"sradius": 0.94,
-			"effectiveTemp": 5694.0,
+			"Vmag": 15.68,
+			"sradius": 1.78,
+			"effectiveTemp": 5686.0,
 			"starAltNames": "2MASS J19261900+3802089, KIC 2853093, KOI-1099",
 			"RA": "19h26m19s",
 			"DE": "+38d2m8.9s"
@@ -93102,16 +93880,21 @@
 				{
 					"radius": 0.162,
 					"period": 12.99207337,
+					"semiAxis": 0.111,
+					"eccentricity": 0.0,
+					"inclination": 89.69,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 689.0,
+			"distance": 1130.21,
+			"stype": "G5IV",
 			"smass": 0.98,
 			"smetal": 0.03,
-			"sradius": 1.11,
-			"effectiveTemp": 5714.0,
+			"Vmag": 14.1,
+			"sradius": 1.857,
+			"effectiveTemp": 5567.78,
 			"starAltNames": "2MASS J19254165+3812597, KIC 3116412, KOI-1115, WISE J192541.66+381259.6",
 			"RA": "19h25m41.6s",
 			"DE": "+38d12m59.7s"
@@ -93703,18 +94486,23 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.116,
+					"radius": 0.24525,
 					"period": 6.40087618,
+					"semiAxis": 0.07317,
+					"eccentricity": 0.0,
+					"inclination": 85.17,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 377.0,
+			"distance": 817.584,
+			"stype": "G8IV",
 			"smass": 0.93,
 			"smetal": 0.09,
-			"sradius": 1.09,
-			"effectiveTemp": 5475.0,
+			"Vmag": 13.17,
+			"sradius": 2.46,
+			"effectiveTemp": 5317.0,
 			"starAltNames": "2MASS J19091388+3908410, KIC 4043190, KOI-1220, WISE J190913.89+390841.0",
 			"RA": "19h9m13.8s",
 			"DE": "+39d8m41s"
@@ -95098,16 +95886,21 @@
 				{
 					"radius": 0.152,
 					"period": 6.91134416,
+					"semiAxis": 0.07586,
+					"eccentricity": 0.0,
+					"inclination": 88.37,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 797.0,
-			"smass": 1.01,
-			"smetal": 0.15,
-			"sradius": 1.2,
-			"effectiveTemp": 5695.0,
+			"distance": 1378.47,
+			"stype": "G2IV",
+			"smass": 1.0,
+			"smetal": 0.103,
+			"Vmag": 14.2,
+			"sradius": 2.064,
+			"effectiveTemp": 5654.6,
 			"starAltNames": "2MASS J19330918+4848418, KIC 11193263, KOI-1438, WISE J193309.19+484841.8",
 			"RA": "19h33m9.1s",
 			"DE": "+48d48m41.8s"
@@ -95117,18 +95910,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.637,
-					"period": 394.6244904,
+					"mass": 0.94,
+					"radius": 0.721,
+					"period": 394.62508,
+					"semiAxis": 1.137,
+					"eccentricity": 0.078,
+					"inclination": 89.923,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 747.0,
-			"smass": 1.23,
-			"smetal": 0.12,
-			"sradius": 1.64,
-			"effectiveTemp": 6059.0,
+			"distance": 822.134,
+			"stype": "G0IV",
+			"smass": 1.259,
+			"smetal": 0.145,
+			"Vmag": 12.9,
+			"sradius": 1.822,
+			"effectiveTemp": 5950.0,
 			"starAltNames": "2MASS J19232442+4831168, KIC 11027624, KOI-1439, WISE J192324.42+483116.8",
 			"RA": "19h23m24.4s",
 			"DE": "+48d31m16.8s"
@@ -95249,16 +96048,21 @@
 				{
 					"radius": 0.227,
 					"period": 44.9309804,
+					"semiAxis": 0.27967,
+					"eccentricity": 0.0,
+					"inclination": 89.42,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 854.0,
-			"smass": 1.19,
-			"smetal": 0.22,
-			"sradius": 1.16,
-			"effectiveTemp": 6100.0,
+			"distance": 1619.03,
+			"stype": "F8IV",
+			"smass": 1.2,
+			"smetal": 0.096,
+			"Vmag": 14.0,
+			"sradius": 2.228,
+			"effectiveTemp": 6224.98,
 			"starAltNames": "2MASS J19493398+4833384, KIC 11043167, KOI-1444, WISE J194933.98+483338.5",
 			"RA": "19h49m33.9s",
 			"DE": "+48d33m38.4s"
@@ -95296,12 +96100,13 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 1043.0,
-			"smass": 1.03,
+			"distance": 1506.58,
+			"stype": "G5IV",
+			"smass": 0.99,
 			"smetal": 0.06,
-			"sradius": 1.03,
-			"effectiveTemp": 5835.0,
-			"starAltNames": "2MASS J19402279+4332153, KIC 7832356, KOI-1456, WISE J194022.79+433215.3",
+			"sradius": 1.56,
+			"effectiveTemp": 5597.0,
+			"starAltNames": "KIC 7832356, TOI-6081, KOI-1456, 2MASS J19402279+4332153, WISE J194022.79+433215.3",
 			"RA": "19h40m22.7s",
 			"DE": "+43d32m15.3s"
 		},
@@ -95312,17 +96117,22 @@
 				{
 					"radius": 0.83,
 					"period": 8.02768059,
+					"semiAxis": 0.0787,
+					"eccentricity": 0.0,
+					"inclination": 88.52,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1175.0,
-			"smass": 0.96,
+			"distance": 1351.17,
+			"stype": "G7V",
+			"smass": 0.93,
 			"smetal": 0.12,
-			"sradius": 0.93,
+			"Vmag": 15.6,
+			"sradius": 1.128,
 			"effectiveTemp": 5535.0,
-			"starAltNames": "2MASS J19182492+4618538, KIC 9643874, KOI-1457, WISE J191824.93+461853.7",
+			"starAltNames": "KIC 9643874, TOI-5992, KOI-1457, 2MASS J19182492+4618538, WISE J191824.93+461853.7",
 			"RA": "19h18m24.9s",
 			"DE": "+46d18m53.8s"
 		},
@@ -95354,17 +96164,22 @@
 				{
 					"radius": 0.434,
 					"period": 76.13602028,
+					"semiAxis": 0.3394,
+					"eccentricity": 0.0,
+					"inclination": 89.97,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 296.0,
-			"smass": 0.96,
-			"smetal": -0.04,
-			"sradius": 0.91,
-			"effectiveTemp": 5653.0,
-			"starAltNames": "2MASS J19152367+5112325, KIC 12403119, KOI-1478, WISE J191523.70+511232.5",
+			"distance": 298.532,
+			"stype": "G5V",
+			"smass": 0.984,
+			"smetal": 0.039,
+			"Vmag": 12.57,
+			"sradius": 0.94,
+			"effectiveTemp": 5576.31,
+			"starAltNames": "KIC 12403119, TOI-6083, KOI-1478, 2MASS J19152367+5112325, WISE J191523.70+511232.5",
 			"RA": "19h15m23.6s",
 			"DE": "+51d12m32.5s"
 		},
@@ -95903,6 +96718,14 @@
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
+				},
+				{
+					"radius": 0.036,
+					"period": 0.646716,
+					"semiAxis": 0.0147,
+					"discovered": 2023,
+					"detectionMethod": "Primary Transit",
+					"planetName": "c"
 				}
 			],
 			"distance": 802.672,
@@ -96262,16 +97085,21 @@
 				{
 					"radius": 0.572,
 					"period": 53.44945593,
+					"semiAxis": 0.2881,
+					"eccentricity": 0.0,
+					"inclination": 89.93,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
 			"distance": 1372.0,
-			"smass": 1.06,
+			"stype": "G2IV",
+			"smass": 1.03,
 			"smetal": 0.09,
-			"sradius": 1.07,
-			"effectiveTemp": 5887.0,
+			"Vmag": 15.38,
+			"sradius": 1.976,
+			"effectiveTemp": 5758.0,
 			"starAltNames": "2MASS J19242011+4021189, KIC 5184584, KOI-1564, WISE J192420.12+402118.8",
 			"RA": "19h24m20.1s",
 			"DE": "+40d21m18.9s"
@@ -96898,16 +97726,21 @@
 				{
 					"radius": 0.25,
 					"period": 2.53475627,
+					"semiAxis": 0.0339,
+					"eccentricity": 0.0,
+					"inclination": 68.67,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
 			"distance": 1265.0,
-			"smass": 1.07,
+			"stype": "G2IV",
+			"smass": 1.03,
 			"smetal": 0.02,
-			"sradius": 1.11,
-			"effectiveTemp": 5998.0,
+			"Vmag": 15.67,
+			"sradius": 1.9,
+			"effectiveTemp": 2004.72,
 			"starAltNames": "2MASS J19522668+4145300, KIC 6387542, KOI-1626, WISE J195226.69+414529.8",
 			"RA": "19h52m26.6s",
 			"DE": "+41d45m29.9s"
@@ -97015,16 +97848,21 @@
 				{
 					"radius": 0.17,
 					"period": 2.97041437,
+					"semiAxis": 0.0378,
+					"eccentricity": 0.0,
+					"inclination": 87.75,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 1027.0,
-			"smass": 0.8,
+			"distance": 3460.51,
+			"stype": "G2IV",
+			"smass": 1.03,
 			"smetal": -0.38,
-			"sradius": 0.76,
-			"effectiveTemp": 5418.0,
+			"Vmag": 15.9,
+			"sradius": 2.432,
+			"effectiveTemp": 5744.0,
 			"starAltNames": "2MASS J19561230+4756574, KIC 10686864, KOI-1637, WISE J195612.29+475657.4",
 			"RA": "19h56m12.3s",
 			"DE": "+47d56m57.4s"
@@ -97692,12 +98530,13 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 1239.0,
-			"smass": 0.93,
+			"distance": 2300.53,
+			"stype": "G5IV",
+			"smass": 0.99,
 			"smetal": -0.07,
 			"Vmag": 15.0,
-			"sradius": 0.91,
-			"effectiveTemp": 5612.0,
+			"sradius": 1.79,
+			"effectiveTemp": 5580.0,
 			"starAltNames": "2MASS J18570575+4132060, KIC 6185331, KOI-1727, WISE J185705.74+413205.9",
 			"RA": "18h57m5.7s",
 			"DE": "+41d32m6s"
@@ -100044,6 +100883,25 @@
 			"RA": "18h10m40s",
 			"DE": "-24d51m28s"
 		},
+		"KMT-2016-BLG-1679":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.21,
+					"semiAxis": 0.72,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 7850.0,
+			"stype": "L-T?",
+			"smass": 0.072,
+			"starAltNames": "OGLE-2016-BLG-0261",
+			"RA": "17h51m15.8s",
+			"DE": "-30d24m30.6s"
+		},
 		"KMT-2016-BLG-1751":
 		{
 			"exoplanets":
@@ -100668,15 +101526,16 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.0289,
-					"semiAxis": 3.1,
+					"mass": 0.02983,
+					"semiAxis": 3.74,
 					"discovered": 2021,
 					"detectionMethod": "Microlensing",
 					"planetName": "b"
 				}
 			],
-			"distance": 4900.0,
-			"smass": 0.7,
+			"distance": 2640.0,
+			"stype": "K6V",
+			"smass": 0.65,
 			"RA": "17h51m32s",
 			"DE": "-29d33m56s"
 		},
@@ -101143,6 +102002,40 @@
 			"RA": "18h3m39s",
 			"DE": "-29d36m16s"
 		},
+		"KMT-2021-BLG-0424":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.78,
+					"semiAxis": 1.962,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 2550.0,
+			"smass": 0.232,
+			"RA": "18h4m6.4s",
+			"DE": "-27d28m11.9s"
+		},
+		"KMT-2021-BLG-0457":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.12,
+					"semiAxis": 1.92,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 6870.0,
+			"smass": 0.23,
+			"RA": "17h53m38.8s",
+			"DE": "-28d37m39.1s"
+		},
 		"KMT-2021-BLG-0588":
 		{
 			"exoplanets":
@@ -101160,6 +102053,23 @@
 			"starAltNames": "MOA-2021-BLG-139",
 			"RA": "18h6m53s",
 			"DE": "-27d25m19s"
+		},
+		"KMT-2021-BLG-0690":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 11.6,
+					"semiAxis": 0.155,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 8839.0,
+			"smass": 0.476,
+			"RA": "17h59m38.5s",
+			"DE": "-29d0m39.3s"
 		},
 		"KMT-2021-BLG-0712":
 		{
@@ -101265,6 +102175,23 @@
 			"starAltNames": "MOA-2021-BLG-233",
 			"RA": "17h59m17s",
 			"DE": "-31d59m52s"
+		},
+		"KMT-2021-BLG-1063":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.29,
+					"semiAxis": 1.74,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 6707.0,
+			"smass": 0.416,
+			"RA": "17h49m38.1s",
+			"DE": "-29d32m47.9s"
 		},
 		"KMT-2021-BLG-1077L":
 		{
@@ -101523,6 +102450,23 @@
 			"RA": "17h52m4s",
 			"DE": "-32d16m11s"
 		},
+		"KMT-2021-BLG-2213":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.09,
+					"semiAxis": 1.23,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 6964.0,
+			"smass": 0.228,
+			"RA": "17h57m31.5s",
+			"DE": "-28d50m54.8s"
+		},
 		"KMT-2021-BLG-2294":
 		{
 			"exoplanets":
@@ -101573,6 +102517,23 @@
 			"smass": 0.2,
 			"RA": "17h34m4.5s",
 			"DE": "-27d35m48.9s"
+		},
+		"KMT-2021-BLG-3290":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.86,
+					"semiAxis": 2.36,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 6488.0,
+			"smass": 0.542,
+			"RA": "17h54m21.6s",
+			"DE": "-31d46m18s"
 		},
 		"KMT-2022-BLG-0303":
 		{
@@ -101837,6 +102798,23 @@
 			"RA": "17h56m39.6s",
 			"DE": "-28d51m17.7s"
 		},
+		"KMT-2023-BLG-0084":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 2.5,
+					"semiAxis": 2.5,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 4000.0,
+			"smass": 0.23,
+			"RA": "18h15m46s",
+			"DE": "-25d13m46.2s"
+		},
 		"KMT-2023-BLG-0119":
 		{
 			"exoplanets":
@@ -102025,6 +103003,23 @@
 			"RA": "17h33m40.6s",
 			"DE": "-28d5m29.2s"
 		},
+		"KMT-2023-BLG-1118":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 2.86,
+					"semiAxis": 2.2,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 6400.0,
+			"smass": 0.5,
+			"RA": "18h10m27.4s",
+			"DE": "-26d16m21.6s"
+		},
 		"KMT-2023-BLG-1286":
 		{
 			"exoplanets":
@@ -102142,6 +103137,23 @@
 			"smass": 0.11,
 			"RA": "17h48m38.6s",
 			"DE": "-35d17m53s"
+		},
+		"KMT-2023-BLG-1810":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 7.24,
+					"semiAxis": 3.4,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 7000.0,
+			"smass": 0.56,
+			"RA": "18h2m27.5s",
+			"DE": "-30d16m39.3s"
 		},
 		"KMT-2023-BLG-1866L":
 		{
@@ -102410,6 +103422,42 @@
 			"RA": "17h53m39.6s",
 			"DE": "-29d33m37.1s"
 		},
+		"KMT-2025-BLG-0026":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 2.13,
+					"semiAxis": 0.96,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 7280.0,
+			"smass": 0.44,
+			"starAltNames": "OGLE-2025-BLG-0156",
+			"RA": "17h27m3.9s",
+			"DE": "-29d16m26.6s"
+		},
+		"KMT-2025-BLG-0030":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.15,
+					"semiAxis": 2.35,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 6720.0,
+			"smass": 0.6,
+			"starAltNames": "OGLE-2025-BLG-0153",
+			"RA": "17h30m20.8s",
+			"DE": "-29d28m54.2s"
+		},
 		"KMT-2025-BLG-0121":
 		{
 			"exoplanets":
@@ -102480,6 +103528,41 @@
 			"RA": "17h59m23.3s",
 			"DE": "-28d48m43s"
 		},
+		"KMT-2025-BLG-0975":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.0938,
+					"semiAxis": 0.81,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 7923.0,
+			"smass": 0.1,
+			"RA": "17h50m17.8s",
+			"DE": "-30d35m14.9s"
+		},
+		"KMT-2025-BLG-1160":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.07979,
+					"semiAxis": 2.56,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 6580.0,
+			"smass": 0.58,
+			"starAltNames": "OGLE-2025-BLG-0941",
+			"RA": "17h55m26.5s",
+			"DE": "-30d43m29.7s"
+		},
 		"KMT-2025-BLG-1616":
 		{
 			"exoplanets":
@@ -102497,6 +103580,47 @@
 			"smass": 0.26,
 			"RA": "17h51m6.9s",
 			"DE": "-30d8m20.7s"
+		},
+		"KMT-2025-BLG-2272":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 2.47,
+					"semiAxis": 3.89,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 6620.0,
+			"smass": 0.63,
+			"RA": "17h58m18s",
+			"DE": "-27d46m25.7s"
+		},
+		"KMT-2026-BLG-0083L":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 2.65,
+					"semiAxis": 10.6,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				},
+				{
+					"mass": 1.54,
+					"semiAxis": 1.7,
+					"discovered": 2026,
+					"detectionMethod": "Microlensing",
+					"planetName": "c"
+				}
+			],
+			"distance": 8720.0,
+			"smass": 0.48,
+			"RA": "17h53m36.3s",
+			"DE": "-28d24m33.6s"
 		},
 		"KOBE-1":
 		{
@@ -102608,6 +103732,32 @@
 			"effectiveTemp": 6154.0,
 			"RA": "19h42m20.7s",
 			"DE": "+45d21m53.6s"
+		},
+		"KOI-1623 B":
+		{
+			"exoplanets":
+			[
+				{
+					"radius": 0.8939,
+					"period": 110.9216,
+					"semiAxis": 0.45529,
+					"eccentricity": 0.16,
+					"inclination": 89.33,
+					"discovered": 2014,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				}
+			],
+			"distance": 433.24,
+			"stype": "K8V",
+			"smass": 0.557,
+			"smetal": 0.03,
+			"Vmag": 15.2,
+			"sradius": 0.564,
+			"effectiveTemp": 3909.0,
+			"starAltNames": "KIC 11392618, 2MASS J19033745+4917150",
+			"RA": "19h3m37.4s",
+			"DE": "+49d17m15s"
 		},
 		"KOI-212":
 		{
@@ -103006,28 +104156,6 @@
 			"starAltNames": "6956176",
 			"RA": "19h36m18.5s",
 			"DE": "+42d24m8s"
-		},
-		"2MASS J19101695+4331542":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.55,
-					"period": 0.902403563,
-					"semiAxis": 0.0172,
-					"inclination": 69.9,
-					"discovered": 2017,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"smass": 0.826,
-			"smetal": -0.58,
-			"sradius": 0.755,
-			"effectiveTemp": 5776.0,
-			"starAltNames": "7811211",
-			"RA": "19h10m16.9s",
-			"DE": "+43d31m54.2s"
 		},
 		"2MASS J19200188+4330076":
 		{
@@ -104050,6 +105178,7 @@
 			"exoplanets":
 			[
 				{
+					"mass": 0.056,
 					"period": 15.5083,
 					"semiAxis": 0.1238,
 					"eccentricity": 0.16,
@@ -104759,9 +105888,11 @@
 			"exoplanets":
 			[
 				{
-					"mass": 44.8,
-					"period": 339.6,
-					"semiAxis": 0.852,
+					"mass": 53.0,
+					"period": 337.75,
+					"semiAxis": 0.861,
+					"eccentricity": 0.252,
+					"inclination": 135.8,
 					"discovered": 2024,
 					"detectionMethod": "Astrometry",
 					"planetName": "b"
@@ -105282,21 +106413,6 @@
 			"starAltNames": "2MASS J16102900-0040530",
 			"RA": "16h10m28.9s",
 			"DE": "-0d40m53.9s"
-		},
-		"LSR J1835":
-		{
-			"exoplanets":
-			[
-				{
-					"mass": 55.0,
-					"discovered": 2017,
-					"detectionMethod": "Imaging",
-					"planetName": "a"
-				}
-			],
-			"stype": "M8.5",
-			"RA": "18h34m59.9s",
-			"DE": "+32d59m0s"
 		},
 		"LTT 11586 A":
 		{
@@ -106466,7 +107582,7 @@
 			"exoplanets":
 			[
 				{
-					"mass": 6.7,
+					"mass": 0.0211,
 					"semiAxis": 1.12,
 					"discovered": 2017,
 					"detectionMethod": "Microlensing",
@@ -106627,6 +107743,23 @@
 			"smass": 0.3,
 			"RA": "18h6m11s",
 			"DE": "-27d29m8s"
+		},
+		"MOA 2020-BLG-108":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 9.9,
+					"semiAxis": 2.6,
+					"discovered": 2024,
+					"detectionMethod": "Microlensing",
+					"planetName": "b"
+				}
+			],
+			"distance": 5000.0,
+			"smass": 0.6,
+			"RA": "17h58m51.7s",
+			"DE": "-26d54m59.4s"
 		},
 		"MOA-2020-BLG-135":
 		{
@@ -107661,6 +108794,33 @@
 			"RA": "11h21m6.3s",
 			"DE": "-26d3m59.8s"
 		},
+		"NGTS-39":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.47,
+					"radius": 1.09,
+					"period": 58.20472,
+					"semiAxis": 0.3077,
+					"eccentricity": 0.39,
+					"inclination": 88.961,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 279.0,
+			"stype": "F9/G0V",
+			"smass": 1.16,
+			"smetal": 0.196,
+			"Vmag": 11.5,
+			"sradius": 1.16,
+			"effectiveTemp": 6053.0,
+			"starAltNames": "TIC 453147896, TYC 767-2177-1, 2MASS J07194529+0956286",
+			"RA": "7h19m45.2s",
+			"DE": "+9d56m28.5s"
+		},
 		"NGTS-3 A":
 		{
 			"exoplanets":
@@ -107785,6 +108945,8 @@
 			],
 			"distance": 152.67,
 			"stype": "M3V",
+			"smass": 0.24,
+			"smetal": 0.0,
 			"Vmag": 15.5,
 			"sradius": 0.61,
 			"effectiveTemp": 3359.0,
@@ -108332,6 +109494,30 @@
 			"RA": "3h55m41.5s",
 			"DE": "-82d25m31.8s"
 		},
+		"NSVS 01031772 (AB)":
+		{
+			"exoplanets":
+			[
+				{
+					"period": 7081.0,
+					"semiAxis": 7.44,
+					"eccentricity": 0.0,
+					"discovered": 2026,
+					"detectionMethod": "Timing",
+					"planetName": "a"
+				}
+			],
+			"distance": 60.6,
+			"stype": "M1V+M1V",
+			"smass": 1.05,
+			"smetal": 0.0,
+			"Vmag": 13.36,
+			"sradius": 0.5297,
+			"effectiveTemp": 3615.0,
+			"starAltNames": "FBS 1345+796, LDS 1777 A, TIC 155657581, 2MASS J13453489+7923482",
+			"RA": "13h45m34.8s",
+			"DE": "+79d23m48.2s"
+		},
 		"NSVS 11868841 (AB)":
 		{
 			"exoplanets":
@@ -108537,18 +109723,22 @@
 			"exoplanets":
 			[
 				{
-					"period": 530.21,
+					"mass": 24.2,
+					"period": 529.91,
 					"semiAxis": 1.79,
 					"eccentricity": 0.124,
+					"inclination": 84.0,
 					"angleDistance": 0.038462,
 					"discovered": 2004,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "b"
 				},
 				{
-					"period": 3184.83,
+					"mass": 26.8,
+					"period": 3175.3,
 					"semiAxis": 5.931,
 					"eccentricity": 0.18,
+					"inclination": 64.0,
 					"angleDistance": 0.125641,
 					"discovered": 2010,
 					"detectionMethod": "Radial Velocity",
@@ -109159,15 +110349,15 @@
 			"exoplanets":
 			[
 				{
-					"mass": 3.68,
-					"semiAxis": 4.53,
+					"mass": 3.11,
+					"semiAxis": 3.72,
 					"discovered": 2016,
 					"detectionMethod": "Microlensing",
 					"planetName": "b"
 				}
 			],
-			"distance": 2670.0,
-			"smass": 0.73,
+			"distance": 1880.0,
+			"smass": 0.6,
 			"RA": "17h52m25s",
 			"DE": "-30d32m54s"
 		},
@@ -109546,15 +110736,15 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.0045,
-					"semiAxis": 1.16,
+					"mass": 0.03172,
+					"semiAxis": 2.24,
 					"discovered": 2017,
 					"detectionMethod": "Microlensing",
 					"planetName": "b"
 				}
 			],
-			"distance": 3910.0,
-			"smass": 0.078,
+			"distance": 7450.0,
+			"smass": 0.62,
 			"RA": "17h55m24s",
 			"DE": "-30d12m26s"
 		},
@@ -109894,7 +111084,7 @@
 			"RA": "17h51m40s",
 			"DE": "-29d29m53s"
 		},
-		"OGLE-2017-BLG-1375":
+		"OGLE-2017-BLG-1375L":
 		{
 			"exoplanets":
 			[
@@ -110163,15 +111353,15 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.41,
-					"semiAxis": 1.38,
+					"mass": 0.26,
+					"semiAxis": 1.28,
 					"discovered": 2020,
 					"detectionMethod": "Microlensing",
 					"planetName": "b"
 				}
 			],
-			"distance": 6290.0,
-			"smass": 0.16,
+			"distance": 3710.0,
+			"smass": 0.093,
 			"RA": "18h13m50s",
 			"DE": "-25d29m9s"
 		},
@@ -110420,6 +111610,7 @@
 					"planetName": "b"
 				}
 			],
+			"distance": 7880.0,
 			"smass": 0.092,
 			"starAltNames": "KMT-2018-BLG-2060",
 			"RA": "17h55m51s",
@@ -110472,6 +111663,8 @@
 					"planetName": "b"
 				}
 			],
+			"distance": 6370.0,
+			"smass": 0.91,
 			"starAltNames": "KMT-2019-BLG-0109",
 			"RA": "17h41m37s",
 			"DE": "-34d42m6s"
@@ -111188,20 +112381,24 @@
 			"RA": "11h12m17.4s",
 			"DE": "-35d38m29.1s"
 		},
-		"OY Car":
+		"OY Car (AB)":
 		{
 			"exoplanets":
 			[
 				{
-					"mass": 8.48,
-					"semiAxis": 6.18,
-					"discovered": 2014,
+					"period": 12194.65,
+					"semiAxis": 12.13,
+					"discovered": 2006,
 					"detectionMethod": "Timing",
-					"planetName": "b"
+					"planetName": "a"
 				}
 			],
-			"stype": "M5",
+			"distance": 90.58,
+			"stype": "DA+M7",
+			"smass": 0.793,
 			"Vmag": 12.2,
+			"sradius": 0.011,
+			"effectiveTemp": 15000.0,
 			"RA": "10h6m22s",
 			"DE": "-70d14m5s"
 		},
@@ -113153,7 +114350,7 @@
 				{
 					"mass": 5.85,
 					"radius": 1.552,
-					"period": 1.8053949,
+					"period": 1.8053656,
 					"semiAxis": 0.02861,
 					"inclination": 88.82,
 					"discovered": 2016,
@@ -113391,14 +114588,6 @@
 					"planetName": "c"
 				},
 				{
-					"period": 282.2,
-					"semiAxis": 0.827,
-					"eccentricity": 0.0,
-					"discovered": 2023,
-					"detectionMethod": "Radial Velocity",
-					"planetName": "d"
-				},
-				{
 					"period": 12.949,
 					"semiAxis": 0.1061,
 					"eccentricity": 0.126,
@@ -113457,7 +114646,8 @@
 					"planetName": "b"
 				}
 			],
-			"stype": "M 2.5 e",
+			"distance": 152.38,
+			"stype": "M2.5e",
 			"smass": 0.439,
 			"sradius": 0.961,
 			"effectiveTemp": 3349.0,
@@ -113543,6 +114733,29 @@
 			"effectiveTemp": 3481.0,
 			"RA": "2h19m3s",
 			"DE": "+35d21m19s"
+		},
+		"Ross 318":
+		{
+			"exoplanets":
+			[
+				{
+					"radius": 0.143,
+					"period": 39.5047,
+					"semiAxis": 0.159,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 8.233,
+			"stype": "M3V",
+			"smass": 0.461,
+			"Vmag": 9.98,
+			"sradius": 0.464,
+			"effectiveTemp": 3450.0,
+			"starAltNames": "GJ 48",
+			"RA": "1h2m32.2s",
+			"DE": "+71d40m47.3s"
 		},
 		"Ross 458":
 		{
@@ -113648,7 +114861,7 @@
 					"eccentricity": 0.0,
 					"discovered": 2012,
 					"detectionMethod": "Timing",
-					"planetName": "b"
+					"planetName": "a"
 				}
 			],
 			"stype": "DAZ8+dM",
@@ -113656,6 +114869,32 @@
 			"Vmag": 14.4,
 			"RA": "4h21m6s",
 			"DE": "-48d39m6.9s"
+		},
+		"RX J0534.0-0221":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 2.8,
+					"radius": 1.28,
+					"period": 28470.0,
+					"semiAxis": 14.0,
+					"eccentricity": 0.45,
+					"inclination": 123.6,
+					"discovered": 2026,
+					"detectionMethod": "Imaging",
+					"planetName": "b"
+				}
+			],
+			"distance": 34.4,
+			"stype": "M3",
+			"smass": 0.43,
+			"smetal": 0.2,
+			"Vmag": 12.42,
+			"sradius": 0.69,
+			"effectiveTemp": 3530.0,
+			"RA": "5h33m59.8s",
+			"DE": "-2d21m32.3s"
 		},
 		"RX J0557.3+6832":
 		{
@@ -115032,7 +116271,7 @@
 			"exoplanets":
 			[
 				{
-					"mass": 5.78,
+					"mass": 4.5,
 					"radius": 1.06,
 					"period": 3.31,
 					"semiAxis": 0.046,
@@ -115059,14 +116298,6 @@
 		{
 			"exoplanets":
 			[
-				{
-					"period": 162.87,
-					"semiAxis": 0.538,
-					"eccentricity": 0.18,
-					"discovered": 2012,
-					"detectionMethod": "Radial Velocity",
-					"planetName": "e"
-				},
 				{
 					"period": 636.13,
 					"semiAxis": 1.334,
@@ -115130,15 +116361,17 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.06,
-					"semiAxis": 0.775,
+					"mass": 0.063,
+					"semiAxis": 1.08,
 					"discovered": 2018,
 					"detectionMethod": "Microlensing",
 					"planetName": "b"
 				}
 			],
-			"distance": 429.0,
-			"smass": 0.495,
+			"distance": 505.0,
+			"stype": "M0V",
+			"smass": 0.581,
+			"starAltNames": "Kojima-1L",
 			"RA": "5h7m42.6s",
 			"DE": "+24d47m55.5s"
 		},
@@ -115364,6 +116597,38 @@
 			"RA": "10h47m5.4s",
 			"DE": "-43d55m54.5s"
 		},
+		"TIC 150070085":
+		{
+			"exoplanets":
+			[
+				{
+					"radius": 0.323,
+					"period": 10.47423,
+					"inclination": 88.51,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				},
+				{
+					"radius": 0.2703,
+					"period": 15.905,
+					"inclination": 90.01,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit, TTV",
+					"planetName": "c"
+				}
+			],
+			"distance": 204.25,
+			"stype": "F9/G0V",
+			"smass": 1.16,
+			"smetal": 0.0,
+			"Vmag": 11.2,
+			"sradius": 1.086,
+			"effectiveTemp": 5999.0,
+			"starAltNames": "Gaia DR3 986757333119241216",
+			"RA": "7h20m34.3s",
+			"DE": "+53d32m49.6s"
+		},
 		"TIC 153919886":
 		{
 			"exoplanets":
@@ -115512,6 +116777,28 @@
 			"RA": "2h53m37.4s",
 			"DE": "-32d4m37.3s"
 		},
+		"TIC 183374187":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.56,
+					"radius": 1.25,
+					"period": 5.05907,
+					"eccentricity": 0.5,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 1208.75,
+			"stype": "G1IV-V",
+			"smass": 1.05,
+			"sradius": 1.287,
+			"effectiveTemp": 5840.0,
+			"RA": "23h50m27.8s",
+			"DE": "-41d24m44.7s"
+		},
 		"TIC 188624430":
 		{
 			"exoplanets":
@@ -115603,6 +116890,28 @@
 			"RA": "3h47m4.6s",
 			"DE": "-52d22m0.3s"
 		},
+		"TIC 219893931":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.03763,
+					"radius": 0.2605,
+					"period": 6.410389,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 410.453,
+			"stype": "G0IV-V",
+			"smass": 1.14,
+			"Vmag": 12.1,
+			"sradius": 1.284,
+			"effectiveTemp": 5956.0,
+			"RA": "17h30m14.9s",
+			"DE": "+71d50m34.6s"
+		},
 		"TIC 231080232":
 		{
 			"exoplanets":
@@ -115624,6 +116933,28 @@
 			"starAltNames": "SCR J0432-6852",
 			"RA": "4h32m4.3s",
 			"DE": "-68d52m58.7s"
+		},
+		"TIC 237254473":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.03439,
+					"radius": 0.294,
+					"period": 10.117702,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 406.633,
+			"stype": "G3IV-V",
+			"smass": 1.12,
+			"Vmag": 12.24,
+			"sradius": 1.362,
+			"effectiveTemp": 5700.0,
+			"RA": "19h55m59.1s",
+			"DE": "+72d55m11.8s"
 		},
 		"TIC 241249530 A":
 		{
@@ -116232,31 +117563,6 @@
 			"RA": "13h20m28.5s",
 			"DE": "+48d24m26.1s"
 		},
-		"TIC 46432937":
-		{
-			"exoplanets":
-			[
-				{
-					"mass": 3.2,
-					"radius": 1.188,
-					"period": 1.44044527,
-					"semiAxis": 0.02065,
-					"inclination": 84.35,
-					"discovered": 2024,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 90.64,
-			"stype": "M2V",
-			"smass": 0.563,
-			"smetal": 0.323,
-			"sradius": 0.5299,
-			"effectiveTemp": 3572.0,
-			"starAltNames": "2MASS J05352856-1435504",
-			"RA": "5h35m28.5s",
-			"DE": "-14d35m50.4s"
-		},
 		"TIC 4672985":
 		{
 			"exoplanets":
@@ -116358,7 +117664,7 @@
 				}
 			],
 			"distance": 265.0,
-			"stype": "F7IV-V",
+			"stype": "F7IV",
 			"smass": 1.46,
 			"smetal": 0.33,
 			"Vmag": 10.23,
@@ -116409,27 +117715,6 @@
 			"effectiveTemp": 6126.0,
 			"RA": "4h44m9.7s",
 			"DE": "-39d53m51.3s"
-		},
-		"TIC 77552382":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.50781,
-					"period": 3.5103,
-					"discovered": 2026,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 373.415,
-			"stype": "K0V",
-			"smass": 0.83,
-			"Vmag": 13.9,
-			"sradius": 0.887,
-			"effectiveTemp": 5002.0,
-			"RA": "10h10m3.2s",
-			"DE": "-4d54m12.6s"
 		},
 		"TIC 86380416":
 		{
@@ -117092,6 +118377,7 @@
 				}
 			],
 			"distance": 132.35,
+			"stype": "G7V",
 			"smass": 0.91,
 			"smetal": 0.14,
 			"Vmag": 11.0,
@@ -117719,6 +119005,7 @@
 				}
 			],
 			"distance": 168.735,
+			"stype": "G8V",
 			"smass": 0.89,
 			"sradius": 0.87,
 			"effectiveTemp": 5227.0,
@@ -117951,6 +119238,17 @@
 					"discovered": 2024,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
+				},
+				{
+					"mass": 0.0214,
+					"radius": 0.1989,
+					"period": 9.237885,
+					"semiAxis": 0.083,
+					"eccentricity": 0.0,
+					"inclination": 88.746,
+					"discovered": 2024,
+					"detectionMethod": "Primary Transit",
+					"planetName": "c"
 				}
 			],
 			"distance": 172.14,
@@ -117971,14 +119269,6 @@
 					"discovered": 2022,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
-				},
-				{
-					"period": 8.689,
-					"semiAxis": 0.0783,
-					"eccentricity": 0.35,
-					"discovered": 2022,
-					"detectionMethod": "Radial Velocity",
-					"planetName": "c"
 				}
 			],
 			"RA": "13h16m47.1s",
@@ -118416,6 +119706,32 @@
 			"effectiveTemp": 5464.0,
 			"RA": "18h41m18.3s",
 			"DE": "+70d17m24.1s"
+		},
+		"TOI-1355":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 5.84,
+					"radius": 1.424,
+					"period": 2.1702642,
+					"semiAxis": 0.04,
+					"eccentricity": 0.22,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 246.98,
+			"stype": "A3V",
+			"smass": 2.0,
+			"smetal": -0.01,
+			"Vmag": 8.7,
+			"sradius": 1.88,
+			"effectiveTemp": 8280.0,
+			"starAltNames": "HD 210058",
+			"RA": "22h5m13.7s",
+			"DE": "+66d46m30.9s"
 		},
 		"TOI-1386":
 		{
@@ -119308,6 +120624,43 @@
 			"RA": "23h29m4s",
 			"DE": "+67d2m6s"
 		},
+		"TOI-1533":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.0884,
+					"radius": 0.2578,
+					"period": 3.6457974,
+					"semiAxis": 0.0445,
+					"eccentricity": 0.0,
+					"inclination": 86.92,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				},
+				{
+					"mass": 0.1152,
+					"radius": 0.669,
+					"period": 8.0637926,
+					"semiAxis": 0.076,
+					"eccentricity": 0.0,
+					"inclination": 86.64,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "c"
+				}
+			],
+			"distance": 99.7,
+			"stype": "G9/K0V",
+			"smass": 0.88,
+			"smetal": 0.24,
+			"Vmag": 10.98,
+			"sradius": 0.849,
+			"effectiveTemp": 5146.0,
+			"RA": "23h40m59.1s",
+			"DE": "+57d29m7.4s"
+		},
 		"TOI-157":
 		{
 			"exoplanets":
@@ -119333,6 +120686,32 @@
 			"effectiveTemp": 5404.0,
 			"RA": "4h54m48s",
 			"DE": "-76d40m50s"
+		},
+		"TOI-159 A":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 3.49,
+					"radius": 1.622,
+					"period": 3.7628396,
+					"semiAxis": 0.056,
+					"eccentricity": 0.24,
+					"inclination": 88.5,
+					"discovered": 2020,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				}
+			],
+			"distance": 347.2,
+			"stype": "F1V",
+			"smass": 1.66,
+			"smetal": 0.3,
+			"Vmag": 10.93,
+			"sradius": 1.62,
+			"effectiveTemp": 7294.0,
+			"RA": "3h27m7.6s",
+			"DE": "-78d32m59.4s"
 		},
 		"TOI-1601":
 		{
@@ -120161,6 +121540,41 @@
 			"RA": "16h13m57.3s",
 			"DE": "+63d32m3.3s"
 		},
+		"TOI-1752":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.01284,
+					"radius": 0.1508,
+					"period": 0.9351861,
+					"semiAxis": 0.01624,
+					"inclination": 86.75,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				},
+				{
+					"mass": 0.0164,
+					"radius": 0.116,
+					"period": 32.71443,
+					"semiAxis": 0.1614,
+					"inclination": 89.6,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "c"
+				}
+			],
+			"distance": 103.02,
+			"stype": "M1V",
+			"smass": 0.524,
+			"smetal": -0.11,
+			"sradius": 0.53,
+			"effectiveTemp": 3762.0,
+			"starAltNames": "LSPM J1653+6042",
+			"RA": "16h53m50.7s",
+			"DE": "+60d42m34.6s"
+		},
 		"TOI-1753":
 		{
 			"exoplanets":
@@ -120282,7 +121696,7 @@
 			[
 				{
 					"mass": 0.0044,
-					"radius": 0.125,
+					"radius": 0.1088,
 					"period": 2.799868,
 					"semiAxis": 0.0378,
 					"eccentricity": 0.0,
@@ -120635,6 +122049,7 @@
 				}
 			],
 			"distance": 55.52,
+			"stype": "M2V",
 			"smass": 0.39,
 			"Vmag": 15.2,
 			"sradius": 0.4,
@@ -120718,12 +122133,12 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.13,
-					"radius": 0.6183,
-					"period": 4.53206,
-					"semiAxis": 0.05578,
+					"mass": 0.1567,
+					"radius": 0.598,
+					"period": 4.532055,
+					"semiAxis": 0.049,
 					"eccentricity": 0.19,
-					"inclination": 88.4,
+					"inclination": 88.2,
 					"discovered": 2022,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
@@ -120781,10 +122196,11 @@
 			],
 			"distance": 71.6456,
 			"stype": "K1V",
-			"smass": 0.77,
+			"smass": 0.841,
+			"smetal": 0.243,
 			"Vmag": 10.73,
-			"sradius": 0.822,
-			"effectiveTemp": 4926.0,
+			"sradius": 0.805,
+			"effectiveTemp": 4927.0,
 			"starAltNames": "BD+64 928",
 			"RA": "13h4m52.8s",
 			"DE": "+63d45m13.6s"
@@ -120856,15 +122272,21 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.1981,
-					"period": 1.22,
+					"mass": 0.0223,
+					"radius": 0.2025,
+					"period": 1.4237828,
+					"semiAxis": 0.02355,
+					"inclination": 87.8,
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"radius": 0.215,
-					"period": 4.02,
+					"mass": 0.019,
+					"radius": 0.223,
+					"period": 4.0239478,
+					"semiAxis": 0.04708,
+					"inclination": 88.39,
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
@@ -121031,30 +122453,6 @@
 			"RA": "15h5m50s",
 			"DE": "+64d2m50s"
 		},
-		"TOI-1861":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.9983,
-					"period": 742.51,
-					"semiAxis": 1.543,
-					"discovered": 2020,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 134.62,
-			"stype": "G5V",
-			"smass": 0.888,
-			"smetal": 0.35,
-			"Vmag": 10.6,
-			"sradius": 1.061,
-			"effectiveTemp": 5490.0,
-			"starAltNames": "TIC 323295479",
-			"RA": "8h43m11.6s",
-			"DE": "-83d3m39.6s"
-		},
 		"TOI-1873":
 		{
 			"exoplanets":
@@ -121077,23 +122475,26 @@
 			"RA": "14h10m16.4s",
 			"DE": "+84d22m18.6s"
 		},
-		"TOI-1883 A":
+		"TOI-1883":
 		{
 			"exoplanets":
 			[
 				{
+					"mass": 0.0431,
 					"radius": 0.5041,
 					"period": 4.50638,
 					"semiAxis": 0.0468,
 					"inclination": 89.37,
 					"discovered": 2022,
 					"detectionMethod": "Primary Transit",
-					"planetName": "a"
+					"planetName": "b"
 				}
 			],
 			"distance": 115.369,
 			"stype": "M2V",
 			"smass": 0.492,
+			"smetal": 0.32,
+			"Vmag": 15.64,
 			"sradius": 0.494,
 			"effectiveTemp": 3477.0,
 			"RA": "8h56m21.4s",
@@ -121123,30 +122524,6 @@
 			"effectiveTemp": 6232.0,
 			"RA": "20h18m39.6s",
 			"DE": "+66d9m21.4s"
-		},
-		"TOI-1895":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.8538,
-					"period": 748.07,
-					"semiAxis": 1.732,
-					"discovered": 2020,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 205.12,
-			"stype": "F2V",
-			"smass": 1.239,
-			"smetal": -1.21,
-			"Vmag": 10.2,
-			"sradius": 1.374,
-			"effectiveTemp": 6762.0,
-			"starAltNames": "TIC 384159646",
-			"RA": "16h14m51.3s",
-			"DE": "-81d40m49.6s"
 		},
 		"TOI-1899":
 		{
@@ -121449,25 +122826,36 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.42,
-					"radius": 1.0,
-					"period": 52.97818,
+					"mass": 0.59,
+					"radius": 1.01,
+					"period": 52.97804,
 					"semiAxis": 0.3,
-					"eccentricity": 0.28,
+					"eccentricity": 0.275,
 					"discovered": 2021,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"mass": 14.2,
+					"mass": 16.46,
 					"radius": 0.99,
-					"period": 2800.0,
-					"semiAxis": 4.28,
-					"eccentricity": 0.64,
-					"inclination": 89.9,
+					"period": 2881.15,
+					"semiAxis": 4.33,
+					"eccentricity": 0.622,
+					"inclination": 89.855,
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
+				},
+				{
+					"mass": 0.016,
+					"radius": 0.12811,
+					"period": 5.84924,
+					"semiAxis": 0.0677,
+					"eccentricity": 0.116,
+					"inclination": 87.54,
+					"discovered": 2021,
+					"detectionMethod": "Primary Transit",
+					"planetName": "d"
 				}
 			],
 			"distance": 114.2,
@@ -121551,6 +122939,33 @@
 			"RA": "2h52m4s",
 			"DE": "-67d41m15s"
 		},
+		"TOI-2040":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.78,
+					"radius": 0.92,
+					"period": 3.8608576,
+					"semiAxis": 0.0473,
+					"eccentricity": 0.1,
+					"inclination": 88.5,
+					"discovered": 2020,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 146.3,
+			"stype": "G6V",
+			"smass": 0.92,
+			"smetal": 0.3,
+			"Vmag": 11.5,
+			"sradius": 0.87,
+			"effectiveTemp": 5486.0,
+			"starAltNames": "TYC 4486-00471-1",
+			"RA": "23h29m5.9s",
+			"DE": "+71d30m23.3s"
+		},
 		"TOI-2045":
 		{
 			"exoplanets":
@@ -121622,6 +123037,33 @@
 			"effectiveTemp": 5185.0,
 			"RA": "15h51m42s",
 			"DE": "+52d18m23s"
+		},
+		"TOI-2049":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.53,
+					"radius": 1.485,
+					"period": 5.303468,
+					"semiAxis": 0.06919,
+					"eccentricity": 0.054,
+					"inclination": 78.85,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 595.0,
+			"stype": "F8III-IV",
+			"smass": 1.57,
+			"smetal": 0.31,
+			"Vmag": 11.4,
+			"sradius": 3.2,
+			"effectiveTemp": 6164.0,
+			"starAltNames": "TYC 4006-1797-1",
+			"RA": "23h7m38.3s",
+			"DE": "+56d41m40.3s"
 		},
 		"TOI-205":
 		{
@@ -122078,6 +123520,33 @@
 			"RA": "16h52m45s",
 			"DE": "+16d34m48s"
 		},
+		"TOI-2114":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.02,
+					"radius": 1.298,
+					"period": 6.209959,
+					"semiAxis": 0.076,
+					"eccentricity": 0.472,
+					"inclination": 84.39,
+					"discovered": 2024,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 314.1,
+			"stype": "F5IV",
+			"smass": 1.309,
+			"smetal": 0.0,
+			"Vmag": 10.27,
+			"sradius": 1.97,
+			"effectiveTemp": 6400.0,
+			"starAltNames": "BD+33 2889",
+			"RA": "17h24m23s",
+			"DE": "+33d12m18.1s"
+		},
 		"TOI-2120":
 		{
 			"exoplanets":
@@ -122253,6 +123722,32 @@
 			"starAltNames": "HIP 86040",
 			"RA": "17h35m2s",
 			"DE": "+40d41m42s"
+		},
+		"TOI-2147":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.365,
+					"radius": 0.937,
+					"period": 26.20518,
+					"semiAxis": 0.172,
+					"eccentricity": 0.29,
+					"inclination": 89.3,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 283.4,
+			"stype": "G0IV-V",
+			"smass": 0.99,
+			"smetal": -0.29,
+			"Vmag": 11.1,
+			"sradius": 1.39,
+			"effectiveTemp": 5983.0,
+			"RA": "10h22m33.9s",
+			"DE": "+83d5m1.4s"
 		},
 		"TOI-2152 A":
 		{
@@ -122510,6 +124005,32 @@
 			"effectiveTemp": 4669.0,
 			"RA": "19h56m38s",
 			"DE": "-31d20m7s"
+		},
+		"TOI-2195 A":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.079,
+					"radius": 0.79,
+					"period": 4.16451307,
+					"semiAxis": 0.049,
+					"eccentricity": 0.06,
+					"inclination": 86.0,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				}
+			],
+			"distance": 174.67,
+			"stype": "G8V",
+			"smass": 0.905,
+			"smetal": 0.309,
+			"Vmag": 11.4,
+			"sradius": 0.916,
+			"effectiveTemp": 5266.0,
+			"RA": "2h19m21.6s",
+			"DE": "-72d42m32s"
 		},
 		"TOI-2196":
 		{
@@ -123088,7 +124609,7 @@
 					"eccentricity": 0.0,
 					"inclination": 89.01,
 					"discovered": 2025,
-					"detectionMethod": "Microlensing",
+					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
@@ -123235,7 +124756,7 @@
 				},
 				{
 					"radius": 0.10759,
-					"period": 1.74486147,
+					"period": 1.7448617,
 					"semiAxis": 0.016,
 					"inclination": 89.14,
 					"discovered": 2026,
@@ -123706,7 +125227,7 @@
 				}
 			],
 			"distance": 36.6113,
-			"stype": "K8V",
+			"stype": "K7V",
 			"smass": 0.66,
 			"Vmag": 10.8,
 			"sradius": 0.675,
@@ -123739,6 +125260,42 @@
 			"effectiveTemp": 6016.4,
 			"RA": "13h40m49s",
 			"DE": "+22d59m2.2s"
+		},
+		"TOI-2494":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.003,
+					"radius": 0.2061,
+					"period": 2.4087783,
+					"semiAxis": 0.03392,
+					"inclination": 86.64,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				},
+				{
+					"mass": 0.289,
+					"radius": 0.86,
+					"period": 8.3761356,
+					"semiAxis": 0.0779,
+					"eccentricity": 0.05,
+					"inclination": 87.31,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "c"
+				}
+			],
+			"distance": 152.9,
+			"stype": "G5V",
+			"smass": 0.897,
+			"smetal": 0.079,
+			"Vmag": 11.9,
+			"sradius": 0.883,
+			"effectiveTemp": 5490.0,
+			"RA": "6h0m38.2s",
+			"DE": "0d7m54.3s"
 		},
 		"TOI-2497":
 		{
@@ -124016,8 +125573,14 @@
 					"planetName": "b"
 				}
 			],
+			"distance": 107.118,
+			"stype": "G1IV-V",
 			"smass": 1.055,
+			"smetal": -0.273,
+			"Vmag": 9.5,
 			"sradius": 1.253,
+			"effectiveTemp": 5846.3,
+			"starAltNames": "HD 77411",
 			"RA": "9h2m11s",
 			"DE": "-3d25m15s"
 		},
@@ -124064,6 +125627,33 @@
 			"effectiveTemp": 5756.0,
 			"RA": "5h48m45s",
 			"DE": "+32d5m3s"
+		},
+		"TOI-2578":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.53,
+					"radius": 1.75,
+					"period": 3.4579667,
+					"semiAxis": 0.0495,
+					"eccentricity": 0.1,
+					"inclination": 81.3,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 280.9,
+			"stype": "F7IV-V",
+			"smass": 1.27,
+			"smetal": 0.01,
+			"Vmag": 11.35,
+			"sradius": 1.64,
+			"effectiveTemp": 6333.0,
+			"starAltNames": "TYC 3354-237-1",
+			"RA": "4h32m12.5s",
+			"DE": "+52d15m10s"
 		},
 		"TOI-257":
 		{
@@ -124183,6 +125773,7 @@
 				}
 			],
 			"distance": 202.0,
+			"stype": "G4V",
 			"smass": 0.93,
 			"smetal": 0.12,
 			"Vmag": 11.4,
@@ -124331,30 +125922,36 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.028,
-					"radius": 0.2284,
-					"period": 10.75101,
-					"eccentricity": 0.14,
+					"mass": 0.02325,
+					"radius": 0.2293,
+					"period": 10.751014,
+					"semiAxis": 0.0899,
+					"eccentricity": 0.0,
+					"inclination": 88.35,
 					"discovered": 2019,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"mass": 0.0337,
+					"mass": 0.028,
 					"radius": 0.2213,
 					"period": 19.6053,
-					"eccentricity": 0.28,
+					"semiAxis": 0.1341,
+					"eccentricity": 0.0,
+					"inclination": 89.33,
 					"discovered": 2019,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
 				}
 			],
 			"distance": 101.694,
-			"smass": 1.04,
+			"stype": "G4V",
+			"smass": 0.838,
+			"smetal": -0.15,
 			"Vmag": 10.0,
-			"sradius": 0.92,
-			"effectiveTemp": 5784.0,
-			"starAltNames": "HIP 8152",
+			"sradius": 0.958,
+			"effectiveTemp": 5613.0,
+			"starAltNames": "HIP 8152, BD-19 302",
 			"RA": "1h44m50s",
 			"DE": "-18d24m3s"
 		},
@@ -124965,6 +126562,32 @@
 			"RA": "11h1m16s",
 			"DE": "-72d21m24s"
 		},
+		"TOI-3053":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.85,
+					"radius": 1.21,
+					"period": 2.9919987,
+					"semiAxis": 0.039,
+					"eccentricity": 0.0,
+					"inclination": 87.3,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 336.6,
+			"stype": "G7V",
+			"smass": 0.96,
+			"smetal": 0.2,
+			"Vmag": 13.2,
+			"sradius": 0.97,
+			"effectiveTemp": 5378.0,
+			"RA": "9h54m17.6s",
+			"DE": "-64d17m48.8s"
+		},
 		"TOI-3071":
 		{
 			"exoplanets":
@@ -125062,27 +126685,6 @@
 			"RA": "14h58m15.8s",
 			"DE": "-27d40m57.2s"
 		},
-		"TOI-322 A":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 1.03,
-					"period": 3.990584,
-					"discovered": 2019,
-					"detectionMethod": "Primary Transit",
-					"planetName": "a"
-				}
-			],
-			"distance": 277.798,
-			"stype": "G0IV",
-			"smetal": 0.07,
-			"Vmag": 11.197,
-			"sradius": 2.764,
-			"effectiveTemp": 5868.2,
-			"RA": "4h15m18s",
-			"DE": "-56d15m13.2s"
-		},
 		"TOI-3235 A":
 		{
 			"exoplanets":
@@ -125134,6 +126736,33 @@
 			"effectiveTemp": 5068.0,
 			"RA": "3h10m54.6s",
 			"DE": "-73d31m55.6s"
+		},
+		"TOI-3278":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.3,
+					"radius": 1.24,
+					"period": 3.246456,
+					"semiAxis": 0.043,
+					"eccentricity": 0.0,
+					"inclination": 83.0,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 940.6,
+			"stype": "G2IV-V",
+			"smass": 1.04,
+			"smetal": 0.04,
+			"Vmag": 14.2,
+			"sradius": 1.39,
+			"effectiveTemp": 5720.0,
+			"starAltNames": "HATS-78",
+			"RA": "19h27m28s",
+			"DE": "-62d5m41.4s"
 		},
 		"TOI-3288 A":
 		{
@@ -125638,6 +127267,32 @@
 			"RA": "23h59m10s",
 			"DE": "+39d18m51s"
 		},
+		"TOI-3664":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.36,
+					"radius": 1.22,
+					"period": 3.2974839,
+					"semiAxis": 0.0431,
+					"eccentricity": 0.16,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				}
+			],
+			"distance": 465.0,
+			"stype": "G4V",
+			"smass": 0.98,
+			"smetal": 0.17,
+			"Vmag": 13.88,
+			"sradius": 1.11,
+			"effectiveTemp": 5593.0,
+			"starAltNames": "TIC 348437470, 2MASS J02211405+5942425",
+			"RA": "2h21m14s",
+			"DE": "+59d42m42.6s"
+		},
 		"TOI-3682 A":
 		{
 			"exoplanets":
@@ -125669,7 +127324,7 @@
 			[
 				{
 					"mass": 0.98,
-					"radius": 1.167,
+					"radius": 0.10411,
 					"period": 3.246075,
 					"semiAxis": 0.0456,
 					"eccentricity": 0.0,
@@ -125914,6 +127569,42 @@
 			],
 			"RA": "10h10m39.9s",
 			"DE": "+24d16m23.2s"
+		},
+		"TOI-3850":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.352,
+					"radius": 1.0768,
+					"period": 14.48402,
+					"semiAxis": 0.12004,
+					"eccentricity": 0.018,
+					"inclination": 88.44,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				},
+				{
+					"mass": 0.283,
+					"period": 29.84662,
+					"semiAxis": 0.19435,
+					"eccentricity": 0.015,
+					"inclination": 87.18,
+					"discovered": 2026,
+					"detectionMethod": "TTV",
+					"planetName": "c"
+				}
+			],
+			"distance": 482.0,
+			"stype": "G1V",
+			"smass": 1.1,
+			"smetal": 0.1,
+			"Vmag": 12.96,
+			"sradius": 1.03,
+			"effectiveTemp": 5956.0,
+			"RA": "12h10m50.2s",
+			"DE": "+66d57m7.7s"
 		},
 		"TOI-3856":
 		{
@@ -126358,6 +128049,32 @@
 			"RA": "18h30m29.4s",
 			"DE": "+56d46m13.8s"
 		},
+		"TOI-4034":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.87,
+					"radius": 1.58,
+					"period": 1.8020932,
+					"semiAxis": 0.0329,
+					"eccentricity": 0.0,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 760.0,
+			"stype": "G0IV",
+			"smass": 1.19,
+			"smetal": 0.12,
+			"Vmag": 13.26,
+			"sradius": 1.83,
+			"effectiveTemp": 5891.0,
+			"starAltNames": "TIC 375654303, 2MASS J22203526+7146024",
+			"RA": "22h20m35.2s",
+			"DE": "+71d46m2.4s"
+		},
 		"TOI-406":
 		{
 			"exoplanets":
@@ -126600,30 +128317,6 @@
 			"RA": "2h55m19s",
 			"DE": "-79d24m53s"
 		},
-		"TOI-4191":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.2034,
-					"period": 742.86,
-					"semiAxis": 1.577,
-					"discovered": 2022,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 83.57,
-			"stype": "G2V",
-			"smass": 0.948,
-			"smetal": -0.37,
-			"Vmag": 9.24,
-			"sradius": 1.102,
-			"effectiveTemp": 5816.0,
-			"starAltNames": "HD 87794",
-			"RA": "19h11m7.1s",
-			"DE": "+47d40m39.9s"
-		},
 		"TOI-4198":
 		{
 			"exoplanets":
@@ -126733,29 +128426,38 @@
 			"RA": "5h27m25s",
 			"DE": "-14d16m37s"
 		},
-		"TOI-4298":
+		"TOI-426":
 		{
 			"exoplanets":
 			[
 				{
-					"radius": 0.2427,
-					"period": 722.26,
-					"semiAxis": 1.622,
-					"discovered": 2021,
+					"mass": 0.0211,
+					"radius": 0.1954,
+					"period": 1.32050258,
+					"semiAxis": 0.02374,
+					"inclination": 87.0,
+					"discovered": 2026,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
+				},
+				{
+					"period": 235.8,
+					"semiAxis": 0.747,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "c"
 				}
 			],
-			"distance": 124.27,
-			"stype": "G1V",
-			"smass": 1.092,
-			"smetal": 0.02,
-			"Vmag": 9.64,
-			"sradius": 1.221,
-			"effectiveTemp": 5857.0,
-			"starAltNames": "HD 14989",
-			"RA": "19h43m40.8s",
-			"DE": "+47d26m23.9s"
+			"distance": 112.828,
+			"stype": "G2V",
+			"smass": 1.0,
+			"smetal": 0.16,
+			"Vmag": 10.11,
+			"sradius": 0.99,
+			"effectiveTemp": 5750.0,
+			"starAltNames": "HD 34390, BD-15 991, ADS 3860 A, TIC 189013224, TYC 5902-387-1",
+			"RA": "5h16m24.5s",
+			"DE": "-15d30m36.4s"
 		},
 		"TOI-429":
 		{
@@ -126800,6 +128502,42 @@
 			"effectiveTemp": 5243.0,
 			"RA": "21h51m1s",
 			"DE": "-43d33m45s"
+		},
+		"TOI-4311":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.0142,
+					"radius": 0.1231,
+					"period": 0.9902738,
+					"semiAxis": 0.0182,
+					"inclination": 85.4,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				},
+				{
+					"mass": 0.04273,
+					"radius": 0.2204,
+					"period": 15.070425,
+					"semiAxis": 0.112,
+					"eccentricity": 0.22,
+					"inclination": 89.05,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "c"
+				}
+			],
+			"distance": 134.9,
+			"stype": "G9/K0V",
+			"smass": 0.816,
+			"smetal": -0.065,
+			"Vmag": 11.4,
+			"sradius": 0.844,
+			"effectiveTemp": 5063.0,
+			"RA": "2h46m44.3s",
+			"DE": "-31d10m46.6s"
 		},
 		"TOI-431":
 		{
@@ -126940,30 +128678,6 @@
 			"RA": "21h37m33.4s",
 			"DE": "-77d58m44.9s"
 		},
-		"TOI-4361":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.2471,
-					"period": 741.43,
-					"semiAxis": 1.607,
-					"discovered": 2021,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 98.09,
-			"stype": "G0IV-V",
-			"smass": 1.0,
-			"smetal": 0.04,
-			"Vmag": 9.27,
-			"sradius": 1.22,
-			"effectiveTemp": 5944.0,
-			"starAltNames": "HD 81466",
-			"RA": "19h28m33.5s",
-			"DE": "+47d8m59.9s"
-		},
 		"TOI-4363":
 		{
 			"exoplanets":
@@ -127028,11 +128742,13 @@
 				}
 			],
 			"distance": 459.0,
+			"stype": "K0IV",
 			"smass": 1.36,
 			"smetal": 0.2,
 			"Vmag": 11.7,
 			"sradius": 3.52,
 			"effectiveTemp": 4974.0,
+			"starAltNames": "TYC 9422-91-1, TIC 394918211",
 			"RA": "10h59m44s",
 			"DE": "-82d13m17s"
 		},
@@ -127126,6 +128842,33 @@
 			"RA": "5h27m16.4s",
 			"DE": "-54d56m45.9s"
 		},
+		"TOI-4427":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.276,
+					"radius": 1.17,
+					"period": 4.6182621,
+					"semiAxis": 0.0539,
+					"eccentricity": 0.07,
+					"inclination": 87.4,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 201.7,
+			"stype": "G7V",
+			"smass": 0.9,
+			"smetal": 0.0,
+			"Vmag": 12.1,
+			"sradius": 0.89,
+			"effectiveTemp": 5347.0,
+			"starAltNames": "UCAC4 811-018805, 2MASS J09001170+7208524",
+			"RA": "9h0m11.7s",
+			"DE": "+72d8m52.2s"
+		},
 		"TOI-4438":
 		{
 			"exoplanets":
@@ -127151,27 +128894,6 @@
 			"RA": "18h1m16.1s",
 			"DE": "+35d35m41.5s"
 		},
-		"TOI-4443":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.152,
-					"period": 1.8498567,
-					"semiAxis": 0.03,
-					"discovered": 2024,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 56.07,
-			"smass": 1.05,
-			"Vmag": 8.5,
-			"sradius": 1.02,
-			"effectiveTemp": 5834.0,
-			"RA": "18h17m4.3s",
-			"DE": "+21d54m34.3s"
-		},
 		"TOI-444 A":
 		{
 			"exoplanets":
@@ -127196,6 +128918,33 @@
 			"starAltNames": "HD 27196, HD 27196 A",
 			"RA": "4h16m44.1s",
 			"DE": "-26d45m57.2s"
+		},
+		"TOI-4458":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 1.74,
+					"radius": 1.1,
+					"period": 3.9393792,
+					"semiAxis": 0.0522,
+					"eccentricity": 0.03,
+					"inclination": 89.46,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 516.0,
+			"stype": "F8IV",
+			"smass": 1.47,
+			"smetal": 0.17,
+			"Vmag": 11.17,
+			"sradius": 1.96,
+			"effectiveTemp": 6151.0,
+			"starAltNames": "TYC 4426-400-1",
+			"RA": "16h48m30.2s",
+			"DE": "+74d45m49.6s"
 		},
 		"TOI-4463 A":
 		{
@@ -127253,25 +129002,34 @@
 			"exoplanets":
 			[
 				{
-					"radius": 1.0197,
-					"period": 2.77,
+					"mass": 0.5352,
+					"radius": 1.0072,
+					"period": 2.77085931,
+					"semiAxis": 0.03592,
+					"eccentricity": 0.03,
+					"inclination": 89.35,
 					"discovered": 2024,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"radius": 0.2873,
-					"period": 7.01,
+					"radius": 0.2757,
+					"period": 7.0139,
+					"semiAxis": 0.0667,
+					"eccentricity": 0.122,
+					"inclination": 88.95,
 					"discovered": 2024,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
 				}
 			],
-			"distance": 375.5,
-			"smass": 0.82,
+			"distance": 378.1,
+			"stype": "G8V",
+			"smass": 0.805,
+			"smetal": -0.03,
 			"Vmag": 14.0,
-			"sradius": 0.79,
-			"effectiveTemp": 4975.0,
+			"sradius": 0.771,
+			"effectiveTemp": 5170.0,
 			"RA": "17h22m18s",
 			"DE": "+72d38m43.3s"
 		},
@@ -127282,7 +129040,7 @@
 				{
 					"mass": 0.0261,
 					"radius": 0.2516,
-					"period": 1.1589,
+					"period": 1.1589128,
 					"semiAxis": 0.0164,
 					"inclination": 86.36,
 					"discovered": 2022,
@@ -127356,6 +129114,32 @@
 			"effectiveTemp": 6206.0,
 			"RA": "20h25m41.2s",
 			"DE": "+45d58m15.7s"
+		},
+		"TOI-4492":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 5.92,
+					"radius": 1.051,
+					"period": 4.4331824,
+					"semiAxis": 0.0535,
+					"inclination": 88.78,
+					"discovered": 2025,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 142.33,
+			"stype": "G3IV-V",
+			"smass": 1.0,
+			"smetal": 0.17,
+			"Vmag": 13.2,
+			"sradius": 1.26,
+			"effectiveTemp": 5667.0,
+			"starAltNames": "HD 334718",
+			"RA": "20h34m36.2s",
+			"DE": "+29d14m18.3s"
 		},
 		"TOI-4495":
 		{
@@ -127864,6 +129648,32 @@
 			"RA": "17h13m48s",
 			"DE": "+64d33m58s"
 		},
+		"TOI-4602":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.01948,
+					"radius": 0.2195,
+					"period": 3.9812997,
+					"semiAxis": 0.04746,
+					"eccentricity": 0.23,
+					"inclination": 88.7,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 62.64,
+			"stype": "G0V",
+			"smass": 0.9,
+			"smetal": -0.26,
+			"sradius": 1.08,
+			"effectiveTemp": 5966.0,
+			"starAltNames": "HD 25295",
+			"RA": "4h2m24.2s",
+			"DE": "+31d19m50.3s"
+		},
 		"TOI-4603":
 		{
 			"exoplanets":
@@ -127915,30 +129725,6 @@
 			"RA": "0h59m16.3s",
 			"DE": "+13d51m38.8s"
 		},
-		"TOI-4629":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.2221,
-					"period": 714.7,
-					"semiAxis": 1.579,
-					"discovered": 2020,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 91.31,
-			"stype": "F7V",
-			"smass": 1.028,
-			"smetal": -0.27,
-			"Vmag": 9.17,
-			"sradius": 1.126,
-			"effectiveTemp": 6324.0,
-			"starAltNames": "TIC 304339227",
-			"RA": "18h48m14.3s",
-			"DE": "+47d4m47.9s"
-		},
 		"TOI-4633 A":
 		{
 			"exoplanets":
@@ -127956,11 +129742,13 @@
 				}
 			],
 			"distance": 95.2,
-			"stype": "G",
+			"stype": "G2V",
 			"smass": 1.1,
+			"smetal": 0.238,
 			"Vmag": 9.0,
 			"sradius": 1.05,
 			"effectiveTemp": 5800.0,
+			"starAltNames": "BD+62 1529",
 			"RA": "17h7m22.2s",
 			"DE": "+62d28m33s"
 		},
@@ -128169,6 +129957,7 @@
 				}
 			],
 			"distance": 130.46,
+			"stype": "G9/K0V",
 			"smass": 0.87,
 			"smetal": 0.1,
 			"Vmag": 11.2,
@@ -128885,10 +130674,22 @@
 			"exoplanets":
 			[
 				{
-					"radius": 1.45,
-					"period": 5.2097118,
-					"semiAxis": 0.05602,
-					"inclination": 86.02,
+					"mass": 0.0264,
+					"radius": 0.256,
+					"period": 2.3843468,
+					"semiAxis": 0.03357,
+					"inclination": 87.18,
+					"discovered": 2025,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				},
+				{
+					"mass": 0.632,
+					"radius": 2.882,
+					"period": 5.209709,
+					"semiAxis": 0.05654,
+					"eccentricity": 0.07,
+					"inclination": 84.8,
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
@@ -129057,12 +130858,12 @@
 				}
 			],
 			"distance": 86.865,
-			"stype": "M4.0",
-			"smass": 0.392,
-			"smetal": 0.0,
+			"stype": "M3V",
+			"smass": 0.394,
+			"smetal": 0.56,
 			"Vmag": 15.0,
-			"sradius": 0.394,
-			"effectiveTemp": 3439.0,
+			"sradius": 0.392,
+			"effectiveTemp": 3430.0,
 			"RA": "20h55m5s",
 			"DE": "+24d21m40s"
 		},
@@ -129137,7 +130938,7 @@
 					"period": 20.35,
 					"semiAxis": 0.109,
 					"eccentricity": 0.0,
-					"discovered": 2025,
+					"discovered": 2024,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "c"
 				}
@@ -129811,31 +131612,6 @@
 			"RA": "9h18m27.9s",
 			"DE": "+16d59m23.8s"
 		},
-		"TOI-5527 A":
-		{
-			"exoplanets":
-			[
-				{
-					"mass": 0.02212,
-					"radius": 0.2266,
-					"period": 346.16,
-					"semiAxis": 0.941,
-					"discovered": 2021,
-					"detectionMethod": "Primary Transit",
-					"planetName": "a"
-				}
-			],
-			"distance": 144.866,
-			"stype": "G1V",
-			"smass": 1.06,
-			"smetal": 0.081,
-			"Vmag": 10.91,
-			"sradius": 0.926,
-			"effectiveTemp": 5862.0,
-			"starAltNames": "HD 286626, BD+09 545, TIC 438727861, TYC 0670-00465-1",
-			"RA": "4h11m24.7s",
-			"DE": "+10d16m37.9s"
-		},
 		"TOI-5532":
 		{
 			"exoplanets":
@@ -129916,30 +131692,6 @@
 			"starAltNames": "HD 25463",
 			"RA": "4h2m59.9s",
 			"DE": "+9d12m28s"
-		},
-		"TOI-5571":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 1.0509,
-					"period": 731.48,
-					"semiAxis": 1.639,
-					"discovered": 2022,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 307.78,
-			"stype": "G1V",
-			"smass": 1.1,
-			"smetal": -0.625,
-			"Vmag": 11.77,
-			"sradius": 1.1,
-			"effectiveTemp": 5862.0,
-			"starAltNames": "TIC 88565745",
-			"RA": "7h7m57.7s",
-			"DE": "+60d0m0s"
 		},
 		"TOI-5573":
 		{
@@ -130121,12 +131873,11 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 4375.0,
 			"stype": "K6V",
 			"smass": 0.68,
 			"Vmag": 12.1,
 			"sradius": 0.736,
-			"effectiveTemp": -0.027,
+			"effectiveTemp": 4374.0,
 			"starAltNames": "TIC 252469648",
 			"RA": "10h2m9.1s",
 			"DE": "+50d8m43.3s"
@@ -130277,22 +132028,95 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.196,
-					"period": 3.38677,
+					"mass": 0.0296,
+					"radius": 0.20644,
+					"period": 3.3903473,
+					"semiAxis": 0.04201,
+					"eccentricity": 0.0,
+					"inclination": 89.41,
+					"discovered": 2025,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				},
+				{
+					"mass": 0.0151,
+					"radius": 0.22072,
+					"period": 7.885385,
+					"semiAxis": 0.07374,
+					"eccentricity": 0.0,
+					"inclination": 89.58,
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
+				},
+				{
+					"mass": 0.0154,
+					"radius": 0.31975,
+					"period": 13.731468,
+					"semiAxis": 0.1067,
+					"eccentricity": 0.0,
+					"inclination": 89.69,
+					"discovered": 2025,
+					"detectionMethod": "Primary Transit",
+					"planetName": "d"
+				},
+				{
+					"mass": 0.028,
+					"radius": 0.28968,
+					"period": 21.489936,
+					"semiAxis": 0.1439,
+					"eccentricity": 0.0,
+					"inclination": 89.405,
+					"discovered": 2025,
+					"detectionMethod": "Primary Transit",
+					"planetName": "e"
+				},
+				{
+					"period": 45.37,
+					"semiAxis": 0.2366,
+					"eccentricity": 0.0,
+					"discovered": 2025,
+					"detectionMethod": "TTV",
+					"planetName": "f"
 				}
 			],
 			"distance": 101.9,
 			"stype": "G8V",
-			"smass": 0.92,
+			"smass": 0.858,
+			"smetal": -0.023,
 			"Vmag": 10.8,
-			"sradius": 0.83,
-			"effectiveTemp": 5342.0,
-			"starAltNames": "BD+50 1888",
+			"sradius": 0.82,
+			"effectiveTemp": 5327.0,
+			"starAltNames": "BD+50 1888, TIC 53498154",
 			"RA": "12h3m22.6s",
 			"DE": "+49d15m4.4s"
+		},
+		"TOI-5628 A":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.09,
+					"radius": 0.74,
+					"period": 4.3416612,
+					"semiAxis": 0.0368,
+					"eccentricity": 0.0,
+					"inclination": 88.98,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				}
+			],
+			"distance": 110.27,
+			"stype": "M3V",
+			"smass": 0.36,
+			"smetal": -0.1,
+			"Vmag": 16.9,
+			"sradius": 0.35,
+			"effectiveTemp": 3310.0,
+			"starAltNames": "LP 435-58, TIC 135100529, Gaia DR3 3947322408155619456",
+			"RA": "12h22m54.8s",
+			"DE": "+18d50m12.6s"
 		},
 		"TOI-5630":
 		{
@@ -130364,6 +132188,32 @@
 			"effectiveTemp": 5620.0,
 			"RA": "11h48m51s",
 			"DE": "+35d32m51s"
+		},
+		"TOI-5646":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.1444,
+					"radius": 0.589,
+					"period": 2.4277027,
+					"semiAxis": 0.0427,
+					"inclination": 84.8,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 414.7,
+			"stype": "F8IV",
+			"smass": 1.418,
+			"smetal": 0.32,
+			"Vmag": 11.38,
+			"sradius": 1.837,
+			"effectiveTemp": 6122.0,
+			"starAltNames": "TIC 366804698, TYC 0305-00246-1, 2MASS J13134732+0542077",
+			"RA": "13h13m47.3s",
+			"DE": "+5d42m7.6s"
 		},
 		"TOI-564 A":
 		{
@@ -130519,53 +132369,6 @@
 			"RA": "11h21m15.2s",
 			"DE": "+25d16m23.8s"
 		},
-		"TOI-5721":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.2971,
-					"period": 729.48,
-					"semiAxis": 1.59,
-					"discovered": 2024,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 138.49,
-			"stype": "G1V",
-			"smass": 1.0,
-			"smetal": -0.13,
-			"Vmag": 10.5,
-			"sradius": 1.0,
-			"effectiveTemp": 5881.0,
-			"starAltNames": "TIC 85292615",
-			"RA": "10h26m59.9s",
-			"DE": "+30d42m2.2s"
-		},
-		"TOI-5724":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.2694,
-					"period": 697.4,
-					"semiAxis": 1.609,
-					"discovered": 2020,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 50.36,
-			"stype": "F9/G0V",
-			"smass": 1.143,
-			"smetal": -0.56,
-			"sradius": 1.375,
-			"effectiveTemp": 6061.0,
-			"starAltNames": "HD 148049",
-			"RA": "16h23m7s",
-			"DE": "+50d20m39.1s"
-		},
 		"TOI-5726":
 		{
 			"exoplanets":
@@ -130684,7 +132487,7 @@
 			"RA": "9h24m0.5s",
 			"DE": "+82d51m31.3s"
 		},
-		"TOI-5786":
+		"TOI-5786 A":
 		{
 			"exoplanets":
 			[
@@ -130697,10 +132500,11 @@
 					"inclination": 88.9,
 					"discovered": 2025,
 					"detectionMethod": "Primary Transit",
-					"planetName": "b"
+					"planetName": "a"
 				}
 			],
 			"distance": 193.8,
+			"stype": "F8IV-V",
 			"smass": 1.23,
 			"smetal": 0.08,
 			"Vmag": 10.2,
@@ -130910,6 +132714,58 @@
 			"RA": "21h48m59.9s",
 			"DE": "+6d16m41s"
 		},
+		"TOI-5806 A":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 2.27,
+					"radius": 1.35,
+					"period": 3.1856381,
+					"semiAxis": 0.0484,
+					"inclination": 82.24,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				}
+			],
+			"distance": 118.43,
+			"stype": "F2V",
+			"smass": 1.333,
+			"smetal": -0.019,
+			"Vmag": 8.7,
+			"sradius": 1.387,
+			"effectiveTemp": 6730.0,
+			"starAltNames": "HD 208528",
+			"RA": "21h56m24.4s",
+			"DE": "+20d40m40.7s"
+		},
+		"HD 197518 B":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.81,
+					"radius": 1.96,
+					"period": 6.25663,
+					"semiAxis": 0.0731,
+					"inclination": 76.72,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				}
+			],
+			"distance": 167.8,
+			"stype": "K2IV",
+			"smass": 1.08,
+			"smetal": -0.06,
+			"Vmag": 8.8,
+			"sradius": 3.73,
+			"effectiveTemp": 4840.0,
+			"starAltNames": "TOI-5811 B",
+			"RA": "20h43m38.4s",
+			"DE": "+19d43m45.2s"
+		},
 		"TOI-5817":
 		{
 			"exoplanets":
@@ -131102,30 +132958,6 @@
 			"RA": "20h32m18.8s",
 			"DE": "+15d30m11s"
 		},
-		"TOI-5990":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.1981,
-					"period": 700.96,
-					"semiAxis": 1.494,
-					"discovered": 2023,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				}
-			],
-			"distance": 102.07,
-			"stype": "G3V",
-			"smass": 0.906,
-			"smetal": -0.09,
-			"Vmag": 10.1,
-			"sradius": 1.0,
-			"effectiveTemp": 5626.0,
-			"starAltNames": "BD+40 2940",
-			"RA": "15h55m39.5s",
-			"DE": "+40d8m13.2s"
-		},
 		"TOI-6000":
 		{
 			"exoplanets":
@@ -131225,6 +133057,32 @@
 			"effectiveTemp": 6004.0,
 			"RA": "0h18m5.7s",
 			"DE": "+59d45m58.3s"
+		},
+		"TOI-6019":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.469,
+					"radius": 1.097,
+					"period": 14.547952,
+					"semiAxis": 0.1212,
+					"eccentricity": 0.48,
+					"inclination": 86.8,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 265.2,
+			"stype": "G4IV",
+			"smass": 1.13,
+			"smetal": 0.04,
+			"Vmag": 10.8,
+			"sradius": 2.02,
+			"effectiveTemp": 5561.0,
+			"RA": "23h40m21.9s",
+			"DE": "+35d56m27s"
 		},
 		"TOI-6022":
 		{
@@ -131366,23 +133224,24 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.1495,
-					"radius": 0.7075,
-					"period": 16.17989,
-					"semiAxis": 0.1281,
+					"mass": 0.104,
+					"radius": 0.6575,
+					"period": 16.179846,
+					"semiAxis": 0.1282,
 					"eccentricity": 0.22,
+					"inclination": 89.58,
 					"discovered": 2024,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 205.924,
-			"stype": "G0IV",
-			"smass": 1.072,
-			"smetal": 0.176,
+			"distance": 204.26,
+			"stype": "F9/G0IV-V",
+			"smass": 1.34,
+			"smetal": 0.183,
 			"Vmag": 10.31,
-			"sradius": 1.629,
-			"effectiveTemp": 5900.75,
+			"sradius": 1.477,
+			"effectiveTemp": 6027.0,
 			"starAltNames": "BD+06 2168",
 			"RA": "9h24m25.9s",
 			"DE": "+5d45m58.4s"
@@ -131708,10 +133567,11 @@
 				}
 			],
 			"distance": 314.0,
+			"stype": "M0V",
 			"smass": 0.65,
 			"Vmag": 16.3,
 			"sradius": 0.68,
-			"effectiveTemp": 6661.0,
+			"effectiveTemp": 3661.0,
 			"RA": "0h58m8s",
 			"DE": "+29d59m8s"
 		},
@@ -132109,6 +133969,32 @@
 			"starAltNames": "CPD-61 3730",
 			"RA": "13h28m37.9s",
 			"DE": "-62d10m11.6s"
+		},
+		"TOI-6564":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.7,
+					"radius": 1.46,
+					"period": 3.985413,
+					"semiAxis": 0.0542,
+					"eccentricity": 0.0,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 193.0,
+			"stype": "G0IV",
+			"smass": 1.18,
+			"smetal": 0.19,
+			"Vmag": 10.24,
+			"sradius": 1.7,
+			"effectiveTemp": 5943.0,
+			"starAltNames": "TIC 453668803, 2MASS J13431631-5609229",
+			"RA": "13h43m16.2s",
+			"DE": "-56d9m23.2s"
 		},
 		"TOI-6628":
 		{
@@ -132605,17 +134491,6 @@
 					"discovered": 2024,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
-				},
-				{
-					"mass": 0.357,
-					"radius": 0.792,
-					"period": 7.8458,
-					"semiAxis": 0.079,
-					"eccentricity": 0.3896,
-					"inclination": 87.6503,
-					"discovered": 2024,
-					"detectionMethod": "Primary Transit",
-					"planetName": "a"
 				}
 			],
 			"distance": 93.73,
@@ -132634,21 +134509,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 0.8431,
-					"period": 14.42177,
-					"semiAxis": 0.12,
+					"mass": 26.32,
+					"radius": 0.93,
+					"period": 4.8083,
+					"semiAxis": 0.063,
+					"eccentricity": 0.067,
+					"inclination": 82.5,
 					"discovered": 2022,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				}
 			],
-			"distance": 562.376,
-			"stype": "F9/G0IV",
-			"smass": 1.12,
-			"smetal": -0.0936,
+			"distance": 211.53,
+			"stype": "F6IV",
+			"smass": 1.41,
+			"smetal": 0.094,
 			"Vmag": 12.0,
-			"sradius": 1.919,
-			"effectiveTemp": 6026.94,
+			"sradius": 1.84,
+			"effectiveTemp": 6330.0,
 			"starAltNames": "TIC 156514476",
 			"RA": "12h52m2.1s",
 			"DE": "+26d40m26.2s"
@@ -132735,7 +134613,7 @@
 					"inclination": 88.15,
 					"discovered": 2019,
 					"detectionMethod": "Primary Transit",
-					"planetName": "b"
+					"planetName": "a"
 				},
 				{
 					"mass": 0.0213,
@@ -132745,15 +134623,7 @@
 					"inclination": 88.83,
 					"discovered": 2019,
 					"detectionMethod": "Primary Transit",
-					"planetName": "c"
-				},
-				{
-					"radius": 0.265,
-					"period": 672.64,
-					"semiAxis": 1.587,
-					"discovered": 2023,
-					"detectionMethod": "Primary Transit",
-					"planetName": "d"
+					"planetName": "a"
 				}
 			],
 			"distance": 192.86,
@@ -132931,38 +134801,6 @@
 			"starAltNames": "TIC 201175570",
 			"RA": "23h51m12.5s",
 			"DE": "-50d52m11.5s"
-		},
-		"TOI-7060":
-		{
-			"exoplanets":
-			[
-				{
-					"radius": 0.397,
-					"period": 1064.7,
-					"semiAxis": 2.119,
-					"discovered": 2024,
-					"detectionMethod": "Primary Transit",
-					"planetName": "b"
-				},
-				{
-					"radius": 0.24204,
-					"period": 5.85,
-					"semiAxis": 0.066,
-					"discovered": 2024,
-					"detectionMethod": "Primary Transit",
-					"planetName": "c"
-				}
-			],
-			"distance": 190.56,
-			"stype": "F9/G0IV-V",
-			"smass": 1.119,
-			"smetal": -0.18,
-			"Vmag": 10.43,
-			"sradius": 1.35,
-			"effectiveTemp": 6010.0,
-			"starAltNames": "TYC 9315-40-1",
-			"RA": "20h0m11.4s",
-			"DE": "-71d58m0.8s"
 		},
 		"TOI-707":
 		{
@@ -133207,6 +135045,60 @@
 			"RA": "23h11m49.6s",
 			"DE": "+65d13m48s"
 		},
+		"TOI-7189":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.5,
+					"radius": 0.98,
+					"period": 2.89055,
+					"semiAxis": 0.03294,
+					"eccentricity": 0.0601,
+					"inclination": 88.41,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 192.09,
+			"stype": "M1V",
+			"smass": 0.612,
+			"smetal": 0.47,
+			"Vmag": 15.77,
+			"sradius": 0.591,
+			"effectiveTemp": 3775.0,
+			"starAltNames": "TIC 18885659",
+			"RA": "18h12m9s",
+			"DE": "+2d11m18s"
+		},
+		"TOI-7265 B":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.71,
+					"radius": 0.95,
+					"period": 4.17232,
+					"semiAxis": 0.04007,
+					"eccentricity": 0.0372,
+					"inclination": 88.89,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "a"
+				}
+			],
+			"distance": 143.97,
+			"stype": "M2V",
+			"smass": 0.521,
+			"smetal": 0.35,
+			"Vmag": 14.26,
+			"sradius": 0.497,
+			"effectiveTemp": 3503.0,
+			"starAltNames": "TIC 275717567",
+			"RA": "21h14m48.9s",
+			"DE": "+45d55m33.7s"
+		},
 		"TOI-7333":
 		{
 			"exoplanets":
@@ -133280,6 +135172,60 @@
 			"RA": "5h32m24.7s",
 			"DE": "-39d50m3.2s"
 		},
+		"TOI-7393":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 0.61,
+					"radius": 1.01,
+					"period": 3.33708,
+					"semiAxis": 0.03664,
+					"eccentricity": 0.1198,
+					"inclination": 86.43,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 189.04,
+			"stype": "M0V",
+			"smass": 0.6,
+			"smetal": -0.35,
+			"Vmag": 14.83,
+			"sradius": 0.582,
+			"effectiveTemp": 3927.0,
+			"starAltNames": "TIC 165598669",
+			"RA": "15h9m26.4s",
+			"DE": "+55d58m52.9s"
+		},
+		"TOI-7394":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 2.1,
+					"radius": 1.02,
+					"period": 1.252995,
+					"semiAxis": 0.01913,
+					"eccentricity": 0.0271,
+					"inclination": 83.93,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 190.0,
+			"stype": "M1V",
+			"smass": 0.624,
+			"smetal": 0.5,
+			"Vmag": 15.5,
+			"sradius": 0.609,
+			"effectiveTemp": 3717.0,
+			"starAltNames": "TIC 161687211, TOI-7137 B",
+			"RA": "15h44m13.2s",
+			"DE": "+58d33m9.9s"
+		},
 		"TOI-7464":
 		{
 			"exoplanets":
@@ -133308,20 +135254,24 @@
 			"exoplanets":
 			[
 				{
-					"radius": 1.13972,
-					"period": 3.253773,
-					"semiAxis": 0.0466,
+					"mass": 12.0,
+					"radius": 1.23,
+					"period": 3.25377,
+					"semiAxis": 0.04914,
+					"eccentricity": 0.155,
+					"inclination": 87.18,
 					"discovered": 2026,
 					"detectionMethod": "Primary Transit",
-					"planetName": "a"
+					"planetName": "b"
 				}
 			],
-			"distance": 120.0,
-			"stype": "F3IV-V",
-			"smass": 1.28,
-			"smetal": -0.28,
-			"sradius": 1.725,
-			"effectiveTemp": 6389.3,
+			"distance": 119.09,
+			"stype": "F5IV",
+			"smass": 1.482,
+			"smetal": -0.33,
+			"Vmag": 8.6,
+			"sradius": 1.847,
+			"effectiveTemp": 6550.0,
 			"starAltNames": "HD 105186, TIC 376866659",
 			"RA": "12h6m42.3s",
 			"DE": "0d16m26.8s"
@@ -133591,6 +135541,53 @@
 			"RA": "23h7m25.6s",
 			"DE": "-28d21m14.3s"
 		},
+		"TOI-7701":
+		{
+			"exoplanets":
+			[
+				{
+					"radius": 0.7012,
+					"period": 20.616076,
+					"semiAxis": 0.156,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 388.22,
+			"stype": "F8IV",
+			"smass": 1.2,
+			"Vmag": 11.1,
+			"sradius": 1.763,
+			"effectiveTemp": 6230.0,
+			"RA": "2h34m19.9s",
+			"DE": "-31d50m54.3s"
+		},
+		"TOI-7716":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 3.2,
+					"radius": 1.188,
+					"period": 1.44044527,
+					"semiAxis": 0.02065,
+					"inclination": 84.35,
+					"discovered": 2024,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 90.64,
+			"stype": "M2V",
+			"smass": 0.563,
+			"smetal": 0.323,
+			"sradius": 0.5299,
+			"effectiveTemp": 3572.0,
+			"starAltNames": "TIC 46432937, 2MASS J05352856-1435504, UCAC4 378-008841",
+			"RA": "5h35m28.5s",
+			"DE": "-14d35m50.4s"
+		},
 		"TOI-771":
 		{
 			"exoplanets":
@@ -133623,6 +135620,28 @@
 			"effectiveTemp": 3201.0,
 			"RA": "10h56m27s",
 			"DE": "-72d59m7s"
+		},
+		"TOI-7724":
+		{
+			"exoplanets":
+			[
+				{
+					"radius": 0.50781,
+					"period": 3.5103,
+					"discovered": 2026,
+					"detectionMethod": "Primary Transit",
+					"planetName": "b"
+				}
+			],
+			"distance": 373.415,
+			"stype": "K0V",
+			"smass": 0.83,
+			"Vmag": 13.9,
+			"sradius": 0.887,
+			"effectiveTemp": 5002.0,
+			"starAltNames": "TIC 77552382",
+			"RA": "10h10m3.2s",
+			"DE": "-4d54m12.6s"
 		},
 		"TOI-776":
 		{
@@ -133776,31 +135795,36 @@
 			"exoplanets":
 			[
 				{
-					"radius": 1.0768,
-					"period": 928.05,
-					"semiAxis": 2.051,
-					"discovered": 2023,
+					"mass": 0.0299,
+					"radius": 0.993,
+					"period": 139.29931,
+					"semiAxis": 0.602,
+					"eccentricity": 0.032,
+					"inclination": 89.797,
+					"discovered": 2019,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"radius": 0.93381,
-					"period": 139.305,
-					"semiAxis": 0.579,
-					"inclination": 89.7,
-					"discovered": 2019,
+					"mass": 0.0585,
+					"radius": 1.155,
+					"period": 232.0157,
+					"semiAxis": 0.863,
+					"eccentricity": 0.028,
+					"inclination": 89.695,
+					"discovered": 2023,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
 				}
 			],
-			"distance": 333.96,
-			"stype": "F4V",
-			"smass": 1.336,
-			"smetal": -1.62,
+			"distance": 341.221,
+			"stype": "F7IV-V",
+			"smass": 1.28,
+			"smetal": -0.14,
 			"Vmag": 11.1,
-			"sradius": 1.43,
-			"effectiveTemp": 6572.0,
-			"starAltNames": "TIC 306472057",
+			"sradius": 1.474,
+			"effectiveTemp": 6294.0,
+			"starAltNames": "TIC 306472057, TYC 9184-01675-1",
 			"RA": "7h53m44.3s",
 			"DE": "-69d42m6.4s"
 		},
@@ -134082,7 +136106,12 @@
 					"planetName": "b"
 				}
 			],
+			"distance": 351.426,
+			"stype": "G2IV",
+			"smass": 0.98,
 			"smetal": 0.3,
+			"Vmag": 11.58,
+			"sradius": 1.735,
 			"effectiveTemp": 5746.0,
 			"RA": "1h38m58s",
 			"DE": "-7d16m52s"
@@ -134188,12 +136217,12 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.21,
-					"radius": 0.99,
-					"period": 12.846185,
-					"semiAxis": 0.106,
+					"mass": 0.124,
+					"radius": 0.6361,
+					"period": 10.057734,
+					"semiAxis": 0.087,
 					"eccentricity": 0.22,
-					"inclination": 87.6,
+					"inclination": 88.2,
 					"discovered": 2026,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
@@ -134339,6 +136368,7 @@
 				}
 			],
 			"distance": 312.0,
+			"stype": "F7IV",
 			"smass": 1.2,
 			"Vmag": 10.4,
 			"sradius": 2.06,
@@ -134607,34 +136637,34 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.0027,
-					"radius": 0.09689,
-					"period": 1.51087081,
-					"semiAxis": 0.01111,
+					"mass": 0.004323,
+					"radius": 0.09956,
+					"period": 1.510826,
+					"semiAxis": 0.01154,
 					"eccentricity": 0.0,
-					"inclination": 89.65,
+					"inclination": 89.73,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"mass": 0.00434,
-					"radius": 0.09421,
-					"period": 2.4218233,
-					"semiAxis": 0.01521,
+					"mass": 0.004115,
+					"radius": 0.09787,
+					"period": 2.421937,
+					"semiAxis": 0.0158,
 					"eccentricity": 0.0,
-					"inclination": 89.67,
+					"inclination": 89.8,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "c"
 				},
 				{
-					"mass": 0.0013,
-					"radius": 0.0689,
-					"period": 4.04961,
-					"semiAxis": 0.02144,
+					"mass": 0.001221,
+					"radius": 0.0703,
+					"period": 4.049219,
+					"semiAxis": 0.02227,
 					"eccentricity": 0.0,
-					"inclination": 89.75,
+					"inclination": 89.9,
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"pclass": "M Warm Subterran",
@@ -134645,12 +136675,12 @@
 					"planetName": "d"
 				},
 				{
-					"mass": 0.002,
-					"radius": 0.0819,
-					"period": 6.099615,
-					"semiAxis": 0.02817,
+					"mass": 0.002177,
+					"radius": 0.08208,
+					"period": 6.101013,
+					"semiAxis": 0.02925,
 					"eccentricity": 0.005,
-					"inclination": 89.86,
+					"inclination": 89.8,
 					"discovered": 2017,
 					"detectionMethod": "Primary Transit",
 					"pclass": "M Warm Terran",
@@ -134661,12 +136691,12 @@
 					"planetName": "e"
 				},
 				{
-					"mass": 0.0021,
+					"mass": 0.003269,
 					"radius": 0.09323,
-					"period": 9.20669,
-					"semiAxis": 0.0371,
+					"period": 9.20754,
+					"semiAxis": 0.03849,
 					"eccentricity": 0.01,
-					"inclination": 89.68,
+					"inclination": 89.74,
 					"discovered": 2017,
 					"detectionMethod": "Primary Transit",
 					"pclass": "M Warm Terran",
@@ -134677,12 +136707,12 @@
 					"planetName": "f"
 				},
 				{
-					"mass": 0.00422,
-					"radius": 0.1005,
-					"period": 12.35294,
-					"semiAxis": 0.0451,
+					"mass": 0.004156,
+					"radius": 0.10072,
+					"period": 12.352446,
+					"semiAxis": 0.04683,
 					"eccentricity": 0.002,
-					"inclination": 89.71,
+					"inclination": 89.74,
 					"discovered": 2017,
 					"detectionMethod": "Primary Transit",
 					"pclass": "M Warm Terran",
@@ -134693,10 +136723,10 @@
 					"planetName": "g"
 				},
 				{
-					"mass": 0.001041,
-					"radius": 0.0674,
-					"period": 20.0,
-					"semiAxis": 0.063,
+					"mass": 0.001026,
+					"radius": 0.06736,
+					"period": 18.772866,
+					"semiAxis": 0.06189,
 					"inclination": 89.8,
 					"discovered": 2017,
 					"detectionMethod": "Primary Transit",
@@ -134704,14 +136734,14 @@
 				}
 			],
 			"distance": 12.1,
-			"stype": "M8",
+			"stype": "M8V",
 			"smass": 0.08,
 			"smetal": 0.04,
 			"Vmag": 18.798,
 			"sradius": 0.117,
 			"effectiveTemp": 2560.0,
 			"hasHP": true,
-			"starAltNames": "2MASS J23062928-0502285",
+			"starAltNames": "K2-112, TOI-6838, 2MASS J23062928-0502285",
 			"RA": "23h6m29s",
 			"DE": "-5d2m29s"
 		},
@@ -134992,6 +137022,32 @@
 			"RA": "0h42m25.5s",
 			"DE": "+29d18m17.7s"
 		},
+		"TYC 198-493-1":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 34.19,
+					"period": 718.67,
+					"semiAxis": 1.47,
+					"eccentricity": 0.739,
+					"inclination": 14.62,
+					"angleDistance": 0.00122,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 75.2,
+			"stype": "G8V",
+			"smass": 0.817,
+			"smetal": -0.06,
+			"Vmag": 10.58,
+			"sradius": 0.774,
+			"effectiveTemp": 5250.0,
+			"RA": "8h2m5.2s",
+			"DE": "+2d36m44.6s"
+		},
 		"TYC 2187-512-1":
 		{
 			"exoplanets":
@@ -135154,6 +137210,32 @@
 			"effectiveTemp": 4300.0,
 			"RA": "22h55m29.2s",
 			"DE": "+62d14m20.8s"
+		},
+		"TYC 4998-437-1":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 28.8,
+					"period": 558.67,
+					"semiAxis": 1.27,
+					"eccentricity": 0.557,
+					"inclination": 127.69,
+					"angleDistance": 0.0004,
+					"discovered": 2024,
+					"detectionMethod": "Astrometry",
+					"planetName": "b"
+				}
+			],
+			"distance": 130.327,
+			"stype": "G9/K0V",
+			"smass": 0.856,
+			"smetal": 0.01,
+			"Vmag": 11.31,
+			"sradius": 0.871,
+			"effectiveTemp": 5150.0,
+			"RA": "14h46m31.2s",
+			"DE": "-7d24m34.4s"
 		},
 		"TYC 7922-716-1":
 		{
@@ -136393,24 +138475,27 @@
 			"RA": "7h11m26s",
 			"DE": "+44d4m4.9s"
 		},
-		"VHS 1256-1257":
+		"VHS 1256-1257 (AB)":
 		{
 			"exoplanets":
 			[
 				{
-					"mass": 19.0,
+					"mass": 12.0,
 					"radius": 1.25,
-					"semiAxis": 179.0,
+					"period": 5840000.0,
+					"semiAxis": 350.0,
+					"eccentricity": 0.7,
 					"inclination": 23.0,
 					"discovered": 2015,
 					"detectionMethod": "Imaging",
-					"planetName": "b"
+					"planetName": "a"
 				}
 			],
 			"distance": 12.7,
-			"stype": "M7.5",
+			"stype": "M7.5V+M7.5",
 			"smass": 0.073,
 			"Vmag": 17.8,
+			"sradius": 0.16,
 			"effectiveTemp": 2620.0,
 			"starAltNames": "VHS J125601.92-125723.9",
 			"RA": "12h56m2s",
@@ -137097,14 +139182,6 @@
 					"discovered": 2016,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
-				},
-				{
-					"mass": 0.202,
-					"period": 7.63,
-					"eccentricity": 0.025,
-					"discovered": 2019,
-					"detectionMethod": "TTV",
-					"planetName": "c"
 				}
 			],
 			"distance": 234.0,
@@ -138878,14 +140955,6 @@
 					"discovered": 2009,
 					"detectionMethod": "Primary Transit",
 					"planetName": "a"
-				},
-				{
-					"mass": 0.1737,
-					"period": 2.1558,
-					"eccentricity": 0.009,
-					"discovered": 2019,
-					"detectionMethod": "TTV",
-					"planetName": "a"
 				}
 			],
 			"distance": 100.0,
@@ -139844,45 +141913,45 @@
 			"exoplanets":
 			[
 				{
-					"mass": 1.14243,
-					"radius": 1.127,
-					"period": 4.1591289,
+					"mass": 1.177,
+					"radius": 1.1473,
+					"period": 4.158548,
 					"semiAxis": 0.052,
-					"eccentricity": 0.0028,
-					"inclination": 88.98,
+					"eccentricity": 0.0006,
+					"inclination": 89.0,
 					"angleDistance": 0.00026,
 					"discovered": 2012,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
 				},
 				{
-					"mass": 1.31,
-					"period": 596.0,
+					"mass": 1.406,
+					"period": 589.57,
 					"semiAxis": 1.41,
-					"eccentricity": 0.28,
+					"eccentricity": 0.264,
 					"inclination": 87.0,
 					"discovered": 2015,
 					"detectionMethod": "Radial Velocity",
 					"planetName": "c"
 				},
 				{
-					"mass": 0.04122,
-					"radius": 0.319,
-					"period": 9.03077,
+					"mass": 0.0488,
+					"radius": 0.3256,
+					"period": 9.09577,
 					"semiAxis": 0.088,
-					"eccentricity": 0.014,
-					"inclination": 89.32,
+					"eccentricity": 0.001,
+					"inclination": 89.23,
 					"discovered": 2015,
 					"detectionMethod": "Primary Transit",
 					"planetName": "d"
 				},
 				{
-					"mass": 0.02149,
-					"radius": 0.161,
-					"period": 0.789592,
+					"mass": 0.0283,
+					"radius": 0.1633,
+					"period": 0.789608,
 					"semiAxis": 0.0173,
 					"eccentricity": 0.03,
-					"inclination": 85.98,
+					"inclination": 86.73,
 					"discovered": 2015,
 					"detectionMethod": "Primary Transit",
 					"planetName": "e"
@@ -140964,12 +143033,12 @@
 			"exoplanets":
 			[
 				{
-					"mass": 0.692,
-					"radius": 0.9564,
-					"period": 8.5234964,
-					"semiAxis": 0.0778,
+					"mass": 0.687,
+					"radius": 0.976,
+					"period": 8.5234962,
+					"semiAxis": 0.0775,
 					"eccentricity": 0.0,
-					"inclination": 88.292,
+					"inclination": 88.272,
 					"discovered": 2013,
 					"detectionMethod": "Primary Transit",
 					"planetName": "b"
@@ -141453,12 +143522,13 @@
 			"RA": "3h10m31s",
 			"DE": "-68d36m3.3s"
 		},
-		"WD 0806-661B":
+		"WD 0806-661":
 		{
 			"exoplanets":
 			[
 				{
-					"mass": 8.0,
+					"mass": 7.0,
+					"radius": 1.08,
 					"semiAxis": 2500.0,
 					"angleDistance": 130.208333,
 					"discovered": 2011,
@@ -141467,8 +143537,11 @@
 				}
 			],
 			"distance": 19.2,
-			"stype": "DQ D",
+			"stype": "DQ",
 			"smass": 0.62,
+			"sradius": 0.013,
+			"effectiveTemp": 10030.0,
+			"starAltNames": "GJ 3483, L 97-3",
 			"RA": "8h6m54s",
 			"DE": "-66d18m16.9s"
 		},
@@ -141873,7 +143946,7 @@
 			"RA": "7h51m11.6s",
 			"DE": "-50d8m15.6s"
 		},
-		"WISPIT 2":
+		"WISPIT 2 (AB)":
 		{
 			"exoplanets":
 			[
@@ -141884,7 +143957,7 @@
 					"inclination": 44.0,
 					"discovered": 2025,
 					"detectionMethod": "Imaging",
-					"planetName": "b"
+					"planetName": "a"
 				},
 				{
 					"mass": 10.0,
@@ -141892,14 +143965,14 @@
 					"semiAxis": 15.0,
 					"discovered": 2025,
 					"detectionMethod": "Imaging",
-					"planetName": "c"
+					"planetName": "a"
 				}
 			],
 			"distance": 133.35,
-			"stype": "K5",
-			"smass": 1.08,
+			"stype": "K3V+M3V",
+			"smass": 1.3,
 			"sradius": 1.418,
-			"effectiveTemp": 4400.0,
+			"effectiveTemp": 4700.0,
 			"starAltNames": "TYC 5709-354-1",
 			"RA": "19h23m17s",
 			"DE": "-7d40m55.5s"
@@ -142704,12 +144777,13 @@
 					"planetName": "b"
 				}
 			],
-			"distance": 138.3,
+			"distance": 139.0,
 			"stype": "DA",
 			"smass": 0.505,
+			"smetal": 0.0,
 			"Vmag": 17.0,
-			"sradius": 0.01429,
-			"effectiveTemp": 10900.0,
+			"sradius": 0.0143,
+			"effectiveTemp": 11000.0,
 			"starAltNames": "GALEX J003854.9+203026",
 			"RA": "0h38m55s",
 			"DE": "+20d30m26s"
@@ -142921,6 +144995,50 @@
 			"starAltNames": "ZTF J182848.77+230838.0",
 			"RA": "18h28m48.7s",
 			"DE": "+23d8m38.3s"
+		},
+		"ZTF J1840-1742":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 65.0,
+					"radius": 0.7,
+					"period": 0.0117,
+					"semiAxis": 0.000961,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 1528.0,
+			"stype": "DA",
+			"smass": 0.8,
+			"sradius": 0.01,
+			"effectiveTemp": 16000.0,
+			"RA": "18h40m52.4s",
+			"DE": "-17d42m48.9s"
+		},
+		"ZTF J2111+3158":
+		{
+			"exoplanets":
+			[
+				{
+					"mass": 65.0,
+					"radius": 0.7,
+					"period": 0.0116,
+					"semiAxis": 0.0009562,
+					"discovered": 2026,
+					"detectionMethod": "Radial Velocity",
+					"planetName": "b"
+				}
+			],
+			"distance": 1348.0,
+			"stype": "DA",
+			"smass": 0.8,
+			"sradius": 0.01,
+			"effectiveTemp": 16000.0,
+			"RA": "21h11m19.4s",
+			"DE": "+31d58m46.2s"
 		},
 		"ZTF J2252-05":
 		{

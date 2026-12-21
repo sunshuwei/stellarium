@@ -20,6 +20,7 @@
 #include "AtmosphereLightweight.hpp"
 #include "Planet.hpp"
 #include "StelApp.hpp"
+#include "StelSRGB.hpp"
 #include "StelCore.hpp"
 #include "StelPainter.hpp"
 #include "StelFileMgr.hpp"
@@ -387,7 +388,8 @@ void main()
 
 	QOpenGLShader fShader(QOpenGLShader::Fragment);
 	if (!fShader.compileSourceCode(StelOpenGL::globalShaderPrefix(StelOpenGL::FRAGMENT_SHADER) +
-	                               projector.getUnProjectShader() + toneRepro.readAll() + renderFragSrc))
+	                               projector.getUnProjectShader() + makeSRGBUtilsShader() +
+	                               toneRepro.readAll() + renderFragSrc))
 	{
 		qFatal("Error while compiling Lightweight atmosphere fragment shader: %s", fShader.log().toUtf8().constData());
 	}
@@ -634,6 +636,12 @@ void AtmosphereLightweight::computeColor(StelCore* core, const double JD, const 
                                          const Planet*const moon, const StelLocation& location, const float temperature,
                                          const float relativeHumidity, const float extinctionCoefficient, const bool noScatter)
 {
+	Q_UNUSED(JD)
+	Q_UNUSED(currentPlanet)
+	Q_UNUSED(location)
+	Q_UNUSED(temperature)
+	Q_UNUSED(relativeHumidity)
+	Q_UNUSED(extinctionCoefficient)
 	// No need to calculate if not visible
 	if (!fader.getInterstate())
 	{

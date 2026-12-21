@@ -532,6 +532,9 @@ flag\_show\_compass\_button            & bool  & false & Show a button to toggle
 flag\_show\_buttons\_background        & bool  & true  & If \emph{true}, use background under buttons on bottom bar.\\\midrule
 flag\_overwrite\_info\_color           & bool  & false & Set \emph{true} to use one color for test in info panel for all objects.\\
 flag\_info\_shadow                     & bool  & false & Set \emph{true} to apply a slight shadow behind the infotext for increased readability.\\
+info\_shadow\_radius                   & int   & 6     & [0\ldots64] blur radius of this shadow\\
+info\_shadow\_opacity                  & int   & 127   & [0\ldots255] opacity of this shadow\\
+info\_panel\_opacity                   & int   & 0     & [-100\ldots100] text background darkness\\
 pixmaps\_brightness                    & float & 1.0   & Brighten the gray of GUI buttons. Usable: [1\ldots1.8]\\\midrule
 %
 selected\_object\_info            & string & all  & Values: \emph{default}, \emph{all}, \emph{short}, \emph{none}, 
@@ -545,6 +548,7 @@ custom\_marker\_radius\_limit    & int   & 15 & Limit the click radius for mouse
 %                                                    Values: \emph{calendar} or \emph{sidereal}\\\midrule
 auto\_hide\_horizontal\_toolbar & bool   & true  & Set to \emph{true} if you want auto hide the horizontal toolbar.\\%\midrule
 auto\_hide\_vertical\_toolbar   & bool   & true  & Set to \emph{true} if you want auto hide the vertical toolbar.\\%\midrule
+toolbar\_corner                 & int    & 0     & Corner where both bars are docked: 0=bottom-left, 1=bottom-right, 2=top-left, 3=top-right.\\%\midrule
 flag\_use\_window\_transparency & bool   & false & If \emph{false}, show menu bars opaque\\%\midrule
 flag\_show\_datetime            & bool   & true  & display date and time in the bottom bar\\%\midrule
 flag\_time\_jd                  & bool   & false & use JD format for time in the bottom bar\\%\midrule
@@ -653,7 +657,7 @@ observinglists\_dir         & string & Default path for saving and loading obser
 version                     & string & Version of Stellarium. This parameter may be used to detect necessary changes in config.ini file, do not edit.\\%\midrule
 use\_separate\_output\_file & bool   & Set to \emph{true} if you want to create a new file for script output for each start of Stellarium\\%\midrule
 restore\_defaults           & bool   & If \emph{true}, Stellarium will restore default settings at startup. 
-                                       This is equivalent to calling Stellarium with the \command{--restore-defaults} option.\\%\midrule
+                                       This is equivalent to calling Stellarium with the \command{-{}-restore-defaults} option.\\%\midrule
 ignore\_opengl\_warning     & bool   & Set to \emph{true} if you don't want to see OpenGL warnings for each start of Stellarium.\\%\midrule
 check\_requirements         & bool   & Set to \emph{false} if you want to disable and permanently ignore checking hardware requirements at startup. 
                                        Expect problems if hardware is below requirements!\\
@@ -878,7 +882,8 @@ flag\_star\_halo         & bool        & \emph{false} to not draw a halo around 
 mag\_converter\_max\_fov & float       & maximum field of view for which the magnitude conversion routine is used. Typical value: \emph{90.0}.\\%\midrule
 mag\_converter\_min\_fov & float       & minimum field of view for which the magnitude conversion routine is used. Typical value: \emph{0.001}.\\%\midrule
 labels\_amount           & float       & amount of labels. Typical value: \emph{3.0}\\%\midrule
-init\_bortle\_scale      & int         & initial value of light pollution on the Bortle scale. Typical value: \emph{3}.\\\bottomrule
+init\_light\_pollution\_luminance & float & initial zenith luminance for light pollution in $\mathrm{cd/m^2}$.
+                                          The default is the representative luminance for Bortle class~3.\\\bottomrule
 \end{tabularx}
 
 \subsection{\big[tui\big]}
@@ -898,7 +903,7 @@ flag\_show\_gravity\_ui           & bool    & false    & Set to \emph{true} to e
 flag\_show\_tui\_datetime         & bool    & false    & Set to \emph{true} if you want to see a date and time label suited for dome projections\\%\midrule
 flag\_show\_tui\_short\_obj\_info & bool    & false    & Set to \emph{true} if you want to see object info suited for dome projections\\%\midrule
 % TODO: DESCRIBE!
-tui\_admin\_shutdown\_command       & string  && e.g.\ for Linux: \command{shutdown --poweroff +2} \\\bottomrule
+tui\_admin\_shutdown\_command       & string  && e.g.\ for Linux: \command{shutdown -{}-poweroff +2} \\\bottomrule
 \end{tabularx}
 
 \subsection{\big[video\big]}
@@ -1026,7 +1031,6 @@ asterism\_font\_size               & int   & font size for asterism labels\\%\mi
 asterism\_line\_thickness          & int   & thickness of the asterism lines [1\ldots5]. Typical value: \emph{1}\\%\midrule
 rayhelper\_line\_thickness         & int   & thickness of the ray helper lines [1\ldots5]. Typical value: \emph{1}\\\midrule
 flag\_night                        & bool  & Enable night mode (red-only mode) on startup\\\midrule
-light\_pollution\_luminance        & float & Sets the level of the light pollution simulation\\\midrule %% TODO: WHAT IS THIS?
 use\_luminance\_adaptation         & bool  & Enable dynamic eye adaptation\\\midrule %% TODO: DESCRIBE!
 sky\_brightness\_label\_threshold  & float & Sky brightness [$cd/m^2$] to show infotext in black \\\midrule  %% 
 flag\_landscape\_autoselection     & bool  & load fitting landscape after changing planet (use \emph{zero} landscape when no fitting found).\\
