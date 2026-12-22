@@ -57,7 +57,8 @@ public:
 	                        float size,
 	                        bool showName,
 	                        bool searchable,
-	                        const QStringList& extraInfo);
+	                        const QStringList& extraInfo,
+	                        bool manual = false);
 
 	QString getType(void) const override { return HISTORICALCATALOGOBJECT_TYPE; }
 	QString getObjectType(void) const override;
@@ -72,6 +73,9 @@ public:
 	QString getEnglishName(void) const override { return name; }
 
 	bool isSearchable() const { return searchable; }
+	bool isManual() const { return manual; }
+	QString markerIcon() const { return icon; }
+	Vec3f markerColor() const { return color; }
 	void draw(StelCore* core, StelPainter* painter) const;
 
 private:
@@ -83,6 +87,7 @@ private:
 	float size;
 	bool showName;
 	bool searchable;
+	bool manual;
 	QStringList extraInfo;
 };
 

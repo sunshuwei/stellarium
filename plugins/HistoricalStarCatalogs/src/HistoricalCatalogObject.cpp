@@ -34,7 +34,8 @@ HistoricalCatalogObject::HistoricalCatalogObject(const QString& name_,
                                                  float size_,
                                                  bool showName_,
                                                  bool searchable_,
-                                                 const QStringList& extraInfo_)
+                                                 const QStringList& extraInfo_,
+                                                 bool manual_)
 	: name(name_)
 	, catalogId(catalogId_)
 	, XYZ(coordJ2000)
@@ -43,6 +44,7 @@ HistoricalCatalogObject::HistoricalCatalogObject(const QString& name_,
 	, size(size_)
 	, showName(showName_)
 	, searchable(searchable_)
+	, manual(manual_)
 	, extraInfo(extraInfo_)
 {
 	XYZ.normalize();
@@ -50,7 +52,7 @@ HistoricalCatalogObject::HistoricalCatalogObject(const QString& name_,
 
 QString HistoricalCatalogObject::getObjectType(void) const
 {
-	return N_("historical star catalogue entry");
+	return manual ? N_("manual marker") : N_("historical star catalogue entry");
 }
 
 QString HistoricalCatalogObject::getObjectTypeI18n(void) const

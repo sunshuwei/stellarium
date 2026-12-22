@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/HistoricalStarCatalogs">
+        <file>btHistoricalStarCatalogs-on.svg</file>
+        <file>btHistoricalStarCatalogs-off.svg</file>
+    </qresource>
+</RCC>

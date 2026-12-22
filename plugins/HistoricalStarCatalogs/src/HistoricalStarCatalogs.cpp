@@ -51,13 +51,38 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QKeyEvent>
 #include <QMap>
+#include <QMouseEvent>
+#include <QPainter>
 #include <QPixmap>
+#include <QSvgRenderer>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QValidator>
 
 #include <cmath>
+
+namespace
+{
+
+//! Render one of the plug-in's own SVG button icons (resources/) at the
+//! size the bottom button bar uses.  Rendering explicitly avoids relying
+//! on the qsvg image-format plug-in being present.
+QPixmap pluginButtonIcon(const QString& resourcePath)
+{
+	QSvgRenderer renderer(resourcePath);
+	QPixmap pixmap(32, 32);
+	pixmap.fill(Qt::transparent);
+	if (renderer.isValid())
+	{
+		QPainter painter(&pixmap);
+		renderer.render(&painter);
+	}
+	return pixmap;
+}
+
+} // anonymous namespace
 
 StelModule* HistoricalStarCatalogsStelPluginInterface::getStelModule() const
 {
@@ -130,8 +155,8 @@ void HistoricalStarCatalogs::init()
 		if (gui != Q_NULLPTR)
 		{
 			toolbarButton = new StelButton(Q_NULLPTR,
-			                               QPixmap(":/graphicGui/btConstellationLabels-on.png"),
-			                               QPixmap(":/graphicGui/btConstellationLabels-off.png"),
+			                               pluginButtonIcon(QStringLiteral(":/HistoricalStarCatalogs/btHistoricalStarCatalogs-on.svg")),
+			                               pluginButtonIcon(QStringLiteral(":/HistoricalStarCatalogs/btHistoricalStarCatalogs-off.svg")),
 			                               QPixmap(":/graphicGui/miscGlow32x32.png"),
 			                               "actionShow_HistoricalStarCatalogs_dialog",
 			                               false);
@@ -149,6 +174,9 @@ void HistoricalStarCatalogs::init()
 void HistoricalStarCatalogs::deinit()
 {
 	objects.clear();
+	manualObjects.clear();
+	manualSpecs.clear();
+	pickMode = false;
 	texPointer.clear();
 }
 
@@ -187,7 +215,70 @@ double HistoricalStarCatalogs::getCallOrder(StelModuleActionName actionName) con
 {
 	if (actionName == StelModule::ActionDraw)
 		return StelApp::getInstance().getModuleMgr().getModule("LandscapeMgr")->getCallOrder(actionName) + 10.;
+	// In pick mode, intercept clicks/keys before selection and movement
+	// (same convention as AngleMeasure / SkyCultureMaker).
+	if (actionName == StelModule::ActionHandleMouseClicks)
+		return -11;
+	if (actionName == StelModule::ActionHandleKeys)
+		return 4; // StelMovementMgr uses 5
 	return 0;
+}
+
+void HistoricalStarCatalogs::setPickMode(bool active)
+{
+	if (pickMode == active)
+		return;
+	pickMode = active;
+	emit pickModeChanged(pickMode);
+	emit markersChanged(pickMode
+		? QStringLiteral("点选模式：在天空中点击添加标识，右键或 Esc 取消。")
+		: QStringLiteral("已退出点选模式。"));
+}
+
+void HistoricalStarCatalogs::handleMouseClicks(QMouseEvent* event)
+{
+	if (!pickMode)
+	{
+		event->setAccepted(false);
+		return;
+	}
+	if (event->type() == QEvent::MouseButtonPress && event->button() == Qt::RightButton)
+	{
+		setPickMode(false);
+		event->setAccepted(true);
+		return;
+	}
+	if (event->type() == QEvent::MouseButtonPress && event->button() == Qt::LeftButton)
+	{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+		const qreal x = event->position().x(), y = event->position().y();
+#else
+		const qreal x = event->x(), y = event->y();
+#endif
+		Vec3d pos;
+		const StelProjectorP prj = StelApp::getInstance().getCore()->getProjection(StelCore::FrameJ2000);
+		if (prj->unProject(x, y, pos))
+		{
+			pos.normalize();
+			setPickMode(false);
+			emit skyPositionPicked(pos);
+		}
+		event->setAccepted(true);
+		return;
+	}
+	// Swallow the matching release so the click does not also select an
+	// object or start a drag.
+	if (event->type() == QEvent::MouseButtonRelease)
+		event->setAccepted(true);
+}
+
+void HistoricalStarCatalogs::handleKeys(QKeyEvent* event)
+{
+	if (pickMode && event->type() == QEvent::KeyPress && event->key() == Qt::Key_Escape)
+	{
+		setPickMode(false);
+		event->setAccepted(true);
+	}
 }
 
 void HistoricalStarCatalogs::draw(StelCore* core)
@@ -290,11 +381,39 @@ QVector<QPair<QString,StelObjectP>> HistoricalStarCatalogs::listAllObjects(bool 
 	return result;
 }
 
+int HistoricalStarCatalogs::catalogMarkerCount() const
+{
+	return objects.size() - manualObjects.size();
+}
+
 void HistoricalStarCatalogs::clearMarkers()
 {
-	const int count = objects.size();
-	objects.clear();
-	emit markersChanged(q_("Cleared %1 catalogue markers.").arg(count));
+	// Only catalogue markers: manual markers have their own clear
+	// button, so clearing a catalogue never deletes hand-made work.
+	int count = 0;
+	for (int i = objects.size() - 1; i >= 0; --i)
+	{
+		if (!manualObjects.contains(objects.at(i)))
+		{
+			objects.removeAt(i);
+			++count;
+		}
+	}
+	emit markersChanged(q_("Cleared %1 catalogue markers. %2 manual markers kept.")
+	                    .arg(count).arg(manualObjects.size()));
+}
+
+void HistoricalStarCatalogs::clearManualMarkers()
+{
+	const int count = manualObjects.size();
+	for (const auto& obj : std::as_const(manualObjects))
+	{
+		objects.removeAll(obj);
+		manualSpecs.remove(obj.data());
+	}
+	manualObjects.clear();
+	emit manualMarkersChanged();
+	emit markersChanged(q_("Cleared %1 manual markers.").arg(count));
 }
 
 void HistoricalStarCatalogs::setFallbackCoordinateSystem(const QString& key)
@@ -714,6 +833,283 @@ QStringList extraInfoLines(const QJsonObject& starObj)
 
 } // anonymous namespace
 
+QStringList HistoricalStarCatalogs::mansionNames()
+{
+	return {QStringLiteral("角"), QStringLiteral("亢"), QStringLiteral("氐"), QStringLiteral("房"),
+	        QStringLiteral("心"), QStringLiteral("尾"), QStringLiteral("箕"), QStringLiteral("斗"),
+	        QStringLiteral("牛"), QStringLiteral("女"), QStringLiteral("虚"), QStringLiteral("危"),
+	        QStringLiteral("室"), QStringLiteral("壁"), QStringLiteral("奎"), QStringLiteral("娄"),
+	        QStringLiteral("胃"), QStringLiteral("昴"), QStringLiteral("毕"), QStringLiteral("觜"),
+	        QStringLiteral("参"), QStringLiteral("井"), QStringLiteral("鬼"), QStringLiteral("柳"),
+	        QStringLiteral("星"), QStringLiteral("张"), QStringLiteral("翼"), QStringLiteral("轸")};
+}
+
+namespace
+{
+
+//! Temporarily move the simulation time to a catalogue epoch so the
+//! existing of-date conversion paths (convertToJ2000, defining-star
+//! positions) evaluate at that epoch, exactly as loadCatalogFile()
+//! does for "use_epoch" catalogues.  Restores the original time.
+struct EpochGuard
+{
+	StelCore* core;
+	double savedJD;
+	bool active;
+	EpochGuard(StelCore* core_, bool useEpoch, double epochYear)
+		: core(core_), savedJD(core_->getJD()), active(useEpoch)
+	{
+		if (active)
+		{
+			core->setJD(loadEpoch(QStringLiteral("J%1").arg(epochYear, 0, 'f', 4)));
+			core->update(0);
+		}
+	}
+	~EpochGuard()
+	{
+		if (active)
+		{
+			core->setJD(savedJD);
+			core->update(0);
+		}
+	}
+};
+
+bool failWith(QString* error, const QString& message)
+{
+	if (error)
+		*error = message;
+	return false;
+}
+
+} // anonymous namespace
+
+bool HistoricalStarCatalogs::addManualMarkerInternal(const ManualMarkerSpec& spec,
+                                                     const Vec3d& posJ2000, QString* error)
+{
+	if (spec.name.trimmed().isEmpty())
+		return failWith(error, QStringLiteral("请先填写星名。"));
+
+	// Reuse the catalogue style resolution (icon/size/colour rules).
+	QJsonObject styleObj;
+	styleObj["name"] = spec.name;
+	styleObj["icon"] = spec.icon;
+	styleObj["size"] = spec.size;
+	styleObj["color"] = spec.color;
+	CatalogDefaults defaults;
+	QString icon;
+	Vec3f color;
+	const float fSize = resolveMarkerStyle(styleObj, defaults, icon, color);
+
+	QStringList info;
+	info.append(QStringLiteral("手工标识"));
+	if (spec.coordinateSystem == QStringLiteral("equatorial_cn"))
+		info.append(QStringLiteral("宿: %1，入宿度 %2，去极度 %3")
+		            .arg(spec.mansion, spec.x, spec.y));
+	if (spec.useEpoch)
+		info.append(QStringLiteral("坐标历元: %1 年").arg(spec.epochYear, 0, 'f', 1));
+	if (!spec.note.trimmed().isEmpty())
+		info.append(spec.note.trimmed());
+
+	HistoricalCatalogObjectP obj(new HistoricalCatalogObject(
+		spec.name.trimmed(), QStringLiteral("手工标识"), posJ2000, icon, color, fSize,
+		spec.showName, true, info, true));
+	objects.append(obj);
+	manualObjects.append(obj);
+	ManualMarkerSpec stored = spec;
+	stored.name = spec.name.trimmed();
+	manualSpecs.insert(obj.data(), stored);
+	emit manualMarkersChanged();
+	emit StelApp::getInstance().getCore()->updateSearchLists();
+	emit markersChanged(q_("Added manual marker %1 (%2 manual markers in total).")
+	                    .arg(stored.name).arg(manualObjects.size()));
+	return true;
+}
+
+bool HistoricalStarCatalogs::addManualMarker(const ManualMarkerSpec& spec, QString* error)
+{
+	StelCore* core = StelApp::getInstance().getCore();
+	Vec3d pos;
+
+	if (spec.coordinateSystem == QStringLiteral("equatorial_cn"))
+	{
+		bool okX = false, okY = false;
+		const double x = spec.x.trimmed().toDouble(&okX);
+		const double y = spec.y.trimmed().toDouble(&okY);
+		if (!okX || !okY)
+			return failWith(error, QStringLiteral("入宿度/去极度必须是数字。"));
+		const double degreesPerCircle = 365.25;
+		if (x < 0 || x > degreesPerCircle || y < 0 || y > degreesPerCircle / 2)
+			return failWith(error, QStringLiteral("入宿度应在 0–365.25、去极度应在 0–182.625 之间。"));
+		const QMap<QString, int> mansions = defaultMansions();
+		if (!mansions.contains(spec.mansion))
+			return failWith(error, QStringLiteral("请选择二十八宿之一。"));
+
+		EpochGuard guard(core, spec.useEpoch, spec.epochYear);
+		StarMgr* starMgr = GETSTELMODULE(StarMgr);
+		const StelObjectP definingStar = starMgr->searchHP(mansions.value(spec.mansion));
+		if (!definingStar)
+			return failWith(error, QStringLiteral("找不到 %1 宿距星。").arg(spec.mansion));
+		double ra, dec;
+		StelUtils::rectToSphe(&ra, &dec, definingStar->getEquinoxEquatorialPosAuto(core));
+		const double lon = ra + x * 2.0 * M_PI / degreesPerCircle;
+		const double lat = (90.0 - (y * 360.0 / degreesPerCircle)) * M_PI / 180.0;
+		pos = convertToJ2000(lon, lat, QStringLiteral("equatorial"), fallbackCoordSystem);
+	}
+	else
+	{
+		QValidator::State state;
+		const double x = stringToDouble(spec.x.trimmed(), &state);
+		if (state != QValidator::Acceptable)
+			return failWith(error, QStringLiteral("第一个坐标格式不正确（可用 12h34m56s、123.45° 等）。"));
+		const double y = stringToDouble(spec.y.trimmed(), &state);
+		if (state != QValidator::Acceptable)
+			return failWith(error, QStringLiteral("第二个坐标格式不正确（可用 +12°34'56\"、-12.5° 等）。"));
+		EpochGuard guard(core, spec.useEpoch, spec.epochYear);
+		pos = convertToJ2000(x, y, spec.coordinateSystem, fallbackCoordSystem);
+	}
+	return addManualMarkerInternal(spec, pos, error);
+}
+
+bool HistoricalStarCatalogs::addManualMarkerAtJ2000(const ManualMarkerSpec& specIn,
+                                                    const Vec3d& posJ2000, QString* error)
+{
+	// Record the picked position as J2000 equatorial degrees, so the
+	// saved JSON reloads at exactly the same place.
+	double ra, dec;
+	StelUtils::rectToSphe(&ra, &dec, posJ2000);
+	double raDeg = ra * 180.0 / M_PI;
+	if (raDeg < 0)
+		raDeg += 360.0;
+	ManualMarkerSpec spec = specIn;
+	spec.coordinateSystem = QStringLiteral("equatorialJ2000");
+	spec.x = QStringLiteral("%1°").arg(raDeg, 0, 'f', 6);
+	spec.y = QStringLiteral("%1°").arg(dec * 180.0 / M_PI, 0, 'f', 6);
+	spec.mansion.clear();
+	spec.useEpoch = false;
+	return addManualMarkerInternal(spec, posJ2000, error);
+}
+
+QStringList HistoricalStarCatalogs::manualMarkerDescriptions() const
+{
+	QStringList result;
+	for (const auto& obj : manualObjects)
+	{
+		const ManualMarkerSpec spec = manualSpecs.value(obj.data());
+		QString coord;
+		if (spec.coordinateSystem == QStringLiteral("equatorial_cn"))
+			coord = QStringLiteral("%1宿 入宿 %2° 去极 %3°").arg(spec.mansion, spec.x, spec.y);
+		else
+			coord = QStringLiteral("%1, %2").arg(spec.x, spec.y);
+		if (spec.useEpoch)
+			coord += QStringLiteral("（%1 年）").arg(spec.epochYear, 0, 'f', 1);
+		result.append(QStringLiteral("%1 — %2 [%3]").arg(spec.name, coord, spec.icon));
+	}
+	return result;
+}
+
+bool HistoricalStarCatalogs::removeManualMarker(int index)
+{
+	if (index < 0 || index >= manualObjects.size())
+		return false;
+	const HistoricalCatalogObjectP obj = manualObjects.at(index);
+	const QString name = obj->getEnglishName();
+	manualObjects.removeAt(index);
+	objects.removeAll(obj);
+	manualSpecs.remove(obj.data());
+	emit manualMarkersChanged();
+	emit StelApp::getInstance().getCore()->updateSearchLists();
+	emit markersChanged(q_("Removed manual marker %1.").arg(name));
+	return true;
+}
+
+bool HistoricalStarCatalogs::removeSelectedManualMarker()
+{
+	StelObjectMgr* sObjMgr = GETSTELMODULE(StelObjectMgr);
+	const QList<StelObjectP> selected =
+		sObjMgr->getSelectedObject(HistoricalCatalogObject::HISTORICALCATALOGOBJECT_TYPE);
+	for (const StelObjectP& sel : selected)
+	{
+		for (int i = 0; i < manualObjects.size(); ++i)
+		{
+			if (manualObjects.at(i).data() == sel.data())
+				return removeManualMarker(i);
+		}
+	}
+	return false;
+}
+
+bool HistoricalStarCatalogs::saveManualMarkers(const QString& filePath, QString* error) const
+{
+	if (manualObjects.isEmpty())
+		return failWith(error, QStringLiteral("还没有手工标识可保存。"));
+
+	// One catalogue object per (coordinate system, epoch) group, in the
+	// same format loadCatalogFile() reads.  Epoch-dependent groups carry
+	// use_epoch so reloading converts at the recorded year and the
+	// markers land at the same J2000 positions.
+	QMap<QString, QJsonObject> groups;
+	QMap<QString, QJsonArray> groupData;
+	for (const auto& obj : manualObjects)
+	{
+		const ManualMarkerSpec spec = manualSpecs.value(obj.data());
+		const QString key = spec.coordinateSystem + QLatin1Char('|')
+			+ (spec.useEpoch ? QString::number(spec.epochYear, 'f', 4) : QStringLiteral("now"));
+		if (!groups.contains(key))
+		{
+			QJsonObject catalog;
+			catalog["id"] = QStringLiteral("手工标识");
+			catalog["coordinate_system"] = spec.coordinateSystem;
+			catalog["update_search_lists"] = true;
+			catalog["show_names"] = true;
+			if (spec.useEpoch)
+			{
+				catalog["epoch"] = QStringLiteral("J%1").arg(spec.epochYear, 0, 'f', 4);
+				catalog["use_epoch"] = true;
+			}
+			groups.insert(key, catalog);
+			groupData.insert(key, QJsonArray());
+		}
+		QJsonObject entry;
+		entry["name"] = spec.name;
+		if (spec.coordinateSystem == QStringLiteral("equatorial_cn"))
+		{
+			entry["mansion"] = spec.mansion;
+			entry["x"] = spec.x.trimmed().toDouble();
+			entry["y"] = spec.y.trimmed().toDouble();
+		}
+		else
+		{
+			entry["x"] = spec.x;
+			entry["y"] = spec.y;
+		}
+		entry["icon"] = spec.icon;
+		entry["size"] = spec.size;
+		entry["color"] = spec.color;
+		entry["show_names"] = spec.showName;
+		if (!spec.note.trimmed().isEmpty())
+			entry["note"] = spec.note.trimmed();
+		QJsonArray data = groupData.value(key);
+		data.append(entry);
+		groupData.insert(key, data);
+	}
+
+	QJsonArray root;
+	for (auto it = groups.constBegin(); it != groups.constEnd(); ++it)
+	{
+		QJsonObject catalog = it.value();
+		catalog["data"] = groupData.value(it.key());
+		root.append(catalog);
+	}
+
+	QFile file(filePath);
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+		return failWith(error, q_("Failed to write %1").arg(filePath));
+	file.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
+	file.close();
+	return true;
+}
+
 int HistoricalStarCatalogs::loadCatalogFile(const QString& filePath)
 {
 	QFile jsonFile(filePath);
@@ -843,9 +1239,45 @@ int HistoricalStarCatalogs::loadCatalogFile(const QString& filePath)
 			QString icon;
 			Vec3f color;
 			const float fSize = resolveMarkerStyle(starObj, defaults, icon, color);
-			objects.append(HistoricalCatalogObjectP(new HistoricalCatalogObject(
+			const bool showName = starObj.value("show_names").toBool(defaults.showNames);
+			// Files saved from the manual-marker tab carry the id
+			// 手工标识; restore those entries as manual markers so they
+			// can be deleted individually and saved again.
+			const bool manual = (defaults.catalogId == QStringLiteral("手工标识"));
+			HistoricalCatalogObjectP obj(new HistoricalCatalogObject(
 				name, defaults.catalogId, pos, icon, color, fSize,
-				defaults.showNames, defaults.updateSearchLists, extraInfoLines(starObj))));
+				showName, manual || defaults.updateSearchLists,
+				extraInfoLines(starObj), manual));
+			objects.append(obj);
+			if (manual)
+			{
+				ManualMarkerSpec spec;
+				spec.name = name;
+				spec.coordinateSystem = defaults.coordinateSystem;
+				spec.mansion = starObj.value("mansion").toString();
+				spec.x = starObj.value("x").isString()
+					? starObj.value("x").toString()
+					: QString::number(starObj.value("x").toDouble(), 'f', 6);
+				spec.y = starObj.value("y").isString()
+					? starObj.value("y").toString()
+					: QString::number(starObj.value("y").toDouble(), 'f', 6);
+				spec.useEpoch = catalogObj.value("use_epoch").toBool(false);
+				QString epochText = catalogObj.value("epoch").toString();
+				if (epochText.startsWith(QLatin1Char('J')) || epochText.startsWith(QLatin1Char('B')))
+					epochText = epochText.mid(1);
+				bool epochOk = false;
+				const double epochYear = epochText.toDouble(&epochOk);
+				if (epochOk)
+					spec.epochYear = epochYear;
+				spec.icon = icon;
+				spec.color = starObj.value("color").toString(
+					catalogObj.value("default_color").toString(QStringLiteral("19ff19")));
+				spec.size = starObj.value("size").toInt(defaults.defaultSize);
+				spec.showName = showName;
+				spec.note = starObj.value("note").toString();
+				manualObjects.append(obj);
+				manualSpecs.insert(obj.data(), spec);
+			}
 			++added;
 			if (defaults.updateSearchLists)
 				searchListsChanged = true;
@@ -1053,8 +1485,9 @@ int HistoricalStarCatalogs::loadCatalogFile(const QString& filePath)
 	}
 
 	if (searchListsChanged)
-		emit core->updateSearchLists();
+		emit StelApp::getInstance().getCore()->updateSearchLists();
 
+	emit manualMarkersChanged();
 	emit markersChanged(q_("Loaded %1: %2 markers added, %3 entries skipped, %4 markers in total.")
 	                    .arg(QFileInfo(filePath).fileName()).arg(added).arg(skipped).arg(objects.size()));
 	return added;

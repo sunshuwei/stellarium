@@ -20,18 +20,28 @@
 #ifndef HISTORICALSTARCATALOGSDIALOG_HPP
 #define HISTORICALSTARCATALOGSDIALOG_HPP
 
+#include "HistoricalStarCatalogs.hpp"
 #include "StelDialog.hpp"
 
+#include <QColor>
+
+class QCheckBox;
 class QComboBox;
+class QDoubleSpinBox;
 class QLabel;
 class QLineEdit;
 class QListView;
+class QListWidget;
+class QPushButton;
+class QSpinBox;
 class QStringListModel;
-class HistoricalStarCatalogs;
+class QWidget;
 
-//! Main window of the Historical Star Catalogs plug-in: catalogue list,
-//! batch loading and import of arbitrary coordinate JSON files.  This is
-//! the former star-catalogue tab of the search dialog, as a plug-in dialog.
+//! Main window of the Historical Star Catalogs plug-in, laid out like the
+//! bundled plug-ins' dialogs (title bar + tab widget):
+//! - 星表: catalogue list, batch loading, import of coordinate JSON;
+//! - 手工标识: add/delete single manual markers, save them as JSON;
+//! - 关于: about page.
 class HistoricalStarCatalogsDialog : public StelDialog
 {
 	Q_OBJECT
@@ -51,17 +61,57 @@ private slots:
 	void loadSelected(bool clearFirst);
 	void importCoordinateFile();
 	void browseCoordinateFile();
+	void openCatalogDirectory();
 	void openCatalogFile(const QModelIndex& index);
+	void openSelectedCatalogFile();
 	void setStatus(const QString& status);
 
+	void updateCoordinateLabels();
+	void chooseColor();
+	void addManualMarker();
+	void togglePickMode(bool active);
+	void onSkyPositionPicked(const Vec3d& posJ2000);
+	void refreshManualList();
+	void deleteSelectedManualMarker();
+	void deleteSkySelectedManualMarker();
+	void saveManualMarkers();
+
 private:
+	QWidget* createCatalogTab();
+	QWidget* createManualTab();
+	QWidget* createAboutTab();
+	ManualMarkerSpec manualSpecFromForm() const;
+	void updateColorButton();
+
 	HistoricalStarCatalogs* plugin;
+
+	// Catalogue tab
 	QStringListModel* catalogModel;
 	QListView* catalogListView;
 	QLineEdit* coordinateFileEdit;
 	QComboBox* fallbackSystemCombo;
-	QLabel* statusLabel;
 	QLabel* directoryLabel;
+
+	// Manual marker tab
+	QLineEdit* manualNameEdit;
+	QComboBox* manualSystemCombo;
+	QLabel* manualXLabel;
+	QLabel* manualYLabel;
+	QLineEdit* manualXEdit;
+	QLineEdit* manualYEdit;
+	QComboBox* manualMansionCombo;
+	QCheckBox* manualUseEpochCheck;
+	QDoubleSpinBox* manualEpochSpin;
+	QComboBox* manualIconCombo;
+	QPushButton* manualColorButton;
+	QColor manualColor;
+	QSpinBox* manualSizeSpin;
+	QCheckBox* manualShowNameCheck;
+	QLineEdit* manualNoteEdit;
+	QPushButton* pickButton;
+	QListWidget* manualListWidget;
+
+	QLabel* statusLabel;
 };
 
 #endif // HISTORICALSTARCATALOGSDIALOG_HPP

@@ -25,7 +25,9 @@
 #include "StelTextureTypes.hpp"
 #include "VecMath.hpp"
 
+#include <QJsonObject>
 #include <QList>
+#include <QMap>
 #include <QSharedPointer>
 #include <QString>
 #include <QStringList>
@@ -35,6 +37,26 @@ class StelButton;
 class HistoricalStarCatalogsDialog;
 
 typedef QSharedPointer<HistoricalCatalogObject> HistoricalCatalogObjectP;
+
+//! Description of one manually added marker (手工标识), as entered in the
+//! dialog.  The same fields are written to / read from the JSON files the
+//! plug-in saves, so a saved file reloads through loadCatalogFile().
+struct ManualMarkerSpec
+{
+	QString name;              //!< ancient / folk star name, shown verbatim
+	//! equatorialJ2000, equatorial, eclipticJ2000, ecliptic or equatorial_cn
+	QString coordinateSystem = QStringLiteral("equatorialJ2000");
+	QString x;                 //!< RA / ecliptic longitude / 入宿度
+	QString y;                 //!< Dec / ecliptic latitude / 去极度
+	QString mansion;           //!< 二十八宿, only for equatorial_cn
+	double epochYear = 2000.0; //!< year the coordinates refer to
+	bool useEpoch = false;     //!< convert at epochYear instead of current time
+	QString icon = QStringLiteral("cross"); //!< cross, circle or dot
+	QString color = QStringLiteral("19ff19"); //!< rrggbb
+	int size = 4;              //!< 0-7, larger means a smaller marker
+	bool showName = true;
+	QString note;
+};
 
 //! @class HistoricalStarCatalogs
 //! Historical star catalogues and coordinate visualisation.
@@ -61,6 +83,8 @@ public:
 	void deinit() override;
 	void draw(StelCore* core) override;
 	double getCallOrder(StelModuleActionName actionName) const override;
+	void handleMouseClicks(class QMouseEvent* event) override;
+	void handleKeys(class QKeyEvent* event) override;
 	bool configureGui(bool show=true) override;
 
 	///////////////////////////////////////////////////////////////////////////
@@ -93,7 +117,30 @@ public:
 	int loadCatalogFile(const QString& filePath);
 
 	int markerCount() const { return objects.size(); }
+	int catalogMarkerCount() const;
+	int manualMarkerCount() const { return manualObjects.size(); }
 	bool isDialogVisible() const;
+
+	//! Names of the twenty-eight lunar mansions, in order.
+	static QStringList mansionNames();
+
+	//! Add one manually entered marker.  On failure returns false and
+	//! sets @p error to a user-visible explanation.
+	bool addManualMarker(const ManualMarkerSpec& spec, QString* error = Q_NULLPTR);
+	//! Add a manual marker at a J2000 position picked in the sky.
+	bool addManualMarkerAtJ2000(const ManualMarkerSpec& spec, const Vec3d& posJ2000,
+	                            QString* error = Q_NULLPTR);
+	//! Display lines for the manual markers, in insertion order.
+	QStringList manualMarkerDescriptions() const;
+	//! Remove the manual marker at @p index (insertion order).
+	bool removeManualMarker(int index);
+	//! Remove the currently selected object if it is a manual marker.
+	bool removeSelectedManualMarker();
+	//! Save all manual markers as a catalogue JSON file that
+	//! loadCatalogFile() can read back.
+	bool saveManualMarkers(const QString& filePath, QString* error = Q_NULLPTR) const;
+
+	bool isPickMode() const { return pickMode; }
 
 	//! Coordinate system used for catalogues that do not name one
 	//! (keys as in the search dialog: equatorialJ2000, equatorial,
@@ -104,15 +151,28 @@ signals:
 	void dialogVisibleChanged(bool visible);
 	//! Emitted after markers were added or removed, with a status text.
 	void markersChanged(const QString& status);
+	//! Emitted after the manual marker list changed.
+	void manualMarkersChanged();
+	void pickModeChanged(bool active);
+	//! A sky position (J2000) was clicked in pick mode.
+	void skyPositionPicked(const Vec3d& posJ2000);
 
 public slots:
 	void setDialogVisible(bool visible);
-	//! Remove all plotted catalogue markers.
+	//! Remove plotted catalogue markers (manual markers are kept).
 	void clearMarkers();
+	//! Remove all manual markers (catalogue markers are kept).
+	void clearManualMarkers();
 	void setFallbackCoordinateSystem(const QString& key);
+	//! Enter/leave click-to-add mode.  In pick mode the next left click
+	//! in the sky emits skyPositionPicked(); right click or Esc cancels.
+	void setPickMode(bool active);
 
 private:
 	QList<HistoricalCatalogObjectP> objects;
+	QList<HistoricalCatalogObjectP> manualObjects;
+	QMap<HistoricalCatalogObject*, ManualMarkerSpec> manualSpecs;
+	bool pickMode = false;
 	StelTextureSP texPointer;
 	int fontSize;
 	QString fallbackCoordSystem;
@@ -124,6 +184,8 @@ private:
 #endif
 
 	void drawPointer(StelCore* core, class StelPainter& painter);
+	bool addManualMarkerInternal(const ManualMarkerSpec& spec, const Vec3d& posJ2000,
+	                             QString* error);
 };
 
 #include <QObject>

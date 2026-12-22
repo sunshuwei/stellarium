@@ -20,14 +20,22 @@ LIST(APPEND HistoricalStarCatalogs_SRCS
 )
 ENDIF (STELLARIUM_GUI_MODE STREQUAL "Standard")
 
+SET(HistoricalStarCatalogs_RES ../resources/HistoricalStarCatalogs.qrc)
+IF (${QT_VERSION_MAJOR} EQUAL "5")
+     QT5_ADD_RESOURCES(HistoricalStarCatalogs_RES_CXX ${HistoricalStarCatalogs_RES})
+ELSE()
+     QT_ADD_RESOURCES(HistoricalStarCatalogs_RES_CXX ${HistoricalStarCatalogs_RES})
+ENDIF()
+
 SET(HistoricalStarCatalogs_Qt_Libraries
      Qt${QT_VERSION_MAJOR}::Core
      Qt${QT_VERSION_MAJOR}::Gui
      Qt${QT_VERSION_MAJOR}::Widgets
      Qt${QT_VERSION_MAJOR}::OpenGL
+     Qt${QT_VERSION_MAJOR}::Svg
 )
 
-ADD_LIBRARY(HistoricalStarCatalogs-static STATIC ${HistoricalStarCatalogs_SRCS})
+ADD_LIBRARY(HistoricalStarCatalogs-static STATIC ${HistoricalStarCatalogs_SRCS} ${HistoricalStarCatalogs_RES_CXX})
 SET_TARGET_PROPERTIES(HistoricalStarCatalogs-static PROPERTIES OUTPUT_NAME "HistoricalStarCatalogs")
 TARGET_LINK_LIBRARIES(HistoricalStarCatalogs-static ${StelMain} ${HistoricalStarCatalogs_Qt_Libraries})
 SET_TARGET_PROPERTIES(HistoricalStarCatalogs-static PROPERTIES COMPILE_FLAGS "-DQT_STATICPLUGIN")
