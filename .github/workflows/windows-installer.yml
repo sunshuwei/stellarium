@@ -1,0 +1,105 @@
+name: "Windows installer (x64)"
+
+# Build a Windows x64 Inno Setup installer (.exe) for the
+# historical-star-catalogs-plugin branch (master + HistoricalStarCatalogs
+# plug-in) and upload it as an artifact.
+# Runs when this workflow file changes on that branch, or manually
+# from the Actions tab (workflow_dispatch).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [historical-star-catalogs-plugin]
+    paths:
+      - ".github/workflows/windows-installer.yml"
+
+permissions:
+  contents: read
+
+env:
+  parallel_processes: 4
+
+jobs:
+  windows-installer:
+    name: "Windows installer (x86_64; qt6)"
+    runs-on: windows-latest
+    timeout-minutes: 180
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@bcb88e3bed2e992f5f9e24c0f9e364a231d278eb # v4.4.0
+      with:
+        aqtversion: '==3.3.*'
+        version: '6.8.3'
+        host: 'windows'
+        target: 'desktop'
+        cache: true
+        arch: 'win64_msvc2022_64'
+        modules: 'qtcharts qtimageformats qtlocation qtmultimedia qtpositioning qtscxml qtsensors qtserialbus qtserialport qtvirtualkeyboard qtwebchannel qtwebengine qtwebsockets qtwebview debug_info qt5compat qtquicktimeline qtshadertools qtspeech'
+
+    - name: Install Inno Setup
+      shell: pwsh
+      run: |
+        $iscc = @(
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+          "C:\Program Files\Inno Setup 6\ISCC.exe"
+        ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if (-not $iscc) {
+          choco install innosetup -y --no-progress
+        }
+        $iscc = @(
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+          "C:\Program Files\Inno Setup 6\ISCC.exe"
+        ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if (-not $iscc) { throw "Inno Setup compiler (ISCC.exe) not found" }
+        Write-Host "Using Inno Setup compiler: $iscc"
+
+    - name: Configure CMake
+      env:
+        CMAKE_PREFIX_PATH: ${{env.QT_ROOT_DIR}}
+      run: |
+        cmake -B build -S "${{ github.workspace }}" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSTELLARIUM_RELEASE_BUILD=Off -DENABLE_TESTING=Off -DCMAKE_INSTALL_PREFIX="${{ github.workspace }}/stellarium-bin" -DSCM_SHOULD_ENABLE_CONVERTER=OFF -G "Visual Studio 18 2026" -A x64
+
+    - name: Build and install
+      run: |
+        cmake --build build --config RelWithDebInfo -j ${{env.parallel_processes}} --target install
+
+    # The HistoricalStarCatalogs plug-in data is installed by CMake to
+    # share/stellarium/modules/HistoricalStarCatalogs/starcatalog, and the
+    # Inno Setup script copies share/stellarium/* recursively into the app
+    # directory, so no manual copy step is needed. Verify it is really
+    # there before packaging, so a missing data install fails loudly here
+    # instead of shipping an installer without catalogues.
+    - name: Verify HistoricalStarCatalogs data in install tree
+      shell: pwsh
+      run: |
+        $catalog = "${{ github.workspace }}\stellarium-bin\share\stellarium\modules\HistoricalStarCatalogs\starcatalog"
+        if (-not (Test-Path "$catalog\_catalog_list.json")) {
+          throw "HistoricalStarCatalogs data not found in install tree: $catalog"
+        }
+        $files = Get-ChildItem -Recurse -File $catalog
+        Write-Host "HistoricalStarCatalogs data files in install tree: $($files.Count)"
+        $files | Select-Object -First 5 -ExpandProperty Name
+
+    - name: Build installer
+      run: |
+        cmake --build build --config RelWithDebInfo --target stellarium-installer
+
+    - name: List installer
+      shell: pwsh
+      run: |
+        Get-ChildItem "${{ github.workspace }}\installers" -Filter *.exe |
+          ForEach-Object { Write-Host "$($_.Name)  $([math]::Round($_.Length/1MB,1)) MB" }
+
+    - name: Upload installer
+      uses: actions/upload-artifact@v4
+      with:
+        name: stellarium-historical-plugin-windows-x64-installer
+        path: installers/*.exe
+        if-no-files-found: error
+        retention-days: 30
