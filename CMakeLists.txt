@@ -582,6 +582,7 @@ ENDMACRO()
 ADD_PLUGIN(HelloStelModule 0)
 ADD_PLUGIN(SimpleDrawLine 0)
 #### work plugins ####
+ADD_PLUGIN(HistoricalStarCatalogs 1)
 ADD_PLUGIN(AngleMeasure 1)
 ADD_PLUGIN(ArchaeoLines 1)
 ADD_PLUGIN(Calendars 1)
