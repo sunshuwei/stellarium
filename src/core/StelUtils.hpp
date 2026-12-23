@@ -552,6 +552,10 @@ namespace StelUtils
 	//! Also handles negative and distant years.
 	QString julianDayToISO8601String(const double jd, bool addMS = false);
 
+	//! Format the given Julian Day in (UTC) EXIF date string (for screenshots).
+	//! Also handles negative and distant years.
+	QString julianDayToExifString(const double jd);
+
 	//! Return the Julian Date matching the ISO8601 date string.
 	//! Also handles negative and distant years.
 	double getJulianDayFromISO8601String(const QString& iso8601Date, bool* ok);
@@ -1223,6 +1227,15 @@ namespace StelUtils
 	QString substituteGreek(const QString& keyString);
 	//! Returns the Greek unicode character for the specified letter string (i.e. "alpha", "beta", ...)
 	QString getGreekLetterByName(const QString& potentialGreekLetterName);
+	//! Returns the Greek unicode character for a Latin or abbreviated Bayer letter name
+	//! (i.e. "alpha", "alf", "alf1" -> "α", "α1").
+	QString getGreekCharByName(const QString& potentialLatinLetterName);
+	//! Replaces the leading Latin or abbreviated Bayer letter token with the actual
+	//! Greek character (e.g. "alf Lup" -> "α Lup").
+	QString substituteGreekReverse(const QString& keyString);
+	//! Removes zero padding from the leading designation index (e.g. "alf01 And" -> "alf1 And",
+	//! "b04 Hya" -> "b4 Hya"), so that zero-padded catalog spellings can be matched.
+	QString unpadDesignationIndex(const QString& keyString);
 
 	//! @brief Computes the area of intersection of two circles with given parameters
 	//!

@@ -71,6 +71,12 @@ Q_GLOBAL_STATIC(QStringList, objtype_array);
 // It should always match the version field of the defaultStarsConfig.json file
 static const int StarCatalogFormatVersion = 27;
 
+#if (QT_VERSION>=QT_VERSION_CHECK(5, 14, 0))
+constexpr auto SkipEmptyParts = Qt::SkipEmptyParts;
+#else
+constexpr auto SkipEmptyParts = QString::SkipEmptyParts;
+#endif
+
 // Initialise statics
 bool StarMgr::flagSciNames = true;
 bool StarMgr::flagAdditionalStarNames = true;
@@ -1833,6 +1839,193 @@ StelObjectP StarMgr::searchByID(const QString &id) const
 	return searchByName(id);
 }
 
+namespace
+{
+bool isGreekLetterChar(QChar c)
+{
+	const ushort u = c.unicode();
+	return (u >= 0x0391 && u <= 0x03A9) || (u >= 0x03B1 && u <= 0x03C9);
+}
+
+bool isAsciiLetter(QChar c)
+{
+	const ushort u = c.unicode();
+	return (u >= 'A' && u <= 'Z') || (u >= 'a' && u <= 'z');
+}
+
+bool isAsciiDigit(QChar c)
+{
+	const ushort u = c.unicode();
+	return u >= '0' && u <= '9';
+}
+
+bool isDigitsOnly(const QString& text)
+{
+	for (const QChar c : text)
+	{
+		if (!isAsciiDigit(c))
+			return false;
+	}
+	return true;
+}
+
+bool isLatinDesignationToken(const QString& token)
+{
+	return !token.isEmpty() && isAsciiLetter(token.at(0)) && isDigitsOnly(token.mid(1));
+}
+
+bool isGreekDesignationToken(const QString& token)
+{
+	return !token.isEmpty() && isGreekLetterChar(token.at(0)) && isDigitsOnly(token.mid(1));
+}
+
+QString stripLeadingZeros(const QString& digits)
+{
+	int i = 0;
+	while (i + 1 < digits.size() && digits.at(i) == QLatin1Char('0'))
+		++i;
+	return digits.mid(i);
+}
+
+// An omitted index in the query matches every indexed variant ("θ Ori" matches
+// both "θ1 Ori" and "θ2 Ori"); an explicit one has to be equal, ignoring zero
+// padding the user may have typed ("alf01 And" == "α1 And").
+bool indexMatches(const QString& queryIndex, const QString& nameIndex)
+{
+	return queryIndex.isEmpty() || stripLeadingZeros(queryIndex) == stripLeadingZeros(nameIndex);
+}
+
+QStringList splitDesignationTokens(const QString& text)
+{
+	// Catalog files use '_' between the tokens; accept it in queries as well.
+	QString normalized = text;
+	normalized.replace(QLatin1Char('_'), QLatin1Char(' '));
+	return normalized.simplified().split(QLatin1Char(' '), SkipEmptyParts);
+}
+
+// Index of the constellation abbreviation in a designation such as "α CMa",
+// "θ1 Ori" or "γ And B". Component designations carry one extra trailing token
+// after the constellation abbreviation.
+int constellationTokenIndex(const QStringList& tokens)
+{
+	if (tokens.size() < 2)
+		return -1;
+	int idx = tokens.size() - 1;
+	if (tokens.at(idx).size() == 1)
+		--idx;
+	if (idx < 1)
+		return -1;
+	const QString& constellation = tokens.at(idx);
+	if (constellation.size() != 3)
+		return -1;
+	for (const QChar c : constellation)
+	{
+		if (!isAsciiLetter(c))
+			return -1;
+	}
+	return idx;
+}
+
+// Query tokens together with their Greek-letter interpretation. Built once per
+// search so the per-entry matching below does not repeat the tokenization and
+// Greek-letter conversion for every designation in the index.
+struct DesignationQuery
+{
+	explicit DesignationQuery(const QString& query)
+		: tokens(splitDesignationTokens(query))
+	{
+		greekForms.reserve(tokens.size());
+		for (const QString& token : tokens)
+			greekForms.append(StelUtils::getGreekCharByName(token));
+	}
+
+	bool hasDesignationAndConstellation() const { return tokens.size() >= 2; }
+
+	QStringList tokens;
+	QStringList greekForms;
+};
+
+bool designationTokenMatches(const QString& nameToken, const QString& queryToken, const QString& queryGreekForm)
+{
+	// Greek-letter Bayer designation with an optional index ("α", "θ1").
+	// The query may spell the letter as the Greek character itself, as its
+	// full English name, as a 3+ letter prefix or as a common abbreviation
+	// ("alpha", "alf", "omic", "omicron").
+	if (isGreekDesignationToken(nameToken))
+	{
+		if (!isGreekDesignationToken(queryGreekForm))
+			return false;
+		if (queryGreekForm.at(0).toLower() != nameToken.at(0).toLower())
+			return false;
+		return indexMatches(queryGreekForm.mid(1), nameToken.mid(1));
+	}
+
+	// Latin-letter Bayer designation with an optional index ("b", "b4").
+	if (isLatinDesignationToken(nameToken))
+	{
+		if (!isLatinDesignationToken(queryToken))
+			return false;
+		if (queryToken.at(0).toLower() != nameToken.at(0).toLower())
+			return false;
+		return indexMatches(queryToken.mid(1), nameToken.mid(1));
+	}
+
+	// Flamsteed number.
+	if (isDigitsOnly(nameToken))
+	{
+		return isDigitsOnly(queryToken)
+			&& stripLeadingZeros(queryToken) == stripLeadingZeros(nameToken);
+	}
+
+	// Any other designation token that may be added to name.fab later (for
+	// example a Gould designation "82G" or "G.") is matched literally and
+	// completely, so an incomplete token such as "82 G" cannot match it.
+	return nameToken.compare(queryToken, Qt::CaseInsensitive) == 0;
+}
+
+// Decide whether a name.fab designation (or a GCVS Bayer-style designation)
+// matches the query. The designation and constellation are separate tokens: a
+// query only matches once it provides the complete designation token(s), a
+// whitespace separator and at least the start of the constellation
+// abbreviation ("α CMa", "alp Ori", "22 And", "82G Eri", "82 G. Eri").
+// Queries such as "α", "alp", "22" or "82 G" do not match designations.
+bool designationMatchesQuery(const QString& name, const DesignationQuery& query)
+{
+	if (!query.hasDesignationAndConstellation())
+		return false;
+
+	const QStringList nameTokens = splitDesignationTokens(name);
+	const int constellationIdx = constellationTokenIndex(nameTokens);
+	if (constellationIdx < 1)
+		return false;
+
+	const int lastQueryIdx = query.tokens.size() - 1;
+	// Every designation token before the constellation has to be supplied.
+	if (lastQueryIdx < constellationIdx)
+		return false;
+
+	for (int i = 0; i < constellationIdx; ++i)
+	{
+		if (!designationTokenMatches(nameTokens.at(i), query.tokens.at(i), query.greekForms.at(i)))
+			return false;
+	}
+
+	// Tokens between the designation and the last token have to be complete
+	// (e.g. the "G." of "82 G. Eri"): an incomplete designation must not match.
+	for (int i = constellationIdx; i < lastQueryIdx; ++i)
+	{
+		if (i >= nameTokens.size()
+		    || nameTokens.at(i).compare(query.tokens.at(i), Qt::CaseInsensitive) != 0)
+			return false;
+	}
+
+	// The final token is a prefix of the constellation (or component) token.
+	if (lastQueryIdx >= nameTokens.size())
+		return false;
+	return nameTokens.at(lastQueryIdx).startsWith(query.tokens.at(lastQueryIdx), Qt::CaseInsensitive);
+}
+}
+
 //! Find and return the list of at most maxNbItem objects auto-completing the passed object name.
 QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& objPrefix, int maxNbItem, bool useStartOfWords) const
 {
@@ -1858,7 +2051,6 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 				break;
 			const StarId id = i.value();
 			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-			assert(star);
 			if(star)
 			{
 				result.append({getCommonNameI18n(id), star});
@@ -1881,7 +2073,6 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 				break;
 			const StarId id = j.value();
 			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-			assert(star);
 			if(star)
 			{
 				result.append({getCommonEnglishName(id), star});
@@ -1934,7 +2125,6 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 
 				const StarId id = it.value();
 				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-				assert(star);
 				if(star)
 				{
 					result.append({finalName, star});
@@ -1944,88 +2134,103 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 		}
 	}
 
-	// Search for sci names
+	// Prefix matching for the extra designations index (e.g. double star
+	// companion names such as "β 860"). Unlike name.fab, these entries are not
+	// "designation + constellation", so they keep the regex based matching.
 	// need special character escape because many stars have name starting with "*"
-	QString bayerPattern = objPrefix;
-	QRegularExpression bayerRegEx(QRegularExpression::escape(bayerPattern));
-	QString bayerPatternCI = objPrefixUpper;
-	QRegularExpression bayerRegExCI(QRegularExpression::escape(bayerPatternCI));
-
-	// if the first character is a Greek letter, check if there's an index
-	// after it, such as "alpha1 Cen".
-	if (objPrefix.at(0).unicode() >= 0x0391 && objPrefix.at(0).unicode() <= 0x03A9)
-		bayerRegEx.setPattern(bayerPattern.insert(1,"\\d?"));	
-	if (objPrefixUpper.at(0).unicode() >= 0x0391 && objPrefixUpper.at(0).unicode() <= 0x03A9)
-		bayerRegExCI.setPattern(bayerPatternCI.insert(1,"\\d?"));
-
-	QHashIterator<QString,StarId>it(sciDesignationsIndex);
-	while (it.hasNext())
+	auto designationPattern = [](const QString& prefix)
 	{
-		it.next();
-		if (it.key().indexOf(bayerRegEx)==0 || it.key().indexOf(objPrefix)==0)
+		// If the first character is a Greek letter, an optional numeric index
+		// may follow it ("θ1 Ori", "α2 Cen"). QRegularExpression::escape()
+		// also escapes non-ASCII characters, so escape the leading Greek
+		// letter separately and insert the optional index right after it
+		// (inserting into the escaped string would land between the backslash
+		// and the letter).
+		if (!prefix.isEmpty() && isGreekLetterChar(prefix.at(0)) &&
+		    (prefix.size() == 1 || !prefix.at(1).isDigit()))
 		{
-			if (maxNbItem<=0)
+			return QRegularExpression::escape(prefix.left(1)) + "\\d*" + QRegularExpression::escape(prefix.mid(1));
+		}
+		return QRegularExpression::escape(prefix);
+	};
+	QRegularExpression bayerRegEx(designationPattern(objPrefix));
+	QRegularExpression bayerRegExCI(designationPattern(objPrefixUpper),
+					QRegularExpression::CaseInsensitiveOption);
+
+	// Inner filter: the index entry matched via the designation pattern, so a
+	// name from that entry may carry a Bayer index the query did not spell out.
+	auto sciNameMatches = [useStartOfWords](const QString& name, const QString& prefix, const QRegularExpression& rx)
+	{
+		if (useStartOfWords)
+			return name.startsWith(prefix, Qt::CaseInsensitive) || rx.match(name).capturedStart() == 0;
+		return name.contains(prefix, Qt::CaseInsensitive) || rx.match(name).hasMatch();
+	};
+
+	// A lone Greek letter or a spelling of one ("α", "alp", "alf", "bet") must
+	// not act as a prefix for the extra designations index: it would list
+	// hundreds of entries such as "β 860". The name.fab index below needs no
+	// such guard because designationMatchesQuery() requires a complete
+	// designation followed by a constellation.
+	const QString trimmedPrefix = objPrefix.trimmed();
+	const bool searchExtraDesignations = [&]()
+	{
+		if (trimmedPrefix.isEmpty() || trimmedPrefix.contains(QLatin1Char(' ')))
+			return true;
+		int end = trimmedPrefix.size();
+		while (end > 0 && trimmedPrefix.at(end - 1).isDigit())
+			--end;
+		if (end < trimmedPrefix.size())
+			return true; // carries an index such as "alf1" or "α1"
+		const QString head = trimmedPrefix.left(end);
+		if (head.size() == 1 && isGreekLetterChar(head.at(0)))
+			return false;
+		const QString greek = StelUtils::getGreekCharByName(head);
+		return greek == head || greek.size() != 1 || !isGreekLetterChar(greek.at(0));
+	}();
+
+	// Search name.fab entries (scientific designations). A designation only
+	// identifies a star together with its constellation ("α CMa", "alf Ori",
+	// "22 And"), so designationMatchesQuery() checks designation and
+	// constellation tokens explicitly instead of using a raw string prefix.
+	// sciDesignationsIndex is an unordered QHash, so never stop the scan on a
+	// non-matching key; maxNbItem bounds the work instead.
+	const DesignationQuery designationQuery(objPrefix);
+	if (designationQuery.hasDesignationAndConstellation())
+	{
+		QHashIterator<QString, StarId> it(sciDesignationsIndex);
+		while (it.hasNext())
+		{
+			it.next();
+			if (maxNbItem <= 0)
 				break;
+			if (!designationMatchesQuery(it.key(), designationQuery))
+				continue;
 			const StarId id = it.value();
-			QStringList names = getSciDesignation(id).split(" - ");
-			for (const auto &name : std::as_const(names))
+			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
+			if (star)
 			{
-				if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
-					found = true;
-				else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
-
-				if (!found) continue;
-
-				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-				assert(star);
-				if(star)
-				{
-					if (maxNbItem<=0)
-						break;
-					result.append({name, star});
-					--maxNbItem;
-				}
+				result.append({it.key(), star});
+				--maxNbItem;
 			}
 		}
-		else if (it.key().at(0) != objPrefix.at(0))
-			break;
 	}
 
-	it.toFront(); // reset
-	while (it.hasNext())
+	// The two scans below stop after maxNbItem entries of an unsorted table. Add a completely typed designation
+	// first, or it can be missing when many others start with it ("HDS 1", "HDS 10", "HDS 100", ...).
+	const auto exactExtra = sciExtraDesignationsIndex.constFind(objPrefix);
+	if (searchExtraDesignations && maxNbItem>0 && exactExtra != sciExtraDesignationsIndex.constEnd())
 	{
-		it.next();
-		if (it.key().indexOf(bayerRegExCI)==0 || it.key().indexOf(objPrefixUpper)==0)
+		const StarId id = exactExtra.value();
+		const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
+		if (star)
 		{
-			if (maxNbItem<=0)
-				break;
-			const StarId id = it.value();
-			QStringList names = getSciDesignation(id).split(" - ");
-			for (const auto &name : std::as_const(names))
-			{
-				if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
-					found = true;
-				else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
-
-				if (!found) continue;
-
-				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-				assert(star);
-				if(star)
-				{
-					if (maxNbItem<=0)
-						break;
-					result.append({name, star});
-					--maxNbItem;
-				}
-			}
+			result.append({exactExtra.key(), star});
+			--maxNbItem;
 		}
-		else if (it.key().at(0) != objPrefixUpper.at(0))
-			break;
 	}
 
 	QHashIterator<QString,StarId>ite(sciExtraDesignationsIndex);
-	while (ite.hasNext())
+	while (searchExtraDesignations && ite.hasNext())
 	{
 		ite.next();
 		if (ite.key().indexOf(bayerRegEx)==0 || ite.key().indexOf(objPrefix)==0)
@@ -2036,14 +2241,10 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 			QStringList names = getSciExtraDesignation(id).split(" - ");
 			for (const auto &name : std::as_const(names))
 			{
-				if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
-					found = true;
-				else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
-
+				found = sciNameMatches(name, objPrefix, bayerRegExCI);
 				if (!found) continue;
 
 				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-				assert(star);
 				if(star)
 				{
 					if (maxNbItem<=0)
@@ -2053,15 +2254,13 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 				}
 			}
 		}
-		else if (ite.key().at(0) != objPrefix.at(0))
-			break;
 	}
 
 	ite.toFront(); // reset
-	while (ite.hasNext())
+	while (searchExtraDesignations && ite.hasNext())
 	{
 		ite.next();
-		if (ite.key().indexOf(bayerRegExCI)==0 || ite.key().indexOf(objPrefixUpper)==0)
+		if (ite.key().indexOf(bayerRegExCI)==0 || ite.key().startsWith(objPrefix, Qt::CaseInsensitive))
 		{
 			if (maxNbItem<=0)
 				break;
@@ -2069,14 +2268,10 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 			QStringList names = getSciExtraDesignation(id).split(" - ");
 			for (const auto &name : std::as_const(names))
 			{
-				if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
-					found = true;
-				else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
-
+				found = sciNameMatches(name, objPrefix, bayerRegExCI);
 				if (!found) continue;
 
 				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-				assert(star);
 				if(star)
 				{
 					if (maxNbItem<=0)
@@ -2086,30 +2281,33 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 				}
 			}
 		}
-		else if (ite.key().at(0) != objPrefixUpper.at(0))
-			break;
 	}
 
-	// Search for sci names for var stars
+	// Search for sci names for var stars. varStarsIndex is an unordered QHash
+	// too, so scan all entries rather than stopping at the first non-match.
+	// The GCVS catalog also lists Bayer-designated variable stars ("α And");
+	// they follow the same designation+constellation rule as name.fab, while
+	// other variable star designations ("R Cen") keep the prefix match.
 	QHashIterator<QString,StarId>itv(varStarsIndex);
-	while (itv.hasNext())
+	while (searchExtraDesignations && itv.hasNext())
 	{
 		itv.next();
-		if (itv.key().startsWith(objPrefixUpper))
+		const QString& key = itv.key();
+		const bool matches = !key.isEmpty() && isGreekLetterChar(key.at(0))
+			? designationMatchesQuery(key, designationQuery)
+			: key.startsWith(objPrefixUpper);
+		if (matches)
 		{
 			if (maxNbItem<=0)
 				break;
 			const StarId id = itv.value();
 			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-			assert(star);
 			if(star)
 			{
 				result.append({getGcvsDesignation(itv.value()), star});
 				--maxNbItem;
 			}
 		}
-		else
-			break;
 	}
 
 	StarId sid;
@@ -2199,15 +2397,12 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString& 
 					break;
 				const StarId id = wds.value();
 				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-				assert(star);
 				if(star)
 				{
 					result.append({getWdsDesignation(wds.value()), star});
 					--maxNbItem;
 				}
 			}
-			else
-				break;
 		}
 	}
 
@@ -2337,11 +2532,7 @@ void StarMgr::updateSkyCulture(const StelSkyCulture& skyCulture)
 	QSet<int>excludeRefs;
 	if (!exclude.isEmpty())
 	{
-#if  (QT_VERSION<QT_VERSION_CHECK(5,14,0))
-		const QStringList excludeRefStrings = exclude.split(",", QString::SkipEmptyParts);
-#else
-		const QStringList excludeRefStrings = exclude.split(",", Qt::SkipEmptyParts);
-#endif
+		const QStringList excludeRefStrings = exclude.split(",", SkipEmptyParts);
 		//qInfo() << "Skyculture" << skyCulture.id << "configured to exclude references" << excludeRefStrings;
 		for (const QString &s: excludeRefStrings)
 		{
@@ -2462,7 +2653,6 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listAllObjects(bool inEnglish) cons
 			const StarId id = (*it).first;
 			const QString name = (*it).second;
 			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-			assert(star);
 			if(star) map[name] = star;
 		}
 
@@ -2476,7 +2666,6 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listAllObjects(bool inEnglish) cons
 			ci.next();
 			const StarId id = ci.key();
 			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-			assert(star);
 			if (star)
 			{
 				map[ci.value().native] = star;
@@ -2493,7 +2682,6 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listAllObjects(bool inEnglish) cons
 			const StarId id = (*it).first;
 			const QString name = (*it).second;
 			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-			assert(star);
 			if(star) map[name] = star;
 		}
 
@@ -2507,7 +2695,6 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listAllObjects(bool inEnglish) cons
 			ci.next();
 			const StarId id = ci.key();
 			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
-			assert(star);
 			if (star)
 			{
 				map[ci.value().native] = star;

@@ -998,6 +998,25 @@ QString julianDayToISO8601String(const double jd, bool addMS)
 	return res;
 }
 
+QString julianDayToExifString(const double jd)
+{
+	int year, month, day, hour, minute, second;
+	getDateTimeFromJulianDay(jd, &year, &month, &day, &hour, &minute, &second, Q_NULLPTR );
+
+	QString res = QString("%1:%2:%3 %4:%5:%6")
+				 .arg((year >= 0 ? year : -1* year),4,10,QLatin1Char('0'))
+				 .arg(month,2,10,QLatin1Char('0'))
+				 .arg(day,2,10,QLatin1Char('0'))
+				 .arg(hour,2,10,QLatin1Char('0'))
+				 .arg(minute,2,10,QLatin1Char('0'))
+				 .arg(second,2,10,QLatin1Char('0'));
+	if (year < 0)
+	{
+		res.prepend("-");
+	}
+	return res;
+}
+
 // Format the date per the fmt.
 QString localeDateString(const int year, const int month, const int day, const int dayOfWeek, const QString &fmt)
 {
@@ -3427,6 +3446,129 @@ QString getGreekLetterByName(const QString& potentialGreekLetterName)
 	}
 
 	return potentialGreekLetterName;
+}
+
+// Reverse of getGreekLetterByName: turn a Latin or abbreviated Bayer-letter name
+// (e.g. "alpha", "alf", "Beta", "bet") into the corresponding Greek character,
+// so that searches like "alf Lup" resolve to the built-in designation "α Lup".
+QString getGreekCharByName(const QString& potentialLatinLetterName)
+{
+	struct GreekLetterName
+	{
+		const char* name;
+		ushort codePoint;
+	};
+	// Full English names (lowercase Greek letters are contiguous except for the
+	// final sigma U+03C2, so the code points are spelled out).
+	static const GreekLetterName fullNames[] =
+	{
+		{"alpha", 0x03B1}, {"beta", 0x03B2}, {"gamma", 0x03B3}, {"delta", 0x03B4},
+		{"epsilon", 0x03B5}, {"zeta", 0x03B6}, {"eta", 0x03B7}, {"theta", 0x03B8},
+		{"iota", 0x03B9}, {"kappa", 0x03BA}, {"lambda", 0x03BB}, {"mu", 0x03BC},
+		{"nu", 0x03BD}, {"xi", 0x03BE}, {"omicron", 0x03BF}, {"pi", 0x03C0},
+		{"rho", 0x03C1}, {"sigma", 0x03C3}, {"tau", 0x03C4}, {"upsilon", 0x03C5},
+		{"phi", 0x03C6}, {"chi", 0x03C7}, {"psi", 0x03C8}, {"omega", 0x03C9}
+	};
+	// Abbreviations that are not a prefix of the full English name.
+	static const QHash<QString, QChar> aliases =
+	{
+		{"alf", QChar(0x03B1)}, // alpha
+		{"tet", QChar(0x03B8)}  // theta
+	};
+
+	const QString lower = potentialLatinLetterName.toLower();
+	QString core = lower;
+	QString suffix;
+	// Keep a possible trailing index, e.g. "alf1" -> "α1". Some catalogs zero-pad
+	// the index ("alf01 And"), so accept arbitrary digits and strip leading zeros
+	// to match the built-in designation "α1 And".
+	int digitStart = lower.size();
+	while (digitStart > 0 && lower.at(digitStart - 1).isDigit())
+		--digitStart;
+	if (digitStart > 0 && digitStart < lower.size())
+	{
+		core = lower.left(digitStart);
+		suffix = lower.mid(digitStart);
+		while (suffix.size() > 1 && suffix.startsWith(QLatin1Char('0')))
+			suffix.remove(0, 1);
+	}
+
+	for (const GreekLetterName& entry : fullNames)
+	{
+		if (core == QLatin1String(entry.name))
+			return QString(QChar(entry.codePoint)) + suffix;
+	}
+	if (aliases.contains(core))
+		return QString(aliases.value(core)) + suffix;
+
+	// Accept any prefix of at least 3 letters of a full English name as well as
+	// the explicit abbreviations ("omic" -> omicron, "alph" -> alpha). An
+	// ambiguous prefix stays unconverted.
+	if (core.size() >= 3)
+	{
+		int matchedCode = -1;
+		for (const GreekLetterName& entry : fullNames)
+		{
+			if (!QString::fromLatin1(entry.name).startsWith(core))
+				continue;
+			if (matchedCode >= 0)
+				return potentialLatinLetterName;
+			matchedCode = entry.codePoint;
+		}
+		if (matchedCode >= 0)
+			return QString(QChar(matchedCode)) + suffix;
+	}
+	return potentialLatinLetterName;
+}
+
+// Convert the leading Bayer-letter token of a designation from its Latin or
+// abbreviated spelling to the Greek character (e.g. "alf Lup" -> "α Lup").
+// A single-token input like "alf" is converted as well.
+QString substituteGreekReverse(const QString& keyString)
+{
+	if (!keyString.contains(' '))
+		return getGreekCharByName(keyString);
+
+	#if (QT_VERSION>=QT_VERSION_CHECK(5, 14, 0))
+	QStringList nameComponents = keyString.split(" ", Qt::SkipEmptyParts);
+	#else
+	QStringList nameComponents = keyString.split(" ", QString::SkipEmptyParts);
+	#endif
+	if (!nameComponents.isEmpty())
+		nameComponents[0] = getGreekCharByName(nameComponents[0]);
+	return nameComponents.join(" ");
+}
+
+// Some published catalogs zero-pad the star index ("alf01 And", "b04 Hya"),
+// while Stellarium's designations store it unpadded ("α1 And", "b4 Hya").
+// Strip the padding of the leading token so such input can match.
+QString unpadDesignationIndex(const QString& keyString)
+{
+	const QString trimmed = keyString.trimmed();
+	if (trimmed.isEmpty())
+		return keyString;
+
+	const int spacePos = trimmed.indexOf(' ');
+	const QString head = (spacePos >= 0) ? trimmed.left(spacePos) : trimmed;
+	const QString tail = (spacePos >= 0) ? trimmed.mid(spacePos) : QString();
+
+	int digitStart = head.size();
+	while (digitStart > 0 && head.at(digitStart-1).isDigit())
+		--digitStart;
+
+	// The token must keep a non-numeric part, otherwise it is a plain catalog
+	// number (e.g. "00323") which must not be modified.
+	if (digitStart == 0 || digitStart == head.size())
+		return keyString;
+
+	QString number = head.mid(digitStart);
+	if (number.size() < 2 || number.at(0) != '0')
+		return keyString;
+
+	while (number.size() > 1 && number.startsWith('0'))
+		number.remove(0, 1);
+
+	return head.left(digitStart) + number + tail;
 }
 
 double circlesIntersectionArea(double R1, double R2, double d)
