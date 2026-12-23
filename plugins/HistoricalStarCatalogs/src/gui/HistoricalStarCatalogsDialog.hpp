@@ -24,23 +24,29 @@
 #include "StelDialog.hpp"
 
 #include <QColor>
+#include <QJsonDocument>
 
+class QAbstractTableModel;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
 class QLabel;
 class QLineEdit;
-class QListView;
 class QListWidget;
 class QPushButton;
+class QSortFilterProxyModel;
 class QSpinBox;
-class QStringListModel;
+class QTabWidget;
+class QTableView;
+class QTreeWidget;
+class QTreeWidgetItem;
 class QWidget;
 
 //! Main window of the Historical Star Catalogs plug-in, laid out like the
 //! bundled plug-ins' dialogs (title bar + tab widget):
-//! - 星表: catalogue list, batch loading, import of coordinate JSON;
-//! - 手工标识: add/delete single manual markers, save them as JSON;
+//! - 星表: catalogue list (软件自带 / 用户自定义), batch loading, import;
+//! - 星表编辑: visual editor for the selected catalogue file;
+//! - 手动标星: add/delete single manual markers, save them as JSON;
 //! - 关于: about page.
 class HistoricalStarCatalogsDialog : public StelDialog
 {
@@ -62,9 +68,18 @@ private slots:
 	void importCoordinateFile();
 	void browseCoordinateFile();
 	void openCatalogDirectory();
-	void openCatalogFile(const QModelIndex& index);
+	void openUserCatalogDirectory();
+	void openCatalogFile(QTreeWidgetItem* item);
 	void openSelectedCatalogFile();
+	void deleteSelectedUserCatalog();
+	void editSelectedCatalog();
 	void setStatus(const QString& status);
+
+	void editorCatalogIndexChanged(int index);
+	void editorAddEntry();
+	void editorDeleteEntry();
+	void editorSave(bool reloadAfter);
+	void editorReload();
 
 	void updateCoordinateLabels();
 	void chooseColor();
@@ -78,19 +93,51 @@ private slots:
 
 private:
 	QWidget* createCatalogTab();
+	QWidget* createEditorTab();
 	QWidget* createManualTab();
 	QWidget* createAboutTab();
+	QList<QTreeWidgetItem*> selectedCatalogItems() const;
+	bool editorLoadFile(const QString& filePath, bool userCatalog);
+	void editorShowCatalog(int index);
+	void editorApplyCatalogFields();
+	bool editorValidate(QString* error, int* badRow);
+	bool editorWriteFile(const QString& filePath, QString* error);
 	ManualMarkerSpec manualSpecFromForm() const;
 	void updateColorButton();
 
 	HistoricalStarCatalogs* plugin;
 
+	QTabWidget* tabs;
+
 	// Catalogue tab
-	QStringListModel* catalogModel;
-	QListView* catalogListView;
+	QTreeWidget* catalogTree;
 	QLineEdit* coordinateFileEdit;
 	QComboBox* fallbackSystemCombo;
 	QLabel* directoryLabel;
+
+	// Editor tab
+	QLabel* editorFileLabel;
+	QComboBox* editorCatalogCombo;
+	QLineEdit* editorIdEdit;
+	QComboBox* editorSystemCombo;
+	QLineEdit* editorEpochEdit;
+	QCheckBox* editorUseEpochCheck;
+	QCheckBox* editorShowCheck;
+	QCheckBox* editorShowNamesCheck;
+	QCheckBox* editorSearchCheck;
+	QComboBox* editorDefaultIconCombo;
+	QSpinBox* editorDefaultSizeSpin;
+	QLineEdit* editorDefaultColorEdit;
+	QLineEdit* editorDescriptionEdit;
+	QLineEdit* editorSearchEdit;
+	QTableView* editorTable;
+	QAbstractTableModel* editorModel;
+	QSortFilterProxyModel* editorProxy;
+	QString editorFilePath;
+	QJsonDocument editorDocument;
+	int editorCurrentIndex = -1;
+	bool editorUserCatalog = false;
+	bool editorDirty = false;
 
 	// Manual marker tab
 	QLineEdit* manualNameEdit;
@@ -100,6 +147,7 @@ private:
 	QLineEdit* manualXEdit;
 	QLineEdit* manualYEdit;
 	QComboBox* manualMansionCombo;
+	QLabel* manualMansionLabel;
 	QCheckBox* manualUseEpochCheck;
 	QDoubleSpinBox* manualEpochSpin;
 	QComboBox* manualIconCombo;

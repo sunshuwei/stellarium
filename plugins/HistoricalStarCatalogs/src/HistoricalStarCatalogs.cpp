@@ -534,6 +534,77 @@ QString HistoricalStarCatalogs::resolveCatalogFile(const QString& displayPath) c
 	return QFileInfo(fullPath).exists() ? fullPath : QString();
 }
 
+QString HistoricalStarCatalogs::userCatalogDirectory(bool create) const
+{
+	const QString dir = StelFileMgr::getUserDir()
+		+ QStringLiteral("/modules/HistoricalStarCatalogs/usercatalogs");
+	if (create)
+		StelFileMgr::makeSureDirExistsAndIsWritable(dir);
+	return dir;
+}
+
+QList<HistoricalStarCatalogs::CatalogFileInfo> HistoricalStarCatalogs::catalogFileInfos() const
+{
+	QList<CatalogFileInfo> result;
+	for (const QString& displayPath : catalogFiles())
+	{
+		const QString filePath = resolveCatalogFile(displayPath);
+		if (!filePath.isEmpty())
+			result.append({QFileInfo(filePath).fileName(), filePath, false});
+	}
+	QDir userDir(userCatalogDirectory());
+	userDir.setNameFilters(QStringList() << "*.json");
+	const QFileInfoList userFiles = userDir.entryInfoList(QDir::Files, QDir::Name);
+	for (const QFileInfo& info : userFiles)
+		result.append({info.fileName(), info.absoluteFilePath(), true});
+	return result;
+}
+
+QString HistoricalStarCatalogs::importUserCatalog(const QString& sourcePath, QString* error)
+{
+	const QFileInfo sourceInfo(sourcePath);
+	if (!sourceInfo.exists())
+	{
+		if (error) *error = QStringLiteral("文件不存在: %1").arg(sourcePath);
+		return QString();
+	}
+	const QString userDir = userCatalogDirectory(true);
+	if (sourceInfo.absolutePath() == QDir(userDir).absolutePath())
+		return sourceInfo.absoluteFilePath();
+	QString destination = QDir(userDir).filePath(sourceInfo.fileName());
+	if (QFileInfo::exists(destination))
+	{
+		const QString base = sourceInfo.completeBaseName();
+		const QString suffix = sourceInfo.suffix();
+		for (int i = 1; QFileInfo::exists(destination); ++i)
+			destination = QDir(userDir).filePath(
+				QStringLiteral("%1 (%2).%3").arg(base).arg(i).arg(suffix));
+	}
+	if (!QFile::copy(sourcePath, destination))
+	{
+		if (error) *error = QStringLiteral("无法复制到用户星表目录: %1").arg(destination);
+		return QString();
+	}
+	return destination;
+}
+
+bool HistoricalStarCatalogs::deleteUserCatalog(const QString& filePath, QString* error)
+{
+	const QString userDir = QDir(userCatalogDirectory()).absolutePath();
+	const QFileInfo info(filePath);
+	if (info.absolutePath() != userDir)
+	{
+		if (error) *error = QStringLiteral("只能删除用户自定义星表，软件自带星表不能删除。");
+		return false;
+	}
+	if (!QFile::remove(filePath))
+	{
+		if (error) *error = QStringLiteral("删除失败: %1").arg(filePath);
+		return false;
+	}
+	return true;
+}
+
 namespace
 {
 
@@ -902,7 +973,7 @@ bool HistoricalStarCatalogs::addManualMarkerInternal(const ManualMarkerSpec& spe
 	const float fSize = resolveMarkerStyle(styleObj, defaults, icon, color);
 
 	QStringList info;
-	info.append(QStringLiteral("手工标识"));
+	info.append(QStringLiteral("手动标星"));
 	if (spec.coordinateSystem == QStringLiteral("equatorial_cn"))
 		info.append(QStringLiteral("宿: %1，入宿度 %2，去极度 %3")
 		            .arg(spec.mansion, spec.x, spec.y));
@@ -912,7 +983,7 @@ bool HistoricalStarCatalogs::addManualMarkerInternal(const ManualMarkerSpec& spe
 		info.append(spec.note.trimmed());
 
 	HistoricalCatalogObjectP obj(new HistoricalCatalogObject(
-		spec.name.trimmed(), QStringLiteral("手工标识"), posJ2000, icon, color, fSize,
+		spec.name.trimmed(), QStringLiteral("手动标星"), posJ2000, icon, color, fSize,
 		spec.showName, true, info, true));
 	objects.append(obj);
 	manualObjects.append(obj);
@@ -1042,7 +1113,7 @@ bool HistoricalStarCatalogs::removeSelectedManualMarker()
 bool HistoricalStarCatalogs::saveManualMarkers(const QString& filePath, QString* error) const
 {
 	if (manualObjects.isEmpty())
-		return failWith(error, QStringLiteral("还没有手工标识可保存。"));
+		return failWith(error, QStringLiteral("还没有手动标星可保存。"));
 
 	// One catalogue object per (coordinate system, epoch) group, in the
 	// same format loadCatalogFile() reads.  Epoch-dependent groups carry
@@ -1058,7 +1129,7 @@ bool HistoricalStarCatalogs::saveManualMarkers(const QString& filePath, QString*
 		if (!groups.contains(key))
 		{
 			QJsonObject catalog;
-			catalog["id"] = QStringLiteral("手工标识");
+			catalog["id"] = QStringLiteral("手动标星");
 			catalog["coordinate_system"] = spec.coordinateSystem;
 			catalog["update_search_lists"] = true;
 			catalog["show_names"] = true;
@@ -1241,9 +1312,10 @@ int HistoricalStarCatalogs::loadCatalogFile(const QString& filePath)
 			const float fSize = resolveMarkerStyle(starObj, defaults, icon, color);
 			const bool showName = starObj.value("show_names").toBool(defaults.showNames);
 			// Files saved from the manual-marker tab carry the id
-			// 手工标识; restore those entries as manual markers so they
+			// 手动标星 (legacy id 手工标识); restore those entries as manual markers so they
 			// can be deleted individually and saved again.
-			const bool manual = (defaults.catalogId == QStringLiteral("手工标识"));
+			const bool manual = (defaults.catalogId == QStringLiteral("手动标星")
+			                     || defaults.catalogId == QStringLiteral("手工标识")); // legacy id before 0.3.0
 			HistoricalCatalogObjectP obj(new HistoricalCatalogObject(
 				name, defaults.catalogId, pos, icon, color, fSize,
 				showName, manual || defaults.updateSearchLists,

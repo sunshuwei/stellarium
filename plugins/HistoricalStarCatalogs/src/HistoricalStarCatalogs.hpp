@@ -38,7 +38,7 @@ class HistoricalStarCatalogsDialog;
 
 typedef QSharedPointer<HistoricalCatalogObject> HistoricalCatalogObjectP;
 
-//! Description of one manually added marker (手工标识), as entered in the
+//! Description of one manually added marker (手动标星), as entered in the
 //! dialog.  The same fields are written to / read from the JSON files the
 //! plug-in saves, so a saved file reloads through loadCatalogFile().
 struct ManualMarkerSpec
@@ -111,6 +111,26 @@ public:
 
 	//! Absolute path for a display path returned by catalogFiles().
 	QString resolveCatalogFile(const QString& displayPath) const;
+
+	//! One catalogue file offered in the dialog.
+	struct CatalogFileInfo
+	{
+		QString displayName; //!< file name shown in the list
+		QString filePath;    //!< absolute path
+		bool userCatalog = false; //!< true: 用户自定义, false: 软件自带
+	};
+	//! Bundled catalogues (软件自带, _catalog_list.json order) followed by
+	//! user catalogues (用户自定义, sorted by file name).
+	QList<CatalogFileInfo> catalogFileInfos() const;
+	//! Directory for user catalogues:
+	//! <user dir>/modules/HistoricalStarCatalogs/usercatalogs
+	QString userCatalogDirectory(bool create = false) const;
+	//! Copy an external JSON file into the user catalogue directory.
+	//! Returns the destination path, or empty on error.
+	QString importUserCatalog(const QString& sourcePath, QString* error = Q_NULLPTR);
+	//! Delete a file inside the user catalogue directory (bundled
+	//! catalogues can never be deleted through this).
+	bool deleteUserCatalog(const QString& filePath, QString* error = Q_NULLPTR);
 
 	//! Load one catalogue JSON file and plot its entries.
 	//! @return number of markers added (0 on error)
