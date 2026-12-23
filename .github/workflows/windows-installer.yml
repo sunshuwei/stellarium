@@ -7,6 +7,7 @@ name: "Windows installer (x64)"
 # from the Actions tab (workflow_dispatch).
 # Rebuild installer for plug-in 0.2.0 (manual markers, About page, folder-open fix).
 # Rebuild installer for plug-in 0.2.1 with master sync.
+# Rebuild installer for plug-in 0.3.0 (catalogue editor, user catalogues).
 
 on:
   workflow_dispatch:
