@@ -421,15 +421,18 @@ void HistoricalStarCatalogsDialog::loadSelected(bool clearFirst)
 
 void HistoricalStarCatalogsDialog::browseCoordinateFile()
 {
-	// Use Qt's own file dialog instead of the native one: the native
-	// Windows shell dialog can flash open and immediately close/crash
-	// when shell extensions or the initial directory misbehave, which
-	// users reported for this entry.  Start in the catalogue directory
-	// when it exists so the dialog never opens on a stale path.
+	// Parent the dialog to the main view, not to this dialog widget:
+	// the widget lives inside a QGraphicsProxyWidget, and a top-level
+	// dialog parented to it opens blank on Windows (same for the colour
+	// and save dialogs).  Core dialogs all parent to StelMainView.
+	// Also use Qt's own file dialog instead of the native one, whose
+	// Windows shell version can flash open and immediately close.
+	// Start in the catalogue directory when it exists so the dialog
+	// never opens on a stale path.
 	QString startDir = plugin->catalogDirectory();
 	if (startDir.isEmpty() || !QDir(startDir).exists())
 		startDir = QDir::homePath();
-	QFileDialog fileDialog(dialog, q_("Select coordinate data file"), startDir,
+	QFileDialog fileDialog(&StelMainView::getInstance(), q_("Select coordinate data file"), startDir,
 	                       q_("JSON files (*.json)"));
 	fileDialog.setFileMode(QFileDialog::ExistingFile);
 	fileDialog.setOption(QFileDialog::DontUseNativeDialog, true);
@@ -652,7 +655,7 @@ void HistoricalStarCatalogsDialog::saveManualMarkers()
 	QString startDir = plugin->catalogDirectory();
 	if (startDir.isEmpty() || !QDir(startDir).exists())
 		startDir = QDir::homePath();
-	QFileDialog fileDialog(dialog, QStringLiteral("保存手工标识 JSON"),
+	QFileDialog fileDialog(&StelMainView::getInstance(), QStringLiteral("保存手工标识 JSON"),
 	                       QDir(startDir).filePath(QStringLiteral("手工标识.json")),
 	                       q_("JSON files (*.json)"));
 	fileDialog.setAcceptMode(QFileDialog::AcceptSave);

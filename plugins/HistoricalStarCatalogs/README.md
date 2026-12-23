@@ -92,14 +92,16 @@ changes are the two registration lines (`ADD_PLUGIN` in the top-level
 存在、失败时在状态栏提示；浏览/保存改用 Qt 自带文件对话框并从
 星表目录（或主目录）打开。
 
-## 颜色选择窗口空白（0.2.1 已修复）
+## 弹出对话框空白（0.2.1 已修复）
 
-0.2.0 在 Windows 上点击手工标识的颜色按钮，弹出的「选择标识
-颜色」窗口全白、无控件。原因：插件对话框控件嵌在图形场景的
-`QGraphicsProxyWidget` 里，不能作为原生对话框的父窗口；核心
-`ColorButton` 和 Satellites 插件都把颜色对话框挂在主窗口
-（`StelMainView`）下。0.2.1 改为同样挂主窗口，并使用 Qt 自带
-颜色对话框（与文件对话框的修复一致）。
+0.2.0 在 Windows 上点击手工标识的颜色按钮、或「浏览」导入
+坐标 JSON，弹出的窗口全白、无控件。原因相同：插件对话框控件
+嵌在图形场景的 `QGraphicsProxyWidget` 里，顶层弹出对话框以它
+为父窗口时会渲染空白；核心和自带插件（`ColorButton`、
+Satellites、AstroCalc 等）一律把颜色/文件对话框挂在主窗口
+（`StelMainView`）下。0.2.1 把颜色选择、浏览导入、保存 JSON
+三个对话框都改为挂主窗口，并使用 Qt 自带对话框实现
+（`DontUseNativeDialog`）。
 
 ## 数据位置
 
