@@ -5,6 +5,7 @@ name: "Windows installer (x64)"
 # plug-in) and upload it as an artifact.
 # Runs when this workflow file changes on that branch, or manually
 # from the Actions tab (workflow_dispatch).
+# Rebuild installer for plug-in 0.2.0 (manual markers, About page, folder-open fix).
 
 on:
   workflow_dispatch:
