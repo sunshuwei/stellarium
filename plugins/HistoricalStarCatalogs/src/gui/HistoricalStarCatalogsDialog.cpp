@@ -22,6 +22,7 @@
 
 #include "Dialog.hpp"
 #include "StelApp.hpp"
+#include "StelMainView.hpp"
 #include "StelTranslator.hpp"
 
 #include <QAbstractItemView>
@@ -551,12 +552,22 @@ void HistoricalStarCatalogsDialog::updateColorButton()
 
 void HistoricalStarCatalogsDialog::chooseColor()
 {
-	const QColor color = QColorDialog::getColor(manualColor, dialog,
-	                                            QStringLiteral("选择标识颜色"));
-	if (color.isValid())
+	// The plug-in dialog widget lives inside a QGraphicsProxyWidget, so it
+	// must not parent a native dialog: on Windows the native colour dialog
+	// then opens as a blank window. Parent it to the main view instead,
+	// like core ColorButton and the Satellites plug-in do, and use Qt's own
+	// dialog implementation (same fix as the file dialogs above).
+	QColorDialog colorDialog(manualColor, &StelMainView::getInstance());
+	colorDialog.setWindowTitle(QStringLiteral("选择标识颜色"));
+	colorDialog.setOption(QColorDialog::DontUseNativeDialog, true);
+	if (colorDialog.exec() == QDialog::Accepted)
 	{
-		manualColor = color;
-		updateColorButton();
+		const QColor color = colorDialog.selectedColor();
+		if (color.isValid())
+		{
+			manualColor = color;
+			updateColorButton();
+		}
 	}
 }
 
