@@ -2044,17 +2044,24 @@ void TestCalendars::testChinese()
 	QVERIFY(ChineseCalendar::yearName(41).first==QString::fromUtf8("Jiǎchén"));
 
 	// Era names: 629 is Zhenguan 3 (Tang); 1183 has parallel regimes.
-	QVERIFY(chineseErasCount>900);
+	if (chineseEras().isEmpty())
+	{
+		// In the build tree the installed data file is not available;
+		// load it from the source tree instead.
+		const QString sourceData=QString(__FILE__).section('/', 0, -4)+"/data/chinese_eras.tsv";
+		QVERIFY2(chineseErasLoadFromFile(sourceData), qPrintable(sourceData));
+	}
+	QVERIFY(chineseEras().size()>900);
 	const int jdn629=ChineseCalendar::fixedFromChinese({56, 26, 6, 0, 1})+1721425;
 	bool foundZhenguan=false;
 	for (const ChineseEra *era : chineseErasForJdn(jdn629))
-		if (QString::fromUtf8(era->era)==QString::fromUtf8("贞观"))
+		if (era->era==QString::fromUtf8("贞观"))
 			foundZhenguan=(chineseEraYear(*era, 629)==3);
 	QVERIFY(foundZhenguan);
 	const int jdn1183=ChineseCalendar::fixedFromChinese({65, 40, 8, 0, 15})+1721425;
 	QStringList eras1183;
 	for (const ChineseEra *era : chineseErasForJdn(jdn1183))
-		eras1183 << QString("%1%2").arg(QString::fromUtf8(era->era)).arg(chineseEraYear(*era, 1183));
+		eras1183 << QString("%1%2").arg(era->era).arg(chineseEraYear(*era, 1183));
 	QVERIFY(eras1183.contains(QString::fromUtf8("大定23")));
 	QVERIFY(eras1183.contains(QString::fromUtf8("淳熙10")));
 	QVERIFY(eras1183.contains(QString::fromUtf8("乾佑14")));

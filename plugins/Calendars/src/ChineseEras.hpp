@@ -19,31 +19,14 @@
 #define CHINESEERAS_HPP
 
 #include <QList>
+#include <QString>
+#include <QVector>
 
 //! @struct ChineseEra
-//! @brief One segment of a Chinese reign era (nianhao) or, before era names
-//! existed, of a ruler's regnal years.
-//! @ingroup calendars
-//!
-//! Segments are split at ruler changes, so the same era name can appear in
-//! several consecutive segments, and parallel regimes produce overlapping
-//! segments. Dates are Julian Day Numbers of the segment's first and last
-//! day in the historical calendar. firstLunarYear is the astronomical year
-//! number (year 0 = 1 B.C.) of the Gregorian year in which the Chinese New
-//! Year of era year startEraYear fell, so era year n corresponds to the
-//! Chinese year beginning in firstLunarYear + (n - startEraYear).
-//!
-//! Era data adapted from the Dharma Drum Buddhist College (DDBC) Time
-//! Authority Database, 2012-02 release, via the ChineseEraConverter
-//! project (https://github.com/rosemori/ChineseEraConverter), distributed
-//! under the Creative Commons Attribution-ShareAlike 3.0 Unported License
-//! (https://creativecommons.org/licenses/by-sa/3.0/). Source:
-//! https://authority.dila.edu.tw/docs/open_content/
-struct ChineseEra
 {
-	const char *polity;	//!< regime, e.g. 唐
-	const char *ruler;	//!< ruler, e.g. 太宗
-	const char *era;	//!< era name, e.g. 贞观; （无年号） for regnal years
+	QString polity;		//!< regime, e.g. 唐
+	QString ruler;		//!< ruler, e.g. 太宗
+	QString era;		//!< era name, e.g. 贞观; （无年号） for regnal years
 	int firstLunarYear;	//!< astronomical year of startEraYear's Chinese New Year
 	int startEraYear;	//!< first era year of this segment
 	int endEraYear;		//!< last era year of this segment
@@ -51,8 +34,12 @@ struct ChineseEra
 	int endJdn;		//!< Julian Day Number of the segment's last day
 };
 
-extern const ChineseEra chineseEras[];
-extern const int chineseErasCount;
+//! All era segments, loaded on first use from the data file
+//! modules/Calendars/chinese_eras.tsv. Empty if the file cannot be found.
+const QVector<ChineseEra>& chineseEras();
+
+//! Load era segments from a specific file (used by tests). Returns success.
+bool chineseErasLoadFromFile(const QString &fileName);
 
 //! All era segments covering the given Julian Day Number (parallel regimes
 //! and mid-year era changes can yield several).

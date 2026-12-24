@@ -199,14 +199,13 @@ void CalendarsDialog::createDialogContent()
 
 	// Fill the era name combo box. Era and polity names are proper nouns and
 	// stay in Chinese characters. Typing filters the list.
-	for (int i=0; i<chineseErasCount; i++)
+	for (int i=0; i<chineseEras().size(); i++)
 	{
-		const ChineseEra &era=chineseEras[i];
+		const ChineseEra &era=chineseEras().at(i);
 		const int firstYear=(era.firstLunarYear<0) ? era.firstLunarYear-1 : era.firstLunarYear;
 		const int lastYear=firstYear+(era.endEraYear-era.startEraYear);
 		ui->chineseEraComboBox->addItem(QString("%1 · %2 (%3, %4-%5)")
-			.arg(QString::fromUtf8(era.polity), QString::fromUtf8(era.era),
-			     QString::fromUtf8(era.ruler))
+			.arg(era.polity, era.era, era.ruler)
 			.arg(firstYear).arg(lastYear), i);
 	}
 	ui->chineseEraComboBox->completer()->setFilterMode(Qt::MatchContains);
@@ -221,7 +220,7 @@ void CalendarsDialog::createDialogContent()
 		{
 			const QList<const ChineseEra*> eras=chineseErasForJdn(ChineseCalendar::fixedFromChinese(parts)+1721425);
 			if (!eras.isEmpty())
-				ui->chineseEraComboBox->setCurrentIndex(int(eras.first()-chineseEras));
+				ui->chineseEraComboBox->setCurrentIndex(int(eras.first()-chineseEras().constData()));
 		}
 	}
 	chineseEraSelectionChanged(ui->chineseEraComboBox->currentIndex());
@@ -539,12 +538,10 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	for (const ChineseEra *era : eras)
 	{
 		const int eraYear=chineseEraYear(*era, lunarYear);
-		if (QString::fromUtf8(era->era)==QString::fromUtf8("（无年号）"))
-			eraStrings << QString("%1 · %2 %3").arg(QString::fromUtf8(era->polity),
-								 QString::fromUtf8(era->ruler)).arg(eraYear);
+		if (era->era==QString::fromUtf8("（无年号）"))
+			eraStrings << QString("%1 · %2 %3").arg(era->polity, era->ruler).arg(eraYear);
 		else
-			eraStrings << QString("%1 · %2 %3").arg(QString::fromUtf8(era->polity),
-								 QString::fromUtf8(era->era)).arg(eraYear);
+			eraStrings << QString("%1 · %2 %3").arg(era->polity, era->era).arg(eraYear);
 	}
 	ui->chineseEraLabel->setText(eraStrings.isEmpty()
 		? qc_("No era name recorded for this date", "Chinese calendar")
@@ -613,9 +610,9 @@ void CalendarsDialog::stepChineseYear(int step)
 
 void CalendarsDialog::chineseEraSelectionChanged(int index)
 {
-	if (index<0 || index>=chineseErasCount)
+	if (index<0 || index>=chineseEras().size())
 		return;
-	const ChineseEra &era=chineseEras[index];
+	const ChineseEra &era=chineseEras().at(index);
 	ui->chineseEraYearSpinBox->setRange(era.startEraYear, era.endEraYear);
 	ui->chineseEraYearSpinBox->setValue(qBound(era.startEraYear, 1, era.endEraYear));
 }
@@ -623,9 +620,9 @@ void CalendarsDialog::chineseEraSelectionChanged(int index)
 void CalendarsDialog::chineseEraGo()
 {
 	const int index=ui->chineseEraComboBox->currentData().toInt();
-	if (index<0 || index>=chineseErasCount)
+	if (index<0 || index>=chineseEras().size())
 		return;
-	const ChineseEra &era=chineseEras[index];
+	const ChineseEra &era=chineseEras().at(index);
 	const int lunarYear=era.firstLunarYear+(ui->chineseEraYearSpinBox->value()-era.startEraYear);
 	// Chinese year count 0 began in astronomical year -2696 (2697 B.C.).
 	const int yearCount=lunarYear+2696;
