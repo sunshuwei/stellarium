@@ -9,6 +9,7 @@ name: "Windows installer (x64)"
 # Rebuild installer for plug-in 0.2.1 with master sync.
 # Rebuild installer for plug-in 0.3.0 (catalogue editor, user catalogues).
 # Rebuild installer for plug-in 0.3.1 (UI style alignment, toolbar icon fix).
+# Rebuild installer for plug-in 0.3.2 (toolbar icon size, mansion column).
 
 on:
   workflow_dispatch:
