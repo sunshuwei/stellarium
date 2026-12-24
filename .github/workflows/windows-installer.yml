@@ -8,7 +8,8 @@ name: "Windows installer (x64)"
 # Rebuild installer for plug-in 0.2.0 (manual markers, About page, folder-open fix).
 # Rebuild installer for plug-in 0.2.1 with master sync.
 # Rebuild installer for plug-in 0.3.0 (catalogue editor, user catalogues).
-#Rebuildinstallerforplug-in0.3.1(UIstylealignment,toolbariconfix).concurrency: 
+# Rebuild installer for plug-in 0.3.1 (UI style alignment, toolbar icon fix).
+
 on:
   workflow_dispatch:
   push:
