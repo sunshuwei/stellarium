@@ -79,6 +79,8 @@ private slots:
 	// step the Chinese calendar by one month or year, keeping the day of month where possible
 	void stepChineseMonth(int step);
 	void stepChineseYear(int step);
+	void chineseEraSelectionChanged(int index);
+	void chineseEraGo();
 
 	void resetCalendarsSettings();
 };

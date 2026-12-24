@@ -77,6 +77,8 @@ SET(Calendars_SRCS
     BahaiAstronomicalCalendar.cpp
     ChineseCalendar.hpp
     ChineseCalendar.cpp
+    ChineseEras.hpp
+    ChineseEras.cpp
     JapaneseCalendar.hpp
     JapaneseCalendar.cpp
     KoreanCalendar.hpp
