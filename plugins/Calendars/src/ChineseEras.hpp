@@ -23,6 +23,8 @@
 #include <QVector>
 
 //! @struct ChineseEra
+//! One reign-era segment of the Chinese era table.
+struct ChineseEra
 {
 	QString polity;		//!< regime, e.g. 唐
 	QString ruler;		//!< ruler, e.g. 太宗
