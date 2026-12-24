@@ -99,6 +99,7 @@ private:
 	QList<QTreeWidgetItem*> selectedCatalogItems() const;
 	bool editorLoadFile(const QString& filePath, bool userCatalog);
 	void editorShowCatalog(int index);
+	void updateEditorMansionColumn();
 	void editorApplyCatalogFields();
 	bool editorValidate(QString* error, int* badRow);
 	bool editorWriteFile(const QString& filePath, QString* error);

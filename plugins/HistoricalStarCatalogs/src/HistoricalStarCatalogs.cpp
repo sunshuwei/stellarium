@@ -66,13 +66,18 @@
 namespace
 {
 
-//! Render one of the plug-in's own SVG button icons (resources/) at the
-//! size the bottom button bar uses.  Rendering explicitly avoids relying
-//! on the qsvg image-format plug-in being present.
+//! Render one of the plug-in's own SVG button icons (resources/).
+//! StelButton treats input pixmaps as GUI_INPUT_PIXMAPS_SCALE (5) times
+//! the logical size and sets that as the device pixel ratio, so the
+//! bundled plug-ins ship 160x160 button PNGs for a 32px logical button.
+//! Rendering the SVG at 32x32 made the button show at 32/5 = 6.4px
+//! (a needle point next to the bundled icons); render at 160x160 to
+//! match.  Rendering explicitly also avoids relying on the qsvg
+//! image-format plug-in being present.
 QPixmap pluginButtonIcon(const QString& resourcePath)
 {
 	QSvgRenderer renderer(resourcePath);
-	QPixmap pixmap(32, 32);
+	QPixmap pixmap(160, 160);
 	pixmap.fill(Qt::transparent);
 	if (renderer.isValid())
 	{

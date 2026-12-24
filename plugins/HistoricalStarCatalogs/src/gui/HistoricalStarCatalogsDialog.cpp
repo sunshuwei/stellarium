@@ -782,6 +782,11 @@ QWidget* HistoricalStarCatalogsDialog::createEditorTab()
 	        editorProxy, &QSortFilterProxyModel::setFilterFixedString);
 	connect(editorModel, &QAbstractTableModel::dataChanged, this,
 	        [this](){ editorDirty = true; });
+	// The 所在宿 column only applies to 入宿度/去极度; follow the
+	// coordinate-system combo (editable, so watch the text).
+	connect(editorSystemCombo, &QComboBox::currentTextChanged, this,
+	        [this](){ updateEditorMansionColumn(); });
+	updateEditorMansionColumn();
 
 	QHBoxLayout* saveLayout = new QHBoxLayout();
 	QPushButton* saveButton = new QPushButton(QStringLiteral("保存"), tab);
@@ -890,7 +895,33 @@ void HistoricalStarCatalogsDialog::editorShowCatalog(int index)
 	editorDefaultColorEdit->setText(catalog.value("default_color").toString());
 	editorDescriptionEdit->setText(catalog.value("data_description").toString());
 	entryModel(editorModel)->setEntries(catalog.value("data").toArray());
+	updateEditorMansionColumn();
 	editorDirty = false;
+}
+
+//! Show the editor table's 所在宿 (mansion) column only for the
+//! traditional 入宿度/去极度 system (equatorial_cn), the only system
+//! that uses it.  Hiding is display-only: the underlying entry data
+//! keeps any mansion field unchanged.
+void HistoricalStarCatalogsDialog::updateEditorMansionColumn()
+{
+	if (editorTable == Q_NULLPTR || editorSystemCombo == Q_NULLPTR)
+		return;
+	int mansionColumn = -1;
+	const auto& cols = CatalogEntryModel::columns();
+	for (int i = 0; i < cols.size(); ++i)
+	{
+		if (QLatin1String(cols.at(i).key) == QLatin1String("mansion"))
+		{
+			mansionColumn = i;
+			break;
+		}
+	}
+	if (mansionColumn < 0)
+		return;
+	const bool cn = (editorSystemCombo->currentText().trimmed()
+	                 == QStringLiteral("equatorial_cn"));
+	editorTable->setColumnHidden(mansionColumn, !cn);
 }
 
 void HistoricalStarCatalogsDialog::editorApplyCatalogFields()
