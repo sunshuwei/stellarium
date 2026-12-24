@@ -100,6 +100,7 @@ private:
 	bool editorLoadFile(const QString& filePath, bool userCatalog);
 	void editorShowCatalog(int index);
 	void updateEditorMansionColumn();
+	QString editorCoordinateSystemKey() const;
 	void editorApplyCatalogFields();
 	bool editorValidate(QString* error, int* badRow);
 	bool editorWriteFile(const QString& filePath, QString* error);

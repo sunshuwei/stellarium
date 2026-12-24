@@ -63,6 +63,62 @@
 namespace
 {
 
+//! The single source of coordinate-system display names and axis
+//! titles for the whole dialog.  The catalogue editor, the manual
+//! marker page and the fallback-system combo all build their items
+//! from this table, so the wording cannot fork between pages again
+//! (0.3.2 had raw keys in the editor, Chinese names for manual
+//! markers and English names for the fallback system).
+struct CoordinateSystemInfo
+{
+	const char* key;         //!< value stored in JSON coordinate_system
+	const char* displayName; //!< name shown in every combo box
+	const char* xTitle;      //!< editor table header / manual x label
+	const char* yTitle;      //!< editor table header / manual y label
+};
+const QVector<CoordinateSystemInfo>& coordinateSystems()
+{
+	static const QVector<CoordinateSystemInfo> systems = {
+		{"equatorialJ2000", "赤道坐标 (J2000)", "赤经", "赤纬"},
+		{"equatorial", "赤道坐标（指定年份）", "赤经", "赤纬"},
+		{"equatorial_dms", "赤道坐标（度分秒）", "赤经", "赤纬"},
+		{"eclipticJ2000", "黄道坐标 (J2000)", "黄经", "黄纬"},
+		{"ecliptic", "黄道坐标（指定年份）", "黄经", "黄纬"},
+		{"equatorial_cn", "入宿度 / 去极度", "入宿度", "去极度"},
+		{"horizontal", "地平坐标", "方位角", "高度角"},
+		{"galactic", "银道坐标", "银经", "银纬"},
+		{"supergalactic", "超星系坐标", "超星系经度", "超星系纬度"},
+	};
+	return systems;
+}
+//! Look up by JSON key or by display name (the editor combo is
+//! editable, so the user may type either); nullptr when unknown.
+const CoordinateSystemInfo* coordinateSystemInfo(const QString& keyOrName)
+{
+	for (const CoordinateSystemInfo& info : coordinateSystems())
+	{
+		if (keyOrName == QLatin1String(info.key)
+		    || keyOrName == QString::fromUtf8(info.displayName))
+			return &info;
+	}
+	return nullptr;
+}
+//! Fill a combo from the shared table, optionally restricted to the
+//! given keys (in table order).  The JSON key rides in item data and
+//! is also the item tooltip, so the stored value stays discoverable.
+void fillCoordinateSystemCombo(QComboBox* combo, const QStringList& keys = QStringList())
+{
+	for (const CoordinateSystemInfo& info : coordinateSystems())
+	{
+		if (!keys.isEmpty() && !keys.contains(QLatin1String(info.key)))
+			continue;
+		combo->addItem(QString::fromUtf8(info.displayName),
+		               QString::fromLatin1(info.key));
+		combo->setItemData(combo->count() - 1,
+		                   QString::fromLatin1(info.key), Qt::ToolTipRole);
+	}
+}
+
 //! Table model over the entry array of one catalogue.  Cells are
 //! produced on demand, so even a catalogue with tens of thousands of
 //! entries (e.g. GC1937) only renders the visible rows; searching goes
@@ -75,8 +131,8 @@ public:
 	static const QVector<Column>& columns()
 	{
 		static const QVector<Column> cols = {
-			{"name", "星名"}, {"mansion", "所在宿"}, {"x", "x（赤经/黄经/入宿度）"},
-			{"y", "y（赤纬/黄纬/去极度）"}, {"icon", "形状"}, {"color", "颜色"},
+			{"name", "星名"}, {"mansion", "所在宿"}, {"x", "赤经"},
+			{"y", "赤纬"}, {"icon", "形状"}, {"color", "颜色"},
 			{"size", "大小"}, {"show_names", "显示星名"}, {"id_star", "证认"},
 			{"HIP", "HIP"}, {"Gaia", "Gaia"}, {"note", "备注"},
 		};
@@ -93,6 +149,19 @@ public:
 	}
 	QJsonArray entries() const { return m_entries; }
 
+	//! The x/y column headers follow the selected coordinate system
+	//! （赤经/赤纬， 黄经/黄纬， 入宿度/去极度， ...): the system is
+	//! already chosen in the combo above the table, so the header
+	//! shows only that system's wording.  Data keys stay x/y.
+	void setCoordinateTitles(const QString& xTitle, const QString& yTitle)
+	{
+		if (m_xTitle == xTitle && m_yTitle == yTitle)
+			return;
+		m_xTitle = xTitle;
+		m_yTitle = yTitle;
+		emit headerDataChanged(Qt::Horizontal, 0, columns().size() - 1);
+	}
+
 	int rowCount(const QModelIndex& parent = QModelIndex()) const override
 	{
 		return parent.isValid() ? 0 : m_entries.size();
@@ -106,7 +175,14 @@ public:
 	{
 		if (role == Qt::DisplayRole && orientation == Qt::Horizontal
 		    && section >= 0 && section < columns().size())
+		{
+			const QLatin1String key(columns().at(section).key);
+			if (key == QLatin1String("x"))
+				return m_xTitle;
+			if (key == QLatin1String("y"))
+				return m_yTitle;
 			return QString::fromUtf8(columns().at(section).title);
+		}
 		if (role == Qt::DisplayRole && orientation == Qt::Vertical)
 			return section + 1;
 		return QVariant();
@@ -228,6 +304,8 @@ public:
 
 private:
 	QJsonArray m_entries;
+	QString m_xTitle = QStringLiteral("赤经");
+	QString m_yTitle = QStringLiteral("赤纬");
 };
 
 CatalogEntryModel* entryModel(QAbstractTableModel* model)
@@ -452,13 +530,11 @@ QWidget* HistoricalStarCatalogsDialog::createCatalogTab()
 	QHBoxLayout* fallbackLayout = new QHBoxLayout();
 	fallbackLayout->addWidget(new QLabel(q_("Fallback coordinate system:"), tab));
 	fallbackSystemCombo = new QComboBox(tab);
-	fallbackSystemCombo->addItem(qc_("Equatorial (J2000.0)", "coordinate system"), "equatorialJ2000");
-	fallbackSystemCombo->addItem(qc_("Equatorial", "coordinate system"), "equatorial");
-	fallbackSystemCombo->addItem(qc_("Horizontal", "coordinate system"), "horizontal");
-	fallbackSystemCombo->addItem(qc_("Galactic", "coordinate system"), "galactic");
-	fallbackSystemCombo->addItem(qc_("Supergalactic", "coordinate system"), "supergalactic");
-	fallbackSystemCombo->addItem(qc_("Ecliptic", "coordinate system"), "ecliptic");
-	fallbackSystemCombo->addItem(qc_("Ecliptic (J2000.0)", "coordinate system"), "eclipticJ2000");
+	fillCoordinateSystemCombo(fallbackSystemCombo,
+	                          {QStringLiteral("equatorialJ2000"), QStringLiteral("equatorial"),
+	                           QStringLiteral("eclipticJ2000"), QStringLiteral("ecliptic"),
+	                           QStringLiteral("horizontal"), QStringLiteral("galactic"),
+	                           QStringLiteral("supergalactic")});
 	const int fallbackIndex = fallbackSystemCombo->findData(plugin->fallbackCoordinateSystem());
 	if (fallbackIndex >= 0)
 		fallbackSystemCombo->setCurrentIndex(fallbackIndex);
@@ -685,12 +761,7 @@ QWidget* HistoricalStarCatalogsDialog::createEditorTab()
 	form->addRow(QStringLiteral("星表名称 (id):"), editorIdEdit);
 	editorSystemCombo = new QComboBox(infoGroup);
 	editorSystemCombo->setEditable(true);
-	for (const QString& system : {QStringLiteral("equatorialJ2000"), QStringLiteral("equatorial"),
-	                              QStringLiteral("equatorial_dms"), QStringLiteral("eclipticJ2000"),
-	                              QStringLiteral("ecliptic"), QStringLiteral("equatorial_cn"),
-	                              QStringLiteral("horizontal"), QStringLiteral("galactic"),
-	                              QStringLiteral("supergalactic")})
-		editorSystemCombo->addItem(system, system);
+	fillCoordinateSystemCombo(editorSystemCombo);
 	form->addRow(QStringLiteral("坐标系:"), editorSystemCombo);
 	QHBoxLayout* epochLayout = new QHBoxLayout();
 	editorEpochEdit = new QLineEdit(infoGroup);
@@ -899,14 +970,32 @@ void HistoricalStarCatalogsDialog::editorShowCatalog(int index)
 	editorDirty = false;
 }
 
-//! Show the editor table's 所在宿 (mansion) column only for the
-//! traditional 入宿度/去极度 system (equatorial_cn), the only system
-//! that uses it.  Hiding is display-only: the underlying entry data
-//! keeps any mansion field unchanged.
+//! JSON key for the editor combo's current text: a listed display
+//! name (or a typed key) resolves through the shared table; an
+//! unknown typed value is kept verbatim so foreign systems survive
+//! an edit round-trip.
+QString HistoricalStarCatalogsDialog::editorCoordinateSystemKey() const
+{
+	const QString text = editorSystemCombo->currentText().trimmed();
+	const CoordinateSystemInfo* info = coordinateSystemInfo(text);
+	return info ? QString::fromLatin1(info->key) : text;
+}
+
+//! Follow the editor's coordinate system in the table: the x/y
+//! headers show only that system's wording （赤经/赤纬， 黄经/黄纬，
+//! 入宿度/去极度， 方位角/高度角， 银经/银纬， ...), and the 所在宿
+//! (mansion) column shows only for 入宿度/去极度 (equatorial_cn),
+//! the only system that uses it.  Hiding is display-only: the
+//! underlying entry data keeps any mansion field unchanged.
 void HistoricalStarCatalogsDialog::updateEditorMansionColumn()
 {
 	if (editorTable == Q_NULLPTR || editorSystemCombo == Q_NULLPTR)
 		return;
+	const CoordinateSystemInfo* info =
+	        coordinateSystemInfo(editorCoordinateSystemKey());
+	if (info && editorModel)
+		entryModel(editorModel)->setCoordinateTitles(
+	                QString::fromUtf8(info->xTitle), QString::fromUtf8(info->yTitle));
 	int mansionColumn = -1;
 	const auto& cols = CatalogEntryModel::columns();
 	for (int i = 0; i < cols.size(); ++i)
@@ -919,8 +1008,7 @@ void HistoricalStarCatalogsDialog::updateEditorMansionColumn()
 	}
 	if (mansionColumn < 0)
 		return;
-	const bool cn = (editorSystemCombo->currentText().trimmed()
-	                 == QStringLiteral("equatorial_cn"));
+	const bool cn = (editorCoordinateSystemKey() == QStringLiteral("equatorial_cn"));
 	editorTable->setColumnHidden(mansionColumn, !cn);
 }
 
@@ -936,7 +1024,7 @@ void HistoricalStarCatalogsDialog::editorApplyCatalogFields()
 	// Only the fields shown in the form are touched; every other field
 	// (json_author, source, mansions, unknown keys, ...) is preserved.
 	catalog["id"] = editorIdEdit->text().trimmed();
-	catalog["coordinate_system"] = editorSystemCombo->currentText().trimmed();
+	catalog["coordinate_system"] = editorCoordinateSystemKey();
 	if (editorEpochEdit->text().trimmed().isEmpty())
 		catalog.remove("epoch");
 	else
@@ -1158,11 +1246,10 @@ QWidget* HistoricalStarCatalogsDialog::createManualTab()
 	form->addRow(QStringLiteral("星名:"), manualNameEdit);
 
 	manualSystemCombo = new QComboBox(formGroup);
-	manualSystemCombo->addItem(QStringLiteral("赤道坐标 (J2000)"), "equatorialJ2000");
-	manualSystemCombo->addItem(QStringLiteral("赤道坐标（指定年份）"), "equatorial");
-	manualSystemCombo->addItem(QStringLiteral("黄道坐标 (J2000)"), "eclipticJ2000");
-	manualSystemCombo->addItem(QStringLiteral("黄道坐标（指定年份）"), "ecliptic");
-	manualSystemCombo->addItem(QStringLiteral("入宿度 / 去极度"), "equatorial_cn");
+	fillCoordinateSystemCombo(manualSystemCombo,
+	                          {QStringLiteral("equatorialJ2000"), QStringLiteral("equatorial"),
+	                           QStringLiteral("eclipticJ2000"), QStringLiteral("ecliptic"),
+	                           QStringLiteral("equatorial_cn")});
 	form->addRow(QStringLiteral("坐标系:"), manualSystemCombo);
 
 	manualMansionLabel = new QLabel(QStringLiteral("所在宿:"), formGroup);
@@ -1307,24 +1394,24 @@ void HistoricalStarCatalogsDialog::updateCoordinateLabels()
 	// 所在宿 only applies to 入宿度/去极度; hide the whole row otherwise.
 	manualMansionLabel->setVisible(cn);
 	manualMansionCombo->setVisible(cn);
+	const CoordinateSystemInfo* info = coordinateSystemInfo(system);
+	if (info)
+	{
+		manualXLabel->setText(QString::fromUtf8(info->xTitle) + QStringLiteral(":"));
+		manualYLabel->setText(QString::fromUtf8(info->yTitle) + QStringLiteral(":"));
+	}
 	if (cn)
 	{
-		manualXLabel->setText(QStringLiteral("入宿度:"));
-		manualYLabel->setText(QStringLiteral("去极度:"));
 		manualXEdit->setPlaceholderText(QStringLiteral("如 8.25（周天 365.25 度）"));
 		manualYEdit->setPlaceholderText(QStringLiteral("如 59.5"));
 	}
 	else if (ecliptic)
 	{
-		manualXLabel->setText(QStringLiteral("黄经:"));
-		manualYLabel->setText(QStringLiteral("黄纬:"));
 		manualXEdit->setPlaceholderText(QStringLiteral("如 123.45°"));
 		manualYEdit->setPlaceholderText(QStringLiteral("如 +12°34'56\""));
 	}
 	else
 	{
-		manualXLabel->setText(QStringLiteral("赤经:"));
-		manualYLabel->setText(QStringLiteral("赤纬:"));
 		manualXEdit->setPlaceholderText(QStringLiteral("如 12h34m56s 或 123.45°"));
 		manualYEdit->setPlaceholderText(QStringLiteral("如 +12°34'56\" 或 -12.5°"));
 	}
