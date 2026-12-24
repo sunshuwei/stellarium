@@ -18,6 +18,7 @@
  */
 
 #include <QRegularExpression>
+#include <QSignalBlocker>
 
 #include "Calendars.hpp"
 #include "CalendarsDialog.hpp"
@@ -35,6 +36,7 @@
 #include "RevisedJulianCalendar.hpp"
 #include "GregorianCalendar.hpp"
 #include "ByzantineCalendar.hpp"
+#include "ChineseCalendar.hpp"
 //#include "MayaHaabCalendar.hpp"
 //#include "MayaTzolkinCalendar.hpp"
 //#include "AztecXihuitlCalendar.hpp"
@@ -59,6 +61,8 @@ void CalendarsDialog::retranslate()
 	{
 		ui->retranslateUi(dialog);
 		setAboutHtml();
+		if (cal && cal->getCal("Chinese"))
+			populateChineseParts(cal->getCal("Chinese")->getDate());
 	}
 }
 
@@ -83,8 +87,6 @@ void CalendarsDialog::createDialogContent()
 #ifdef STELLARIUM_RELEASE_BUILD
 	ui->labelRDvalue->hide();
 	ui->labelRD->hide();
-	// DISABLE handling Chinese etc for now, TBD!
-	ui->tabs->removeTab(2);
 #else
 	connect(cal->getCal("Julian"), &JulianCalendar::jdChanged, this, [=](double jd){ui->labelRDvalue->setText(QString::number(Calendar::fixedFromJD(jd, true)));});
 #endif
@@ -100,7 +102,7 @@ void CalendarsDialog::createDialogContent()
 	connect(cal->getCal("MayaTzolkin"),        &Calendar::partsChanged, this, &CalendarsDialog::populateMayaTzolkinParts);
 	connect(cal->getCal("AztecXihuitl"),       &Calendar::partsChanged, this, &CalendarsDialog::populateAztecXihuitlParts);
 	connect(cal->getCal("AztecTonalpohualli"), &Calendar::partsChanged, this, &CalendarsDialog::populateAztecTonalpohualliParts);
-	//connect(cal->getCal("Chinese"), &Calendar::partsChanged, this, &CalendarsDialog::populateChineseParts);
+	connect(cal->getCal("Chinese"),            &Calendar::partsChanged, this, &CalendarsDialog::populateChineseParts);
 
 	connectBoolProperty(ui->julianCheckBox,             "Calendars.flagShowJulian");
 	connectBoolProperty(ui->revisedJulianCheckBox,      "Calendars.flagShowRevisedJulian");
@@ -182,7 +184,19 @@ void CalendarsDialog::createDialogContent()
 	connect(ui->nextXihuitlButton,           &QPushButton::clicked, this, [=](){ core->addSolarDays(365.);});
 	connect(ui->previousTonalpohualliButton, &QPushButton::clicked, this, [=](){ core->addSolarDays(-260.);});
 	connect(ui->nextTonalpohualliButton,     &QPushButton::clicked, this, [=](){ core->addSolarDays(260.);});
+	connect(ui->chineseCycleSpinBox, qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
+	connect(ui->chineseYearSpinBox,  qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
+	connect(ui->chineseMonthSpinBox, qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
+	connect(ui->chineseDaySpinBox,   qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
+	connect(ui->chineseLeapMonthCheckBox, &QCheckBox::toggled, this, &CalendarsDialog::chineseChanged);
+	connect(ui->previousChineseMonthButton, &QPushButton::clicked, this, [=](){ stepChineseMonth(-1);});
+	connect(ui->nextChineseMonthButton,     &QPushButton::clicked, this, [=](){ stepChineseMonth(1);});
+	connect(ui->previousChineseYearButton,  &QPushButton::clicked, this, [=](){ stepChineseYear(-1);});
+	connect(ui->nextChineseYearButton,      &QPushButton::clicked, this, [=](){ stepChineseYear(1);});
 	connectIntProperty(ui->mayaCorrelationSpinBox, "Calendars.mayaCorrelationJD");
+
+	// Fill the Chinese tab immediately; afterwards partsChanged keeps it current.
+	populateChineseParts(cal->getCal("Chinese")->getDate());
 }
 
 void CalendarsDialog::setAboutHtml(void)
@@ -443,4 +457,105 @@ void CalendarsDialog::aztecTonalpohualliChanged()
 {
 	cal->getCal("AztecTonalpohualli")->setDate({ui->tonalpohualliNumberSpinBox->value(),
 						    ui->tonalpohualliNameSpinBox->value()});
+}
+
+void CalendarsDialog::populateChineseParts(QVector<int> parts)
+{
+	// parts={cycle, year, month, leap-month, day}
+	if (parts.size()<5)
+		return;
+
+	// Block signals while filling the widgets: intermediate combinations
+	// (e.g. new year with old month) must not jump the program date around.
+	const QSignalBlocker blockCycle(ui->chineseCycleSpinBox);
+	const QSignalBlocker blockYear(ui->chineseYearSpinBox);
+	const QSignalBlocker blockMonth(ui->chineseMonthSpinBox);
+	const QSignalBlocker blockLeap(ui->chineseLeapMonthCheckBox);
+	const QSignalBlocker blockDay(ui->chineseDaySpinBox);
+
+	ui->chineseCycleSpinBox->setValue(parts.at(0));
+	ui->chineseYearSpinBox->setValue(parts.at(1));
+	ui->chineseMonthSpinBox->setValue(parts.at(2));
+	ui->chineseLeapMonthCheckBox->setChecked(parts.at(3)!=0);
+	ui->chineseDaySpinBox->setValue(parts.at(4));
+
+	ChineseCalendar *chinese=dynamic_cast<ChineseCalendar*>(cal->getCal("Chinese"));
+	if (!chinese)
+		return;
+
+	// {Chinese year, cycle, year, year name, month, month name, "leap"|"", day, day name}
+	const QStringList strings=chinese->getDateStrings();
+	if (strings.size()>=9)
+	{
+		ui->chineseYearNameLineEdit->setText(strings.at(3));
+		ui->chineseMonthNameLineEdit->setText(strings.at(6).isEmpty() ? strings.at(5)
+									 : QString("%1 %2").arg(strings.at(6), strings.at(5)));
+		ui->chineseDayNameLineEdit->setText(strings.at(8));
+	}
+	ui->chineseDateLabel->setText(chinese->getFormattedDateString());
+
+	const QPair<QString,QString> terms=chinese->getSolarTermStrings();
+	ui->chineseSolarTermsLineEdit->setText(QString("%1: %2 - %3: %4").arg(
+		qc_("Major", "Chinese calendar: Major Solar Term"), terms.first,
+		qc_("Minor", "Chinese calendar: Minor Solar Term"), terms.second));
+}
+
+void CalendarsDialog::chineseChanged()
+{
+	cal->getCal("Chinese")->setDate({ui->chineseCycleSpinBox->value(),
+					 ui->chineseYearSpinBox->value(),
+					 ui->chineseMonthSpinBox->value(),
+					 ui->chineseLeapMonthCheckBox->isChecked() ? 1 : 0,
+					 ui->chineseDaySpinBox->value()});
+}
+
+void CalendarsDialog::stepChineseMonth(int step)
+{
+	const QVector<int> parts=cal->getCal("Chinese")->getDate();
+	if (parts.size()<5)
+		return;
+
+	const int rd=ChineseCalendar::fixedFromChinese(parts);
+	const int monthStart=rd-parts.at(4)+1;
+	const int targetStart=(step>0) ? ChineseCalendar::newMoonOnOrAfter(monthStart+1)
+				       : ChineseCalendar::newMoonBefore(monthStart);
+	const int targetMonthLength=ChineseCalendar::newMoonOnOrAfter(targetStart+1)-targetStart;
+	const int targetDay=qMin(qMax(parts.at(4), 1), targetMonthLength);
+
+	// Shift by whole days so the time of day is preserved.
+	StelApp::getInstance().getCore()->addSolarDays(double(targetStart+targetDay-1-rd));
+}
+
+void CalendarsDialog::stepChineseYear(int step)
+{
+	QVector<int> parts=cal->getCal("Chinese")->getDate();
+	if (parts.size()<5)
+		return;
+
+	int year=parts.at(1)+step;
+	if (year>60)
+	{
+		year-=60;
+		parts[0]++;
+	}
+	else if (year<1)
+	{
+		year+=60;
+		parts[0]--;
+	}
+	parts[1]=year;
+
+	// A leap month of this number may not exist in the target year.
+	if (parts.at(3)!=0)
+	{
+		const QVector<int> check=ChineseCalendar::chineseFromFixed(ChineseCalendar::fixedFromChinese(parts));
+		if (check.at(2)!=parts.at(2) || check.at(3)!=parts.at(3))
+			parts[3]=0;
+	}
+	// The same month may be shorter in the target year.
+	const int monthStart=ChineseCalendar::fixedFromChinese({parts.at(0), parts.at(1), parts.at(2), parts.at(3), 1});
+	const int monthLength=ChineseCalendar::newMoonOnOrAfter(monthStart+1)-monthStart;
+	parts[4]=qMin(qMax(parts.at(4), 1), monthLength);
+
+	cal->getCal("Chinese")->setDate(parts);
 }

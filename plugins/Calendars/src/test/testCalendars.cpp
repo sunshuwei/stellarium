@@ -58,6 +58,7 @@
 #include "../AztecTonalpohualliCalendar.hpp"
 #include "../BalinesePawukonCalendar.hpp"
 #include "../TibetanCalendar.hpp"
+#include "../ChineseCalendar.hpp"
 
 QTEST_GUILESS_MAIN(TestCalendars)
 
@@ -2020,3 +2021,24 @@ void TestCalendars::testTibetan()
 	QVERIFY(TibetanCalendar::tibetanFromFixed( 764652)==QVector<int>({2221,  6, 0,  6, 0}));
 }
 
+
+void TestCalendars::testChinese()
+{
+	// Chinese New Year dates: {cycle, year, month, leap-month, day}
+	QVERIFY(QVector<int>({79, 41, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2024,  2, 10})));
+	QVERIFY(QVector<int>({79, 42, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2025,  1, 29})));
+	QVERIFY(QVector<int>({79, 43, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2026,  2, 17})));
+	// 2025 has a leap 6th month, beginning 2025-07-25.
+	QVERIFY(QVector<int>({79, 42, 6, 1, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2025,  7, 25})));
+	QVERIFY(GregorianCalendar::fixedFromGregorian({2025, 7, 25})==ChineseCalendar::fixedFromChinese({79, 42, 6, 1, 1}));
+
+	// Round trip over two centuries.
+	for (int rd=GregorianCalendar::fixedFromGregorian({1900, 1, 1});
+	     rd<GregorianCalendar::fixedFromGregorian({2100, 1, 1}); rd+=97)
+		QVERIFY2(rd==ChineseCalendar::fixedFromChinese(ChineseCalendar::chineseFromFixed(rd)),
+			 qPrintable(QString("Chinese round trip failed for RD %1").arg(rd)));
+
+	// Sexagesimal names (an instance fills the translated name tables).
+	ChineseCalendar chinese(2460000.5);
+	QVERIFY(ChineseCalendar::yearName(41).first==QString::fromUtf8("Jiǎchén"));
+}

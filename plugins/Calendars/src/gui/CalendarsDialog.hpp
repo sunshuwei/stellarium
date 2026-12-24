@@ -61,6 +61,7 @@ private slots:
 	void populateMayaTzolkinParts(QVector<int> parts);
 	void populateAztecXihuitlParts(QVector<int> parts);
 	void populateAztecTonalpohualliParts(QVector<int> parts);
+	void populateChineseParts(QVector<int> parts);
 
 	// handle changes in the editable fields. One method per calendar.
 	void julianChanged();
@@ -73,6 +74,11 @@ private slots:
 	void mayaTzolkinChanged();
 	void aztecXihuitlChanged();
 	void aztecTonalpohualliChanged();
+	void chineseChanged();
+
+	// step the Chinese calendar by one month or year, keeping the day of month where possible
+	void stepChineseMonth(int step);
+	void stepChineseYear(int step);
 
 	void resetCalendarsSettings();
 };

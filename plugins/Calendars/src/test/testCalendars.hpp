@@ -42,6 +42,7 @@ private slots:
 	void testOldHindu();
 	void testNewHindu();
 	void testTibetan();
+	void testChinese();
 };
 
 #endif // _TESTCALENDARS_HPP
