@@ -46,6 +46,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QMessageBox>
 #include <QProcess>
 #include <QPushButton>
@@ -208,10 +209,11 @@ public:
 		return true;
 	}
 
-	void appendEntry(const QJsonObject& entry)
+	void insertEntry(int row, const QJsonObject& entry)
 	{
-		beginInsertRows(QModelIndex(), m_entries.size(), m_entries.size());
-		m_entries.append(entry);
+		row = qBound(0, row, m_entries.size());
+		beginInsertRows(QModelIndex(), row, row);
+		m_entries.insert(row, entry);
 		endInsertRows();
 	}
 
@@ -231,6 +233,25 @@ private:
 CatalogEntryModel* entryModel(QAbstractTableModel* model)
 {
 	return static_cast<CatalogEntryModel*>(model);
+}
+
+//! Dark list/table colours copied from the bundled style sheet
+//! (data/gui/normalStyle.css, QListView rules).  The global sheet
+//! styles QTreeView grey (rgb(76,77,80)) and leaves QTableView at the
+//! platform default (white), while the bundled plug-ins' lists are
+//! QListView-based and black; apply the QListView colours to this
+//! dialog's tree and table so they match.
+QString darkItemViewStyle(const QString& selector)
+{
+	return selector + QStringLiteral(
+		" { background: rgb(31, 31, 31); alternate-background-color: rgb(38, 38, 38);"
+		" color: rgb(170, 173, 164); border: none; }"
+		" %1::item:hover { background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,"
+		" stop: 0 rgb(55, 55, 40), stop: 1 rgb(35, 35, 31)); }"
+		" %1::item:selected { background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,"
+		" stop: 0 rgb(177, 130, 43), stop: 1 rgb(210, 207, 133)); color: rgb(0, 0, 0); }"
+		" %1 QHeaderView::section { background-color: rgb(31, 31, 31);"
+		" color: rgb(255, 255, 255); font: bold; border: none; }").arg(selector);
 }
 
 } // namespace
@@ -294,11 +315,16 @@ void HistoricalStarCatalogsDialog::retranslate()
 
 void HistoricalStarCatalogsDialog::createDialogContent()
 {
+	// Zero margins/spacing and the "titleBar" object name, as in the
+	// bundled plug-ins' .ui files: normalStyle.css paints the black
+	// gradient via the QFrame#titleBar selector, which only matches
+	// when the object name is set (the .ui name="titleBar").
 	QVBoxLayout* mainLayout = new QVBoxLayout(dialog);
-	mainLayout->setContentsMargins(6, 6, 6, 6);
-	mainLayout->setSpacing(6);
+	mainLayout->setContentsMargins(0, 0, 0, 0);
+	mainLayout->setSpacing(0);
 
 	TitleBar* titleBar = new TitleBar(dialog);
+	titleBar->setObjectName(QStringLiteral("titleBar"));
 	titleBar->setTitle(q_("Historical Star Catalogs"));
 	mainLayout->addWidget(titleBar);
 	connect(titleBar, &TitleBar::closeClicked, this, &StelDialog::close);
@@ -314,6 +340,7 @@ void HistoricalStarCatalogsDialog::createDialogContent()
 
 	statusLabel = new QLabel(dialog);
 	statusLabel->setWordWrap(true);
+	statusLabel->setContentsMargins(6, 2, 6, 6);
 	mainLayout->addWidget(statusLabel);
 	connect(plugin, &HistoricalStarCatalogs::markersChanged,
 	        this, &HistoricalStarCatalogsDialog::setStatus);
@@ -359,6 +386,7 @@ QWidget* HistoricalStarCatalogsDialog::createCatalogTab()
 	        this, &HistoricalStarCatalogsDialog::openUserCatalogDirectory);
 
 	catalogTree = new QTreeWidget(tab);
+	catalogTree->setStyleSheet(darkItemViewStyle(QStringLiteral("QTreeWidget")));
 	catalogTree->setHeaderHidden(true);
 	catalogTree->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	catalogTree->setToolTip(QStringLiteral("双击条目在文件管理器中定位对应文件；选中后可点「编辑选中星表」"));
@@ -704,13 +732,19 @@ QWidget* HistoricalStarCatalogsDialog::createEditorTab()
 	editorSearchEdit = new QLineEdit(tab);
 	editorSearchEdit->setPlaceholderText(QStringLiteral("搜索条目（星名、宿、证认、HIP…），大星表请先搜索再编辑"));
 	searchLayout->addWidget(editorSearchEdit, 1);
-	QPushButton* addEntryButton = new QPushButton(QStringLiteral("新增条目"), tab);
+	QPushButton* insertBeforeButton = new QPushButton(QStringLiteral("在选中行前插入"), tab);
+	QPushButton* insertAfterButton = new QPushButton(QStringLiteral("在选中行后插入"), tab);
+	insertBeforeButton->setToolTip(QStringLiteral("未选中行时追加到末尾；也可右键表格行插入"));
+	insertAfterButton->setToolTip(QStringLiteral("未选中行时追加到末尾；也可右键表格行插入"));
 	QPushButton* deleteEntryButton = new QPushButton(QStringLiteral("删除选中条目"), tab);
-	searchLayout->addWidget(addEntryButton);
+	searchLayout->addWidget(insertBeforeButton);
+	searchLayout->addWidget(insertAfterButton);
 	searchLayout->addWidget(deleteEntryButton);
 	layout->addLayout(searchLayout);
-	connect(addEntryButton, &QPushButton::clicked,
-	        this, &HistoricalStarCatalogsDialog::editorAddEntry);
+	connect(insertBeforeButton, &QPushButton::clicked,
+	        this, [this](){ editorInsertEntry(false); });
+	connect(insertAfterButton, &QPushButton::clicked,
+	        this, [this](){ editorInsertEntry(true); });
 	connect(deleteEntryButton, &QPushButton::clicked,
 	        this, &HistoricalStarCatalogsDialog::editorDeleteEntry);
 
@@ -720,6 +754,23 @@ QWidget* HistoricalStarCatalogsDialog::createEditorTab()
 	editorProxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
 	editorProxy->setFilterKeyColumn(-1);
 	editorTable = new QTableView(tab);
+	editorTable->setStyleSheet(darkItemViewStyle(QStringLiteral("QTableView"))
+	                           + QStringLiteral(" QTableView { gridline-color: rgb(60, 60, 60); }"));
+	editorTable->setContextMenuPolicy(Qt::CustomContextMenu);
+	connect(editorTable, &QTableView::customContextMenuRequested, this,
+	        [this](const QPoint& pos){
+		        const QModelIndex index = editorTable->indexAt(pos);
+		        if (index.isValid())
+			        editorTable->setCurrentIndex(index);
+		        QMenu menu(editorTable);
+		        menu.addAction(QStringLiteral("在选中行前插入"),
+		                       this, [this](){ editorInsertEntry(false); });
+		        menu.addAction(QStringLiteral("在选中行后插入"),
+		                       this, [this](){ editorInsertEntry(true); });
+		        menu.addAction(QStringLiteral("删除选中条目"),
+		                       this, &HistoricalStarCatalogsDialog::editorDeleteEntry);
+		        menu.exec(editorTable->viewport()->mapToGlobal(pos));
+	        });
 	editorTable->setModel(editorProxy);
 	editorTable->setSelectionBehavior(QAbstractItemView::SelectRows);
 	editorTable->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -887,30 +938,37 @@ void HistoricalStarCatalogsDialog::editorCatalogIndexChanged(int index)
 	editorShowCatalog(index);
 }
 
-void HistoricalStarCatalogsDialog::editorAddEntry()
+void HistoricalStarCatalogsDialog::editorInsertEntry(bool afterCurrent)
 {
 	if (editorCurrentIndex < 0)
 	{
 		setStatus(QStringLiteral("请先打开一部星表再新增条目。"));
 		return;
 	}
+	// Insert relative to the selected row in source-model terms, so
+	// the position is also correct while a search filter is active;
+	// without a selection the new entry goes to the end.
+	const QModelIndex current = editorTable->currentIndex();
+	int row = entryModel(editorModel)->rowCount();
+	if (current.isValid())
+		row = editorProxy->mapToSource(current).row() + (afterCurrent ? 1 : 0);
 	QJsonObject entry;
 	entry["name"] = QStringLiteral("新星名");
 	entry["x"] = QString();
 	entry["y"] = QString();
-	entryModel(editorModel)->appendEntry(entry);
+	entryModel(editorModel)->insertEntry(row, entry);
 	editorDirty = true;
-	const QModelIndex source = editorModel->index(entryModel(editorModel)->rowCount() - 1, 0);
-	const QModelIndex proxy = editorProxy->mapFromSource(source);
+	const QModelIndex proxy = editorProxy->mapFromSource(editorModel->index(row, 0));
 	if (proxy.isValid())
 	{
 		editorTable->setCurrentIndex(proxy);
 		editorTable->scrollTo(proxy);
 		editorTable->edit(proxy);
+		setStatus(QStringLiteral("已在第 %1 行插入新条目，保存后生效。").arg(row + 1));
 	}
 	else
 	{
-		setStatus(QStringLiteral("已在末尾新增条目（当前搜索过滤下不可见，请清空搜索框查看）。"));
+		setStatus(QStringLiteral("已在第 %1 行插入新条目（当前搜索过滤下不可见，请清空搜索框查看）。").arg(row + 1));
 	}
 }
 

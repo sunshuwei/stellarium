@@ -76,7 +76,7 @@ private slots:
 	void setStatus(const QString& status);
 
 	void editorCatalogIndexChanged(int index);
-	void editorAddEntry();
+	void editorInsertEntry(bool afterCurrent);
 	void editorDeleteEntry();
 	void editorSave(bool reloadAfter);
 	void editorReload();

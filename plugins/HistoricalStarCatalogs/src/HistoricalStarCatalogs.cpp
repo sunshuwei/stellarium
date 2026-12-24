@@ -79,6 +79,10 @@ QPixmap pluginButtonIcon(const QString& resourcePath)
 		QPainter painter(&pixmap);
 		renderer.render(&painter);
 	}
+	else
+	{
+		qWarning() << "HistoricalStarCatalogs: cannot load button icon" << resourcePath;
+	}
 	return pixmap;
 }
 
@@ -91,6 +95,12 @@ StelModule* HistoricalStarCatalogsStelPluginInterface::getStelModule() const
 
 StelPluginInfo HistoricalStarCatalogsStelPluginInterface::getPluginInfo() const
 {
+	// Allow to load the resources when used as a static plugin.
+	// Without this the linker drops the .qrc object from the static
+	// library, the button SVG icons never register, and the toolbar
+	// button renders as a transparent (invisible) pixmap.
+	Q_INIT_RESOURCE(HistoricalStarCatalogs);
+
 	StelPluginInfo info;
 	info.id = "HistoricalStarCatalogs";
 	info.displayedName = N_("Historical Star Catalogs");
