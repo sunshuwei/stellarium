@@ -999,7 +999,7 @@
             <bool>true</bool>
            </property>
            <property name="maxVisibleItems">
-            <number>20</number>
+            <number>10</number>
            </property>
           </widget>
          </item>

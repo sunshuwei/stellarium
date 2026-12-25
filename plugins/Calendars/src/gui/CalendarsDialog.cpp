@@ -208,6 +208,7 @@ void CalendarsDialog::createDialogContent()
 			.arg(era.polity, era.era, era.ruler)
 			.arg(firstYear).arg(lastYear), i);
 	}
+	ui->chineseEraComboBox->completer()->setMaxVisibleItems(10);
 	ui->chineseEraComboBox->completer()->setFilterMode(Qt::MatchContains);
 	ui->chineseEraComboBox->completer()->setCaseSensitivity(Qt::CaseInsensitive);
 	connect(ui->chineseEraComboBox, qOverload<int>(&QComboBox::currentIndexChanged),
@@ -544,7 +545,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 			eraStrings << QString("%1 · %2 %3").arg(era->polity, era->era).arg(eraYear);
 	}
 	ui->chineseEraLabel->setText(eraStrings.isEmpty()
-		? qc_("No era name recorded for this date", "Chinese calendar")
+		? qc_("No era name", "Chinese calendar")
 		: eraStrings.join(QString::fromUtf8("；")));
 }
 
