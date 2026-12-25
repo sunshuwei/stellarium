@@ -532,7 +532,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 
 	// Era names covering this date. Parallel regimes and mid-year era
 	// changes can give several; list them all.
-	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2696;
+	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2636;
 	const QList<const ChineseEra*> eras=chineseErasForJdn(ChineseCalendar::fixedFromChinese(parts)+1721425);
 	QStringList eraStrings;
 	for (const ChineseEra *era : eras)
@@ -624,8 +624,8 @@ void CalendarsDialog::chineseEraGo()
 		return;
 	const ChineseEra &era=chineseEras().at(index);
 	const int lunarYear=era.firstLunarYear+(ui->chineseEraYearSpinBox->value()-era.startEraYear);
-	// Chinese year count 0 began in astronomical year -2696 (2697 B.C.).
-	const int yearCount=lunarYear+2696;
+	// ChineseCalendar epoch: cycle 1, year 1 began in astronomical year -2636 (2637 B.C.).
+	const int yearCount=lunarYear+2636;
 	const int cycle=int(std::floor(yearCount/60.))+1;
 	const int year=yearCount-(cycle-1)*60+1;
 	// Keep month and day from the panel, so a recorded month/day can be
