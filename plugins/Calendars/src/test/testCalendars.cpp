@@ -2039,9 +2039,11 @@ void TestCalendars::testChinese()
 		QVERIFY2(rd==ChineseCalendar::fixedFromChinese(ChineseCalendar::chineseFromFixed(rd)),
 			 qPrintable(QString("Chinese round trip failed for RD %1").arg(rd)));
 
-	// Sexagesimal names (an instance fills the translated name tables).
-	ChineseCalendar chinese(2460000.5);
-	QVERIFY(ChineseCalendar::yearName(41).first==QString::fromUtf8("Jiǎchén"));
+	// Sexagesimal numbers: year 41 is Jiǎchén (stem 1, branch 5). Do not
+	// instantiate ChineseCalendar here: its constructor retranslates the
+	// name tables through StelTranslator::globalTranslator, which is null
+	// in this unit test (no StelApp), and qc_() would dereference it.
+	QVERIFY(ChineseCalendar::sexagesimalNumbers(41)==QPair<int,int>(1, 5));
 
 	// Era names: 629 is Zhenguan 3 (Tang); 1183 has parallel regimes.
 	if (chineseEras().isEmpty())
