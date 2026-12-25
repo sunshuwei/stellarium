@@ -21,6 +21,7 @@
 #include <QFile>
 #include <QTextStream>
 #include <QDebug>
+#include <QStringList>
 
 namespace
 {
@@ -187,4 +188,25 @@ const ChineseMonth* chineseMonthForDate(int segment, int eraYear, int month, boo
 			return &entry;
 	}
 	return nullptr;
+}
+
+QString chineseHistoricalDateString(int jdn, int lunarYear)
+{
+	QStringList eraStrings;
+	for (const ChineseEra *era : chineseErasForJdn(jdn))
+	{
+		const int segment=int(era-chineseEras().constData());
+		const ChineseMonth *month=chineseMonthForJdn(segment, jdn);
+		QString text;
+		if (era->era==QString::fromUtf8("（无年号）"))
+			text=QString("%1 · %2").arg(era->polity, era->ruler);
+		else
+			text=QString("%1 · %2").arg(era->polity, era->era);
+		if (month)
+			text+=QString::fromUtf8(" %1年%2月%3日").arg(month->eraYear).arg(month->monthName).arg(jdn-month->firstJdn+1);
+		else
+			text+=QString(" %1").arg(chineseEraYear(*era, lunarYear));
+		eraStrings << text;
+	}
+	return eraStrings.join(QString::fromUtf8("；"));
 }

@@ -536,26 +536,10 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	// can give several; list them all.
 	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2636;
 	const int jdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
-	const QList<const ChineseEra*> eras=chineseErasForJdn(jdn);
-	QStringList eraStrings;
-	for (const ChineseEra *era : eras)
-	{
-		const int segment=int(era-chineseEras().constData());
-		const ChineseMonth *month=chineseMonthForJdn(segment, jdn);
-		QString text;
-		if (era->era==QString::fromUtf8("（无年号）"))
-			text=QString("%1 · %2").arg(era->polity, era->ruler);
-		else
-			text=QString("%1 · %2").arg(era->polity, era->era);
-		if (month)
-			text+=QString::fromUtf8(" %1年%2月%3日").arg(month->eraYear).arg(month->monthName).arg(jdn-month->firstJdn+1);
-		else
-			text+=QString(" %1").arg(chineseEraYear(*era, lunarYear));
-		eraStrings << text;
-	}
-	ui->chineseEraLabel->setText(eraStrings.isEmpty()
+	const QString eraString=chineseHistoricalDateString(jdn, lunarYear);
+	ui->chineseEraLabel->setText(eraString.isEmpty()
 		? qc_("No era name", "Chinese calendar")
-		: eraStrings.join(QString::fromUtf8("；")));
+		: eraString);
 }
 
 void CalendarsDialog::chineseChanged()

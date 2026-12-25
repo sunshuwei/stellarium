@@ -79,4 +79,12 @@ const ChineseMonth* chineseMonthForJdn(int segment, int jdn);
 //! number; leap selects the leap month of that number. nullptr if absent.
 const ChineseMonth* chineseMonthForDate(int segment, int eraYear, int month, bool leap);
 
+
+//! Historical date string for a Julian Day Number, e.g.
+//! "唐 · 贞观 3年正月十五日"; parallel regimes are joined by "；".
+//! lunarYear (astronomical year of the current Chinese New Year) is only
+//! used when the month table does not cover the date. Empty if no era
+//! segment covers the date.
+QString chineseHistoricalDateString(int jdn, int lunarYear);
+
 #endif
