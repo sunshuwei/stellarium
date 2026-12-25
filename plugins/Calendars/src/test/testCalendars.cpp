@@ -2077,8 +2077,14 @@ void TestCalendars::testChinese()
 	QVERIFY(chineseMonths().size()>50000);
 	int zhenguanSegment=-1;
 	for (int i=0; i<chineseEras().size(); i++)
-		if (chineseEras().at(i).era==QString::fromUtf8("贞观"))
+	{
+		// Era names repeat across regimes (e.g. Western Xia also had a
+		// Zhenguan era); pin down the Tang segment beginning in 627.
+		const ChineseEra &era=chineseEras().at(i);
+		if (era.polity==QString::fromUtf8("唐") && era.era==QString::fromUtf8("贞观")
+				&& era.firstLunarYear==627)
 			zhenguanSegment=i;
+	}
 	QVERIFY(zhenguanSegment>=0);
 	const ChineseMonth *zhenguan3=chineseMonthForDate(zhenguanSegment, 3, 1, false);
 	QVERIFY(zhenguan3!=nullptr);
