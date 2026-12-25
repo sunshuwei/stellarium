@@ -2043,7 +2043,7 @@ void TestCalendars::testChinese()
 	// instantiate ChineseCalendar here: its constructor retranslates the
 	// name tables through StelTranslator::globalTranslator, which is null
 	// in this unit test (no StelApp), and qc_() would dereference it.
-	QVERIFY(ChineseCalendar::sexagesimalNumbers(41)==QPair<int,int>(1, 5));
+	QVERIFY((ChineseCalendar::sexagesimalNumbers(41)==QPair<int,int>(1, 5)));
 
 	// Era names: 629 is Zhenguan 3 (Tang); 1183 has parallel regimes.
 	if (chineseEras().isEmpty())
