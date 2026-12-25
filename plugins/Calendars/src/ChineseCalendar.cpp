@@ -28,7 +28,11 @@ ChineseCalendar::ChineseCalendar(double jd): Calendar(jd)
 	ChineseCalendar::retranslate();
 }
 
-const int ChineseCalendar::chineseEpoch=GregorianCalendar::fixedFromGregorian({-2636, GregorianCalendar::february, 15}); // CC:UE 19.15
+// Huangdi epoch: cycle 1, year 1 (Jiazi) began in 2697 B.C., one full
+// sexagesimal cycle before the CC:UE epoch (2637 B.C., CC:UE 19.15).
+// Month and day reckoning is unchanged; only cycle numbering and the
+// total year count (Huangdi year) shift.
+const int ChineseCalendar::chineseEpoch=GregorianCalendar::fixedFromGregorian({-2696, GregorianCalendar::february, 15});
 QMap<int, QString> ChineseCalendar::majorSolarTerms;
 QMap<int, QString> ChineseCalendar::minorSolarTerms;
 QMap<int, QString> ChineseCalendar::celestialStems;
@@ -137,7 +141,7 @@ QStringList ChineseCalendar::getDateStrings() const
 	const QPair<QString,QString>dayNames=dayName(rd);
 
 	QStringList list;
-	list << QString::number((parts.at(0)-1)*60+parts.at(1)-1);           // 0:Chinese year
+	list << QString::number((parts.at(0)-1)*60+parts.at(1));             // 0:Huangdi year
 	list << QString::number(parts.at(0));                                // 1:cycle
 	list << QString::number(parts.at(1));                                // 2:year
 	list << QString("%1 (%2)").arg(yearNames.first, yearNames.second);   // 3:yearStemBranch
@@ -154,18 +158,17 @@ QStringList ChineseCalendar::getDateStrings() const
 QString ChineseCalendar::getFormattedDateString() const
 {
 	QStringList str=getDateStrings();
-	// Format: "Day [D] ([stem/branch]) - Month [M]<sub>[leap]</sub> ([stem/branch]) - year [Y]: [N] in cycle [C] ([stem/branch])")
+	// Format: "Day [D] ([stem/branch]) - Month [M]<sub>[leap]</sub> ([stem/branch]) - Huangdi Year [Y] ([stem/branch]) in cycle [C]")
 	// TRANSLATORS: Chinese Calendar output string
-	return QString(qc_("Day %1 (%2) - Month %3<sub>%4</sub> (%5) <br/>Year %6: %7 (%8) in cycle %9", "Chinese calendar output")).arg(
+	return QString(qc_("Day %1 (%2) - Month %3<sub>%4</sub> (%5) <br/>Huangdi Year %6 (%7) in cycle %8", "Chinese calendar output")).arg(
 				str.at(7), // 1 dayNr
 				str.at(8), // 2 dayStemBranch
 				str.at(4), // 3 monthNum
 				str.at(6), // 4 monthLeap
 				str.at(5), // 5 monthStemBranch
-				str.at(0), // 6 yearNrTotal
-				str.at(2), // 7 yearNrInCycle
-				str.at(3), // 8 yearStemBranch
-				str.at(1)  // 9 cycleNr
+				str.at(0), // 6 Huangdi year
+				str.at(3), // 7 yearStemBranch
+				str.at(1)  // 8 cycleNr
 				);
 }
 

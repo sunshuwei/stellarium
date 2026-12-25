@@ -2025,13 +2025,14 @@ void TestCalendars::testTibetan()
 
 void TestCalendars::testChinese()
 {
-	// Chinese New Year dates: {cycle, year, month, leap-month, day}
-	QVERIFY(QVector<int>({78, 41, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2024,  2, 10})));
-	QVERIFY(QVector<int>({78, 42, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2025,  1, 29})));
-	QVERIFY(QVector<int>({78, 43, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2026,  2, 17})));
+	// Chinese New Year dates: {cycle, year, month, leap-month, day}.
+	// Cycles count from the Huangdi epoch (2697 B.C.): 2024 is cycle 79.
+	QVERIFY(QVector<int>({79, 41, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2024,  2, 10})));
+	QVERIFY(QVector<int>({79, 42, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2025,  1, 29})));
+	QVERIFY(QVector<int>({79, 43, 1, 0, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2026,  2, 17})));
 	// 2025 has a leap 6th month, beginning 2025-07-25.
-	QVERIFY(QVector<int>({78, 42, 6, 1, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2025,  7, 25})));
-	QVERIFY(GregorianCalendar::fixedFromGregorian({2025, 7, 25})==ChineseCalendar::fixedFromChinese({78, 42, 6, 1, 1}));
+	QVERIFY(QVector<int>({79, 42, 6, 1, 1})==ChineseCalendar::chineseFromFixed(GregorianCalendar::fixedFromGregorian({2025,  7, 25})));
+	QVERIFY(GregorianCalendar::fixedFromGregorian({2025, 7, 25})==ChineseCalendar::fixedFromChinese({79, 42, 6, 1, 1}));
 
 	// Round trip over two centuries.
 	for (int rd=GregorianCalendar::fixedFromGregorian({1900, 1, 1});
@@ -2054,13 +2055,13 @@ void TestCalendars::testChinese()
 		QVERIFY2(chineseErasLoadFromFile(sourceData), qPrintable(sourceData));
 	}
 	QVERIFY(chineseEras().size()>900);
-	const int jdn629=ChineseCalendar::fixedFromChinese({55, 26, 6, 0, 1})+1721425;
+	const int jdn629=ChineseCalendar::fixedFromChinese({56, 26, 6, 0, 1})+1721425;
 	bool foundZhenguan=false;
 	for (const ChineseEra *era : chineseErasForJdn(jdn629))
 		if (era->era==QString::fromUtf8("贞观"))
 			foundZhenguan=(chineseEraYear(*era, 629)==3);
 	QVERIFY(foundZhenguan);
-	const int jdn1183=ChineseCalendar::fixedFromChinese({64, 40, 8, 0, 15})+1721425;
+	const int jdn1183=ChineseCalendar::fixedFromChinese({65, 40, 8, 0, 15})+1721425;
 	QStringList eras1183;
 	for (const ChineseEra *era : chineseErasForJdn(jdn1183))
 		eras1183 << QString("%1%2").arg(era->era).arg(chineseEraYear(*era, 1183));

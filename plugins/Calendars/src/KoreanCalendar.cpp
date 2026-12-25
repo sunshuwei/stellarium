@@ -444,7 +444,7 @@ QPair<QString, QString> KoreanCalendar::dayName(int rd)
 // Return Korean year number beginning in Winter of Gregorian year gYear (CC:UE before 19.27, but with Korean year number)
 int KoreanCalendar::koreanNewYearInGregorianYear(int gYear)
 {
-	return gYear+1-GregorianCalendar::gregorianYearFromFixed(ChineseCalendar::chineseEpoch)-304;
+	return gYear+1-GregorianCalendar::gregorianYearFromFixed(ChineseCalendar::chineseEpoch)-364;
 }
 
 //// Return Chinese year number beginning in Winter of Gregorian year gYear (CC:UE 19.27)
@@ -481,7 +481,7 @@ int KoreanCalendar::koreanAge(const QVector<int> &birthdate, int rd)
 // Return Korean Year in the Danki system, counting from 2333BCE. (CC:UE 19.37)
 int KoreanCalendar::koreanYear(int cycle, int year)
 {
-	return cycle*60+year-364;
+	return cycle*60+year-424;
 }
 
 

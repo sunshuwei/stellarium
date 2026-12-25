@@ -177,7 +177,7 @@ public slots:
 	static int chineseYearMarriageAugury(int cycle, int year);
 
 public:
-	static const int chineseEpoch; //! RD of Gregorian {-2636, february, 15}. CC:UE 19.15
+	static const int chineseEpoch; //! RD of Gregorian {-2696, february, 15}: Huangdi epoch, one cycle before CC:UE 19.15
 
 protected:
 	static QMap<int, QString> majorSolarTerms;

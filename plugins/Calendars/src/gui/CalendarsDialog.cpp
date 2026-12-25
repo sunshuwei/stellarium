@@ -534,7 +534,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	// Era names covering this date, with the historical month and day
 	// from the month table. Parallel regimes and mid-year era changes
 	// can give several; list them all.
-	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2636;
+	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2696;
 	const int jdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
 	const QString eraString=chineseHistoricalDateString(jdn, lunarYear);
 	ui->chineseEraLabel->setText(eraString.isEmpty()
@@ -631,8 +631,8 @@ void CalendarsDialog::chineseEraGo()
 		return;
 	}
 	const int lunarYear=era.firstLunarYear+(ui->chineseEraYearSpinBox->value()-era.startEraYear);
-	// ChineseCalendar epoch: cycle 1, year 1 began in astronomical year -2636 (2637 B.C.).
-	const int yearCount=lunarYear+2636;
+	// Huangdi epoch: cycle 1, year 1 began in astronomical year -2696 (2697 B.C.).
+	const int yearCount=lunarYear+2696;
 	const int cycle=int(std::floor(yearCount/60.))+1;
 	const int year=yearCount-(cycle-1)*60+1;
 	// Keep month and day from the panel, so a recorded month/day can be

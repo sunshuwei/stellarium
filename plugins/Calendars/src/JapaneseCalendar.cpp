@@ -316,7 +316,7 @@ int JapaneseCalendar::newYearOnOrBefore(int rd)
 int JapaneseCalendar::japaneseYear(int cycle, int year)
 {
 	// The cycle/year is identical to the Chinese cycle/year!
-	return (cycle-34)*60+year+3;
+	return (cycle-35)*60+year+3;
 }
 
 
