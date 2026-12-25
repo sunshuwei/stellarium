@@ -29,6 +29,20 @@
 #include "SolarSystem.hpp"
 #include "StelLocationMgr.hpp"
 
+namespace
+{
+//! DeltaT [seconds] for a Julian day. In the running application this
+//! uses the user-selected algorithm from StelCore. Without a StelApp
+//! instance (e.g. in the unit tests) StelApp::getInstance() would
+//! dereference the null singleton, so fall back to the default
+//! algorithm instead.
+double deltaTSeconds(double jd)
+{
+	if (StelApp::isInitialized())
+		return StelApp::getInstance().getCore()->computeDeltaT(jd);
+	return StelUtils::getDeltaTByEspenakMeeusModified(jd);
+}
+}
 
 QString Calendar::getFormattedDateString(const QVector<int> &date, QString sep)
 {
@@ -195,7 +209,7 @@ double Calendar::localFromStandard(double rd_zone, const StelLocation &loc)
 double Calendar::ephemerisCorrection(double rd)
 {
 	double jd=jdFromMoment(rd, false);
-	double deltaT=StelApp::getInstance().getCore()->computeDeltaT(jd);
+	double deltaT=deltaTSeconds(jd);
 	return deltaT/86400.;
 }
 double Calendar::dynamicalFromUniversal(double rd_ut)
@@ -263,24 +277,21 @@ double Calendar::midday(int rd, const StelLocation &loc)
 // return sidereal time (at Greenwich) at moment rd_ut (CC:UE 14.27)
 double Calendar::siderealFromMoment(double rd_ut)
 {
-	static StelCore *core = StelApp::getInstance().getCore();
 	double jd=jdFromMoment(rd_ut, false);
-	double jde=jd+core->computeDeltaT(jd)/86400.;
+	double jde=jd+deltaTSeconds(jd)/86400.;
 	return GETSTELMODULE(SolarSystem)->getEarth()->getSiderealTime(jd, jde);
 }
 
 double Calendar::obliquity(double rd_ut)
 {
-	static StelCore *core = StelApp::getInstance().getCore();
 	double jde=jdFromMoment(rd_ut, false);
-	jde+=core->computeDeltaT(jde)/86400.;
+	jde+=deltaTSeconds(jde)/86400.;
 	return getPrecessionAngleVondrakEpsilon(jde)*M_180_PI;
 }
 double Calendar::declination(double rd_ut, double eclLat, double eclLong)
 {
-	static StelCore *core = StelApp::getInstance().getCore();
 	double jde=jdFromMoment(rd_ut, false);
-	jde+=core->computeDeltaT(jde)/86400.;
+	jde+=deltaTSeconds(jde)/86400.;
 	double epsRad=getPrecessionAngleVondrakEpsilon(jde);
 	double raRad, declRad;
 	StelUtils::eclToEqu(eclLong*M_PI_180, eclLat*M_PI_180, epsRad, &raRad, &declRad);
@@ -288,9 +299,8 @@ double Calendar::declination(double rd_ut, double eclLat, double eclLong)
 }
 double Calendar::rightAscension(double rd_ut, double eclLat, double eclLong)
 {
-	static StelCore *core = StelApp::getInstance().getCore();
 	double jde=jdFromMoment(rd_ut, false);
-	jde+=core->computeDeltaT(jde)/86400.;
+	jde+=deltaTSeconds(jde)/86400.;
 	double epsRad=getPrecessionAngleVondrakEpsilon(jde);
 	double raRad, declRad;
 	StelUtils::eclToEqu(eclLong*M_PI_180, eclLat*M_PI_180, epsRad, &raRad, &declRad);
@@ -375,9 +385,8 @@ double Calendar::solarLongitude(double rd_ut)
 // return nutation in degrees for moment rd_ut (CC:UE 14.34, but we use our own solution)
 double Calendar::nutation(double rd_ut)
 {
-	static StelCore *core = StelApp::getInstance().getCore();
 	double jde=jdFromMoment(rd_ut, false);
-	jde+=core->computeDeltaT(jde)/86400.;
+	jde+=deltaTSeconds(jde)/86400.;
 	double deltaPsi, deltaEps;
 	getNutationAngles(jde, &deltaPsi, &deltaEps);
 	return deltaPsi*M_180_PI;
@@ -460,9 +469,8 @@ double Calendar::solarAltitude(double rd_ut, const StelLocation &loc)
 	const double psi=static_cast<double>(loc.getLongitude());
 	const double lambda=solarLongitude(rd_ut);
 
-	static StelCore *core = StelApp::getInstance().getCore();
 	double jde=jdFromMoment(rd_ut, false);
-	jde+=core->computeDeltaT(jde)/86400.;
+	jde+=deltaTSeconds(jde)/86400.;
 	double epsRad=getPrecessionAngleVondrakEpsilon(jde);
 	double raRad, declRad;
 	StelUtils::eclToEqu(lambda*M_PI_180, 0., epsRad, &raRad, &declRad);
@@ -878,9 +886,8 @@ double Calendar::lunarAltitude(double rd_ut, const StelLocation &loc)
 	double lambda=lunarLongitude(rd_ut);
 	double beta=lunarLatitude(rd_ut);
 
-	static StelCore *core = StelApp::getInstance().getCore();
 	double jde=jdFromMoment(rd_ut, false);
-	jde+=core->computeDeltaT(jde)/86400.;
+	jde+=deltaTSeconds(jde)/86400.;
 	double epsRad=getPrecessionAngleVondrakEpsilon(jde);
 	double raRad, declRad;
 	StelUtils::eclToEqu(lambda*M_PI_180, beta*M_PI_180, epsRad, &raRad, &declRad);
