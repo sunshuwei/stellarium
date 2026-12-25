@@ -1036,7 +1036,7 @@
          <item row="7" column="0" colspan="6">
           <widget class="QLabel" name="chineseProlepticNoteLabel">
            <property name="text">
-            <string comment="calendar">Before 1645, dates follow the 1645 calendar rules proleptically and may differ from the historical calendar by a day or in the leap month. Era names are given for the historical date.</string>
+            <string comment="calendar">Before 1645, dates follow the 1645 calendar rules proleptically and may differ from the historical calendar by a day or in the leap month. The era line gives the historical date from the month table.</string>
            </property>
            <property name="wordWrap">
             <bool>true</bool>

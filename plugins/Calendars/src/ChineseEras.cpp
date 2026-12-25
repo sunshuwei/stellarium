@@ -26,6 +26,8 @@ namespace
 {
 QVector<ChineseEra> eraSegments;
 bool eraSegmentsLoaded=false;
+QVector<ChineseMonth> monthTable;
+bool monthTableLoaded=false;
 
 bool loadEraFile(const QString &fileName)
 {
@@ -102,4 +104,87 @@ QList<const ChineseEra*> chineseErasForJdn(int jdn)
 int chineseEraYear(const ChineseEra &era, int lunarYear)
 {
 	return era.startEraYear + (lunarYear - era.firstLunarYear);
+}
+
+namespace
+{
+bool loadMonthFile(const QString &fileName)
+{
+	QFile file(fileName);
+	if (!file.open(QIODevice::ReadOnly|QIODevice::Text))
+		return false;
+	QVector<ChineseMonth> loaded;
+	QTextStream in(&file);
+#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
+	in.setCodec("UTF-8");
+#endif
+	while (!in.atEnd())
+	{
+		const QString line=in.readLine().trimmed();
+		if (line.isEmpty() || line.startsWith('#'))
+			continue;
+		const QStringList fields=line.split('\t');
+		if (fields.size()!=7)
+			continue;
+		ChineseMonth month;
+		month.segment=fields.at(0).toInt();
+		month.eraYear=fields.at(1).toInt();
+		month.month=fields.at(2).toInt();
+		month.leapType=fields.at(3).toInt();
+		month.monthName=fields.at(4);
+		month.firstJdn=fields.at(5).toInt();
+		month.days=fields.at(6).toInt();
+		loaded.append(month);
+	}
+	if (loaded.isEmpty())
+		return false;
+	monthTable=loaded;
+	monthTableLoaded=true;
+	return true;
+}
+}
+
+const QVector<ChineseMonth>& chineseMonths()
+{
+	if (!monthTableLoaded)
+	{
+		monthTableLoaded=true; // do not retry on every call
+		QString fileName;
+		try
+		{
+			fileName=StelFileMgr::findFile("modules/Calendars/chinese_months.tsv");
+		}
+		catch (...)
+		{
+		}
+		if (fileName.isEmpty() || !loadMonthFile(fileName))
+			qWarning() << "Calendars: could not load Chinese month data file modules/Calendars/chinese_months.tsv";
+	}
+	return monthTable;
+}
+
+bool chineseMonthsLoadFromFile(const QString &fileName)
+{
+	return loadMonthFile(fileName);
+}
+
+const ChineseMonth* chineseMonthForJdn(int segment, int jdn)
+{
+	for (const ChineseMonth &month : chineseMonths())
+	{
+		if (month.segment==segment && month.firstJdn<=jdn && jdn<month.firstJdn+month.days)
+			return &month;
+	}
+	return nullptr;
+}
+
+const ChineseMonth* chineseMonthForDate(int segment, int eraYear, int month, bool leap)
+{
+	for (const ChineseMonth &entry : chineseMonths())
+	{
+		if (entry.segment==segment && entry.eraYear==eraYear && entry.month==month
+				&& (leap ? entry.leapType!=0 : entry.leapType==0))
+			return &entry;
+	}
+	return nullptr;
 }

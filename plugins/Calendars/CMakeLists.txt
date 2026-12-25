@@ -7,7 +7,7 @@ ADD_SUBDIRECTORY( src )
 # Chinese era name data (CC BY-SA 3.0, see the header of the data file).
 # Installed as a separate data file below the Stellarium data directory,
 # where StelFileMgr::findFile() locates it.
-INSTALL(FILES data/chinese_eras.tsv
+INSTALL(FILES data/chinese_eras.tsv data/chinese_months.tsv
         DESTINATION ${SDATALOC}/modules/Calendars)
 
 IF(ENABLE_SCRIPT_QML)

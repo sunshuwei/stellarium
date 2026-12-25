@@ -272,7 +272,7 @@ void CalendarsDialog::setAboutHtml(void)
 	html += "<li>" + q_("Astronomically 'accurate' Hindu Solar and Lunar calendars") + "</li>";
 	html += "<li>" + q_("Tibetan (Phuglugs, Phug-pa, K&#x101;lacakra) calendar") + "</li>";
 	html += "<li>" + q_("Chinese calendar") + "</li>";
-	html += "<p>" + q_("The Chinese calendar follows the rules of 1645 (Qing dynasty). Dates before 1645 are proleptic and may differ from the historical calendar by a day or in the leap month. Era names (nianhao) are shown for the historical date; parallel regimes can give several era names for one date. Era data adapted from the Dharma Drum Buddhist College Time Authority Database (CC BY-SA 3.0).") + "</p>";
+	html += "<p>" + q_("The Chinese calendar follows the rules of 1645 (Qing dynasty). Dates before 1645 are proleptic and may differ from the historical calendar by a day or in the leap month. Era names (nianhao) are shown for the historical date; parallel regimes can give several era names for one date. Era and historical month data adapted from the Dharma Drum Buddhist College Time Authority Database (CC BY-SA 3.0).") + "</p>";
 	html += "<li>" + q_("Japanese calendar") + "</li>";
 	html += "<li>" + q_("Korean calendar") + "</li>";
 	html += "<li>" + q_("Vietnamese calendar") + "</li>";
@@ -531,18 +531,27 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 		qc_("Major", "Chinese calendar: Major Solar Term"), terms.first,
 		qc_("Minor", "Chinese calendar: Minor Solar Term"), terms.second));
 
-	// Era names covering this date. Parallel regimes and mid-year era
-	// changes can give several; list them all.
+	// Era names covering this date, with the historical month and day
+	// from the month table. Parallel regimes and mid-year era changes
+	// can give several; list them all.
 	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2636;
-	const QList<const ChineseEra*> eras=chineseErasForJdn(ChineseCalendar::fixedFromChinese(parts)+1721425);
+	const int jdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
+	const QList<const ChineseEra*> eras=chineseErasForJdn(jdn);
 	QStringList eraStrings;
 	for (const ChineseEra *era : eras)
 	{
-		const int eraYear=chineseEraYear(*era, lunarYear);
+		const int segment=int(era-chineseEras().constData());
+		const ChineseMonth *month=chineseMonthForJdn(segment, jdn);
+		QString text;
 		if (era->era==QString::fromUtf8("（无年号）"))
-			eraStrings << QString("%1 · %2 %3").arg(era->polity, era->ruler).arg(eraYear);
+			text=QString("%1 · %2").arg(era->polity, era->ruler);
 		else
-			eraStrings << QString("%1 · %2 %3").arg(era->polity, era->era).arg(eraYear);
+			text=QString("%1 · %2").arg(era->polity, era->era);
+		if (month)
+			text+=QString::fromUtf8(" %1年%2月%3日").arg(month->eraYear).arg(month->monthName).arg(jdn-month->firstJdn+1);
+		else
+			text+=QString(" %1").arg(chineseEraYear(*era, lunarYear));
+		eraStrings << text;
 	}
 	ui->chineseEraLabel->setText(eraStrings.isEmpty()
 		? qc_("No era name", "Chinese calendar")
@@ -624,6 +633,19 @@ void CalendarsDialog::chineseEraGo()
 	if (index<0 || index>=chineseEras().size())
 		return;
 	const ChineseEra &era=chineseEras().at(index);
+	// Prefer the historical calendar: month and day from the panel are
+	// read as the recorded date in this era segment's calendar.
+	const ChineseMonth *month=chineseMonthForDate(index, ui->chineseEraYearSpinBox->value(),
+			ui->chineseMonthSpinBox->value(), ui->chineseLeapMonthCheckBox->isChecked());
+	if (month)
+	{
+		const int day=qBound(1, ui->chineseDaySpinBox->value(), month->days);
+		const int targetJdn=month->firstJdn+day-1;
+		const QVector<int> parts=cal->getCal("Chinese")->getDate();
+		const int currentJdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
+		StelApp::getInstance().getCore()->addSolarDays(double(targetJdn-currentJdn));
+		return;
+	}
 	const int lunarYear=era.firstLunarYear+(ui->chineseEraYearSpinBox->value()-era.startEraYear);
 	// ChineseCalendar epoch: cycle 1, year 1 began in astronomical year -2636 (2637 B.C.).
 	const int yearCount=lunarYear+2636;

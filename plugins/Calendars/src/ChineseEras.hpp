@@ -51,4 +51,32 @@ QList<const ChineseEra*> chineseErasForJdn(int jdn);
 //! Gregorian year, within this segment.
 int chineseEraYear(const ChineseEra &era, int lunarYear);
 
+//! @struct ChineseMonth
+//! One month of the historical Chinese calendar within an era segment.
+struct ChineseMonth
+{
+	int segment;    //!< row index into chineseEras()
+	int eraYear;    //!< year number within the era segment
+	int month;      //!< month number (1..12; special values in some periods)
+	int leapType;   //!< 0 normal, 1 leap month, 2 intercalary ninth month
+	QString monthName; //!< e.g. 正, 闰六, 后九
+	int firstJdn;   //!< Julian Day Number of the month's first day
+	int days;       //!< month length in days
+};
+
+//! All historical months, loaded on first use from the data file
+//! modules/Calendars/chinese_months.tsv. Empty if the file cannot be found.
+const QVector<ChineseMonth>& chineseMonths();
+
+//! Load historical months from a specific file (used by tests).
+bool chineseMonthsLoadFromFile(const QString &fileName);
+
+//! Historical month of the given era segment covering the Julian Day
+//! Number, or nullptr if the segment's calendar does not cover it.
+const ChineseMonth* chineseMonthForJdn(int segment, int jdn);
+
+//! Historical month of the given era segment for an era year and month
+//! number; leap selects the leap month of that number. nullptr if absent.
+const ChineseMonth* chineseMonthForDate(int segment, int eraYear, int month, bool leap);
+
 #endif

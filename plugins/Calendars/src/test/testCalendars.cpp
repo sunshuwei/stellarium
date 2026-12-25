@@ -2067,4 +2067,25 @@ void TestCalendars::testChinese()
 	QVERIFY(eras1183.contains(QString::fromUtf8("大定23")));
 	QVERIFY(eras1183.contains(QString::fromUtf8("淳熙10")));
 	QVERIFY(eras1183.contains(QString::fromUtf8("乾佑14")));
+
+	// Historical month table: Zhenguan 3 first month began on JDN 1950830.
+	if (chineseMonths().isEmpty())
+	{
+		const QString sourceData=QString(__FILE__).section('/', 0, -4)+"/data/chinese_months.tsv";
+		QVERIFY2(chineseMonthsLoadFromFile(sourceData), qPrintable(sourceData));
+	}
+	QVERIFY(chineseMonths().size()>50000);
+	int zhenguanSegment=-1;
+	for (int i=0; i<chineseEras().size(); i++)
+		if (chineseEras().at(i).era==QString::fromUtf8("贞观"))
+			zhenguanSegment=i;
+	QVERIFY(zhenguanSegment>=0);
+	const ChineseMonth *zhenguan3=chineseMonthForDate(zhenguanSegment, 3, 1, false);
+	QVERIFY(zhenguan3!=nullptr);
+	QCOMPARE(zhenguan3->firstJdn, 1950830);
+	QCOMPARE(zhenguan3->days, 30);
+	const ChineseMonth *covering=chineseMonthForJdn(zhenguanSegment, 1950830+14);
+	QVERIFY(covering!=nullptr);
+	QCOMPARE(covering->eraYear, 3);
+	QCOMPARE(covering->month, 1);
 }
