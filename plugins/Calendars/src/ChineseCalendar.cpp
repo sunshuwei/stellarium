@@ -180,9 +180,9 @@ bool ChineseCalendar::usePingqiBefore1645() { return chineseUsePingqi; }
 // during the day counts as current that day, so evaluation is at the
 // end of the day (Beijing). Before 1645, optionally mean terms
 // (pingqi) instead of true terms (dingqi).
-static QPair<int,int> chineseSolarTermPair(int rd)
+static QPair<int,int> chineseSolarTermPair(int rd, bool historical=false)
 {
-	if (chineseUsePingqi && GregorianCalendar::gregorianYearFromFixed(rd)<1645)
+	if ((chineseUsePingqi || historical) && GregorianCalendar::gregorianYearFromFixed(rd)<1645)
 	{
 		const int solstice=ChineseCalendar::winterSolsticeOnOrBefore(rd+1);
 		const int step=int(std::floor((rd+1-solstice)/(365.242189/24.))); // mean tropical year, CC:UE 14.31
@@ -200,6 +200,12 @@ static QPair<int,int> chineseSolarTermPair(int rd)
 QPair<QString,QString> ChineseCalendar::getSolarTermStrings() const
 {
 	const QPair<int,int> pair=chineseSolarTermPair(fixedFromChinese(parts));
+	return {majorSolarTerms.value(pair.first), minorSolarTerms.value(pair.second)};
+}
+
+QPair<QString,QString> ChineseCalendar::getHistoricalSolarTermStrings() const
+{
+	const QPair<int,int> pair=chineseSolarTermPair(fixedFromChinese(parts), true);
 	return {majorSolarTerms.value(pair.first), minorSolarTerms.value(pair.second)};
 }
 

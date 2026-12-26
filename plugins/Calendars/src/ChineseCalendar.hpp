@@ -60,6 +60,10 @@ public slots:
 
 	//! get a pair of strings for the Solar Terms for a date
 	virtual QPair<QString,QString> getSolarTermStrings() const;
+	//! Solar terms as the historical calendar had them: mean terms
+	//! (pingqi) before 1645, true terms (dingqi) from 1645, regardless
+	//! of the panel pingqi option.
+	QPair<QString,QString> getHistoricalSolarTermStrings() const;
 
 	//! Before 1645 the historical calendar used mean solar terms
 	//! (pingqi: the tropical year divided equally from the winter

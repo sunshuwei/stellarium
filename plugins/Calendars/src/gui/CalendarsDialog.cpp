@@ -30,6 +30,7 @@
 #include "StelModule.hpp"
 #include "StelModuleMgr.hpp"
 #include "StelTranslator.hpp"
+#include "StelUtils.hpp"
 
 // We only need to include calendars when we have to call special functions.
 #include "JulianCalendar.hpp"
@@ -557,6 +558,40 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2696;
 	const int jdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
 	const QString eraString=chineseHistoricalDateString(jdn, lunarYear);
+	// Historical calendar section: terms as issued (pingqi before
+	// 1645) and the historical year/month/day sexagenary names from
+	// the month table, per covering regime.
+	const QPair<QString,QString> histTerms=chinese->getHistoricalSolarTermStrings();
+	ui->chineseHistoricalTermsLineEdit->setText(QString("%1: %2 - %3: %4").arg(
+		qc_("Major", "Chinese calendar: Major Solar Term"), histTerms.first,
+		qc_("Minor", "Chinese calendar: Minor Solar Term"), histTerms.second));
+	{
+		static const QString stems=QString::fromUtf8("甲乙丙丁戊己庚辛壬癸");
+		static const QString branches=QString::fromUtf8("子丑寅卯辰巳午未申酉戌亥");
+		const auto ganzhi=[&](int index){ return QString(stems.at(StelUtils::amod(index,10)))+branches.at(StelUtils::amod(index,12)); };
+		QStringList lines;
+		for (const ChineseEra *era : chineseErasForJdn(jdn))
+		{
+			const int segment=int(era-chineseEras().constData());
+			const ChineseMonth *month=chineseMonthForJdn(segment, jdn);
+			if (!month)
+				continue;
+			const int eraYear=month->eraYear;
+			const int segLunarYear=era->firstLunarYear+(eraYear-era->startEraYear);
+			const int yearIndex=StelUtils::amod(segLunarYear-4, 60);
+			int monthNumber=month->month;
+			if (monthNumber==-1) monthNumber=12; // la month
+			if (monthNumber==-2) monthNumber=1;
+			const int monthStem=StelUtils::amod((yearIndex%10%5)*2+2+(monthNumber-1), 10);
+			const int monthBranch=StelUtils::amod(monthNumber+1, 12);
+			lines << QString("%1 %2%3 %4%5 %6%7").arg(era->polity,
+				ganzhi(yearIndex), QString::fromUtf8("年"),
+				QString(stems.at(monthStem))+branches.at(monthBranch), QString::fromUtf8("月"),
+				ganzhi(jdn+49), QString::fromUtf8("日"));
+		}
+		ui->chineseHistoricalGanzhiLineEdit->setText(lines.join(QString::fromUtf8("；")));
+	}
+
 	ui->chineseEraLabel->setText(eraString.isEmpty()
 		? (jdn<chineseEraTableFirstJdn() ? qc_("Before era table", "Chinese calendar") : qc_("No era name", "Chinese calendar"))
 		: eraString);
