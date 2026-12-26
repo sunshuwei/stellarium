@@ -4,7 +4,7 @@ name: "Windows installer (x64)"
 # chinese-calendar-panel branch (master + Chinese calendar panel
 # tab) and upload it as an artifact.(retrigger)retrigger
 # Runs when this workflow file changes on that branch, or manually
-# from the Actions tab (workflow_dispatch). Retrigger. Again.
+# from the Actions tab (workflow_dispatch). Retrigger. Again. Now.
 
 on:
   workflow_dispatch:
