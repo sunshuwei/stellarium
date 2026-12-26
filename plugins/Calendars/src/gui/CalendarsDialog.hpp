@@ -87,6 +87,7 @@ private slots:
 
 	void resetCalendarsSettings();
 
+private:
 	// JDN the era selector was last synced to. populateChineseParts()
 	// runs on every frame while time flows; syncing the era controls
 	// every time would overwrite the user's selection before they can
