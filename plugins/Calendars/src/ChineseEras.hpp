@@ -87,4 +87,8 @@ const ChineseMonth* chineseMonthForDate(int segment, int eraYear, int month, boo
 //! segment covers the date.
 QString chineseHistoricalDateString(int jdn, int lunarYear);
 
+//! First JDN covered by the era table (221 B.C.); earlier dates used
+//! regnal years, which the table does not yet include. 0 if unloaded.
+int chineseEraTableFirstJdn();
+
 #endif

@@ -558,7 +558,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	const int jdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
 	const QString eraString=chineseHistoricalDateString(jdn, lunarYear);
 	ui->chineseEraLabel->setText(eraString.isEmpty()
-		? qc_("No era name", "Chinese calendar")
+		? (jdn<chineseEraTableFirstJdn() ? qc_("Before era table", "Chinese calendar") : qc_("No era name", "Chinese calendar"))
 		: eraString);
 
 	// Keep the era selector in sync with the displayed date: jumping

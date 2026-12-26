@@ -210,3 +210,12 @@ QString chineseHistoricalDateString(int jdn, int lunarYear)
 	}
 	return eraStrings.join(QString::fromUtf8("；"));
 }
+
+int chineseEraTableFirstJdn()
+{
+	int first=0;
+	for (const ChineseEra &era : chineseEras())
+		if (!first || era.startJdn<first)
+			first=era.startJdn;
+	return first;
+}
