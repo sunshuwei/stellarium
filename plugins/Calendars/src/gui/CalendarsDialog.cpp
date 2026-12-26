@@ -188,9 +188,8 @@ void CalendarsDialog::createDialogContent()
 	connect(ui->nextTonalpohualliButton,     &QPushButton::clicked, this, [=](){ core->addSolarDays(260.);});
 	connect(ui->chineseCycleSpinBox, qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
 	connect(ui->chineseYearSpinBox,  qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
-	connect(ui->chineseMonthSpinBox, qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
+	connect(ui->chineseMonthComboBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &CalendarsDialog::chineseChanged);
 	connect(ui->chineseDaySpinBox,   qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
-	connect(ui->chineseLeapMonthCheckBox, &QCheckBox::toggled, this, &CalendarsDialog::chineseChanged);
 	connect(ui->previousChineseMonthButton, &QPushButton::clicked, this, [=](){ stepChineseMonth(-1);});
 	connect(ui->nextChineseMonthButton,     &QPushButton::clicked, this, [=](){ stepChineseMonth(1);});
 	connect(ui->previousChineseYearButton,  &QPushButton::clicked, this, [=](){ stepChineseYear(-1);});
@@ -501,15 +500,29 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	// (e.g. new year with old month) must not jump the program date around.
 	const QSignalBlocker blockCycle(ui->chineseCycleSpinBox);
 	const QSignalBlocker blockYear(ui->chineseYearSpinBox);
-	const QSignalBlocker blockMonth(ui->chineseMonthSpinBox);
-	const QSignalBlocker blockLeap(ui->chineseLeapMonthCheckBox);
+	const QSignalBlocker blockMonth(ui->chineseMonthComboBox);
 	const QSignalBlocker blockDay(ui->chineseDaySpinBox);
 
 	ui->chineseCycleSpinBox->setValue(parts.at(0));
 	ui->chineseYearSpinBox->setValue(parts.at(1));
-	ui->chineseMonthSpinBox->setValue(parts.at(2));
-	ui->chineseLeapMonthCheckBox->setChecked(parts.at(3)!=0);
 	ui->chineseDaySpinBox->setValue(parts.at(4));
+	ui->chineseHuangdiYearLineEdit->setText(QString::number((parts.at(0)-1)*60+parts.at(1)));
+
+	// Month selector lists the months this year actually has: a leap
+	// month appears as its own entry (e.g. "leap 6") only in years
+	// that have one. Item data encodes month*2+leap.
+	ui->chineseMonthComboBox->clear();
+	for (int month=1; month<=12; month++)
+	{
+		ui->chineseMonthComboBox->addItem(QString::number(month), month*2);
+		const QVector<int> check=ChineseCalendar::chineseFromFixed(
+			ChineseCalendar::fixedFromChinese({parts.at(0), parts.at(1), month, 1, 1}));
+		if (check.at(2)==month && check.at(3)!=0)
+			ui->chineseMonthComboBox->addItem(
+				QString(qc_("leap %1", "Chinese calendar leap month")).arg(month), month*2+1);
+	}
+	ui->chineseMonthComboBox->setCurrentIndex(
+		ui->chineseMonthComboBox->findData(parts.at(2)*2+(parts.at(3)!=0 ? 1 : 0)));
 
 	ChineseCalendar *chinese=dynamic_cast<ChineseCalendar*>(cal->getCal("Chinese"));
 	if (!chinese)
@@ -540,14 +553,36 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	ui->chineseEraLabel->setText(eraString.isEmpty()
 		? qc_("No era name", "Chinese calendar")
 		: eraString);
+
+	// Keep the era selector in sync with the displayed date: jumping
+	// back to today (no era) clears the previous selection.
+	const QSignalBlocker blockEra(ui->chineseEraComboBox);
+	const QSignalBlocker blockEraYear(ui->chineseEraYearSpinBox);
+	const QList<const ChineseEra*> eras=chineseErasForJdn(jdn);
+	if (eras.isEmpty())
+	{
+		ui->chineseEraComboBox->setCurrentIndex(-1);
+		ui->chineseEraComboBox->setEditText(QString());
+	}
+	else
+	{
+		const ChineseEra *era=eras.first();
+		ui->chineseEraComboBox->setCurrentIndex(int(era-chineseEras().constData()));
+		ui->chineseEraYearSpinBox->setRange(era->startEraYear, era->endEraYear);
+		ui->chineseEraYearSpinBox->setValue(
+			qBound(era->startEraYear, chineseEraYear(*era, lunarYear), era->endEraYear));
+	}
 }
 
 void CalendarsDialog::chineseChanged()
 {
+	const int monthData=ui->chineseMonthComboBox->currentData().toInt();
+	if (monthData<2)
+		return;
 	cal->getCal("Chinese")->setDate({ui->chineseCycleSpinBox->value(),
 					 ui->chineseYearSpinBox->value(),
-					 ui->chineseMonthSpinBox->value(),
-					 ui->chineseLeapMonthCheckBox->isChecked() ? 1 : 0,
+					 monthData/2,
+					 monthData%2,
 					 ui->chineseDaySpinBox->value()});
 }
 
@@ -619,8 +654,9 @@ void CalendarsDialog::chineseEraGo()
 	const ChineseEra &era=chineseEras().at(index);
 	// Prefer the historical calendar: month and day from the panel are
 	// read as the recorded date in this era segment's calendar.
+	const int monthData=ui->chineseMonthComboBox->currentData().toInt();
 	const ChineseMonth *month=chineseMonthForDate(index, ui->chineseEraYearSpinBox->value(),
-			ui->chineseMonthSpinBox->value(), ui->chineseLeapMonthCheckBox->isChecked());
+			monthData/2, monthData%2!=0);
 	if (month)
 	{
 		const int day=qBound(1, ui->chineseDaySpinBox->value(), month->days);
@@ -638,7 +674,7 @@ void CalendarsDialog::chineseEraGo()
 	// Keep month and day from the panel, so a recorded month/day can be
 	// entered before or after selecting the era.
 	cal->getCal("Chinese")->setDate({cycle, year,
-					 ui->chineseMonthSpinBox->value(),
-					 ui->chineseLeapMonthCheckBox->isChecked() ? 1 : 0,
+					 monthData/2,
+					 monthData%2,
 					 ui->chineseDaySpinBox->value()});
 }
