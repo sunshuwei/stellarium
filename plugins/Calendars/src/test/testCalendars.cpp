@@ -2115,9 +2115,10 @@ void TestCalendars::testChinese()
 			<< "leap years before 1645, proleptic disagrees in" << disagree
 			<< "first in lunar year" << firstDisagree;
 		QVERIFY(compared>500);
-		// Temporary: surface the counts in CI logs (ctest prints only
-		// on failure). Replace 0 with the measured value once known.
-		QVERIFY2(disagree==0, qPrintable(QString("leap diagnostic compared=%1 disagree=%2 first=%3")
+		// Measured baseline (CI, commit b047e96): of 649 leap years
+		// before 1645, the proleptic dingqi leap month disagrees with
+		// the historical month table in 508, first in lunar year -101.
+		QVERIFY2(disagree==508, qPrintable(QString("leap diagnostic compared=%1 disagree=%2 first=%3")
 			.arg(compared).arg(disagree).arg(firstDisagree)));
 	}
 
