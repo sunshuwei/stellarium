@@ -213,6 +213,8 @@ void CalendarsDialog::createDialogContent()
 	connect(ui->chineseEraComboBox, qOverload<int>(&QComboBox::currentIndexChanged),
 		this, &CalendarsDialog::chineseEraSelectionChanged);
 	connect(ui->chineseEraGoButton, &QPushButton::clicked, this, &CalendarsDialog::chineseEraGo);
+	connect(ui->chineseEraYearSpinBox, qOverload<int>(&QSpinBox::valueChanged), this,
+		[this](int eraYear){ rebuildChineseEraMonths(ui->chineseEraComboBox->currentData().toInt(), eraYear); });
 	// Preselect the era of the current date, if any.
 	{
 		const QVector<int> parts=cal->getCal("Chinese")->getDate();
@@ -563,14 +565,17 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	{
 		ui->chineseEraComboBox->setCurrentIndex(-1);
 		ui->chineseEraComboBox->setEditText(QString());
+		ui->chineseEraMonthComboBox->clear();
 	}
 	else
 	{
 		const ChineseEra *era=eras.first();
-		ui->chineseEraComboBox->setCurrentIndex(int(era-chineseEras().constData()));
+		const int segment=int(era-chineseEras().constData());
+		ui->chineseEraComboBox->setCurrentIndex(segment);
 		ui->chineseEraYearSpinBox->setRange(era->startEraYear, era->endEraYear);
-		ui->chineseEraYearSpinBox->setValue(
-			qBound(era->startEraYear, chineseEraYear(*era, lunarYear), era->endEraYear));
+		const int eraYear=qBound(era->startEraYear, chineseEraYear(*era, lunarYear), era->endEraYear);
+		ui->chineseEraYearSpinBox->setValue(eraYear);
+		rebuildChineseEraMonths(segment, eraYear, jdn);
 	}
 }
 
@@ -642,8 +647,49 @@ void CalendarsDialog::chineseEraSelectionChanged(int index)
 	if (index<0 || index>=chineseEras().size())
 		return;
 	const ChineseEra &era=chineseEras().at(index);
+	const QSignalBlocker blockEraYear(ui->chineseEraYearSpinBox);
 	ui->chineseEraYearSpinBox->setRange(era.startEraYear, era.endEraYear);
 	ui->chineseEraYearSpinBox->setValue(qBound(era.startEraYear, 1, era.endEraYear));
+	rebuildChineseEraMonths(index, ui->chineseEraYearSpinBox->value());
+}
+
+void CalendarsDialog::rebuildChineseEraMonths(int segment, int eraYear, int selectJdn)
+{
+	// Historical months of this era year in this regime's calendar.
+	// They can differ from the proleptic panel months (e.g. Wang Mang's
+	// Jianchou year beginning, era changes inside a month), so the era
+	// row carries its own month and day fields. Item data is the index
+	// into chineseMonths().
+	const int previousData=ui->chineseEraMonthComboBox->currentData().toInt();
+	const QSignalBlocker blockMonth(ui->chineseEraMonthComboBox);
+	ui->chineseEraMonthComboBox->clear();
+	int selectIndex=-1;
+	for (int i=0; i<chineseMonths().size(); i++)
+	{
+		const ChineseMonth &month=chineseMonths().at(i);
+		if (month.segment!=segment || month.eraYear!=eraYear)
+			continue;
+		ui->chineseEraMonthComboBox->addItem(month.monthName+QString::fromUtf8("月"), i);
+		if (selectJdn>=month.firstJdn && selectJdn<month.firstJdn+month.days)
+			selectIndex=ui->chineseEraMonthComboBox->count()-1;
+	}
+	if (selectIndex<0 && previousData>=0 && previousData<chineseMonths().size())
+	{
+		// Keep the same month number and leap state where possible.
+		const ChineseMonth &previous=chineseMonths().at(previousData);
+		for (int i=0; i<ui->chineseEraMonthComboBox->count(); i++)
+		{
+			const ChineseMonth &month=chineseMonths().at(ui->chineseEraMonthComboBox->itemData(i).toInt());
+			if (month.month==previous.month && month.leapType==previous.leapType)
+				selectIndex=i;
+		}
+	}
+	ui->chineseEraMonthComboBox->setCurrentIndex(qMax(selectIndex, 0));
+	if (selectJdn>0 && selectIndex>=0)
+	{
+		const ChineseMonth &month=chineseMonths().at(ui->chineseEraMonthComboBox->currentData().toInt());
+		ui->chineseEraDaySpinBox->setValue(qBound(1, selectJdn-month.firstJdn+1, month.days));
+	}
 }
 
 void CalendarsDialog::chineseEraGo()
@@ -654,12 +700,13 @@ void CalendarsDialog::chineseEraGo()
 	const ChineseEra &era=chineseEras().at(index);
 	// Prefer the historical calendar: month and day from the panel are
 	// read as the recorded date in this era segment's calendar.
-	const int monthData=ui->chineseMonthComboBox->currentData().toInt();
-	const ChineseMonth *month=chineseMonthForDate(index, ui->chineseEraYearSpinBox->value(),
-			monthData/2, monthData%2!=0);
+	const int eraMonthIndex=ui->chineseEraMonthComboBox->currentData().toInt();
+	const ChineseMonth *month=(eraMonthIndex>=0 && eraMonthIndex<chineseMonths().size()
+			&& chineseMonths().at(eraMonthIndex).segment==index)
+		? &chineseMonths().at(eraMonthIndex) : nullptr;
 	if (month)
 	{
-		const int day=qBound(1, ui->chineseDaySpinBox->value(), month->days);
+		const int day=qBound(1, ui->chineseEraDaySpinBox->value(), month->days);
 		const int targetJdn=month->firstJdn+day-1;
 		const QVector<int> parts=cal->getCal("Chinese")->getDate();
 		const int currentJdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
@@ -671,10 +718,11 @@ void CalendarsDialog::chineseEraGo()
 	const int yearCount=lunarYear+2696;
 	const int cycle=int(std::floor(yearCount/60.))+1;
 	const int year=yearCount-(cycle-1)*60+1;
-	// Keep month and day from the panel, so a recorded month/day can be
-	// entered before or after selecting the era.
+	// No historical month record: fall back to the proleptic panel
+	// month and the era day field.
+	const int monthData=ui->chineseMonthComboBox->currentData().toInt();
 	cal->getCal("Chinese")->setDate({cycle, year,
 					 monthData/2,
 					 monthData%2,
-					 ui->chineseDaySpinBox->value()});
+					 ui->chineseEraDaySpinBox->value()});
 }

@@ -1014,14 +1014,44 @@
            </property>
           </widget>
          </item>
-         <item row="7" column="0" colspan="6">
+         <item row="7" column="0">
+          <widget class="QLabel" name="labelChineseEraDate">
+           <property name="text">
+            <string comment="calendar">Era date</string>
+           </property>
+          </widget>
+         </item>
+         <item row="7" column="1" colspan="2">
+          <widget class="QComboBox" name="chineseEraMonthComboBox">
+           <property name="maxVisibleItems">
+            <number>13</number>
+           </property>
+          </widget>
+         </item>
+         <item row="7" column="3">
+          <widget class="QSpinBox" name="chineseEraDaySpinBox">
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+           </property>
+           <property name="minimum">
+            <number>1</number>
+           </property>
+           <property name="maximum">
+            <number>30</number>
+           </property>
+           <property name="value">
+            <number>1</number>
+           </property>
+          </widget>
+         </item>
+         <item row="8" column="0" colspan="6">
           <widget class="QLabel" name="chineseEraLabel">
            <property name="wordWrap">
             <bool>true</bool>
            </property>
           </widget>
          </item>
-         <item row="8" column="0" colspan="6">
+         <item row="9" column="0" colspan="6">
           <widget class="QLabel" name="chineseProlepticNoteLabel">
            <property name="text">
             <string comment="calendar">Before 1645, dates follow the 1645 calendar rules proleptically and may differ from the historical calendar by a day or in the leap month. The era line gives the historical date from the month table.</string>

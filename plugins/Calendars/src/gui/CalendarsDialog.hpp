@@ -81,6 +81,9 @@ private slots:
 	void stepChineseYear(int step);
 	void chineseEraSelectionChanged(int index);
 	void chineseEraGo();
+	// Fill the era month selector with the months the selected era
+	// year actually has in that regime's historical calendar.
+	void rebuildChineseEraMonths(int segment, int eraYear, int selectJdn=-1);
 
 	void resetCalendarsSettings();
 };
