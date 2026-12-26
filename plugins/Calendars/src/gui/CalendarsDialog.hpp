@@ -86,6 +86,12 @@ private slots:
 	void rebuildChineseEraMonths(int segment, int eraYear, int selectJdn=-1);
 
 	void resetCalendarsSettings();
+
+	// JDN the era selector was last synced to. populateChineseParts()
+	// runs on every frame while time flows; syncing the era controls
+	// every time would overwrite the user's selection before they can
+	// press Set year, so sync only when the displayed day changes.
+	int chineseEraSyncedJdn=0;
 };
 
 #endif /* CALENDARSDIALOG_HPP */

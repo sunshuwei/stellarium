@@ -562,7 +562,13 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 		: eraString);
 
 	// Keep the era selector in sync with the displayed date: jumping
-	// back to today (no era) clears the previous selection.
+	// back to today (no era) clears the previous selection. This runs
+	// on every frame while time flows, so sync only when the displayed
+	// day actually changes; otherwise the user's era selection and
+	// era year/month/day edits would be overwritten immediately.
+	if (jdn==chineseEraSyncedJdn)
+		return;
+	chineseEraSyncedJdn=jdn;
 	const QSignalBlocker blockEra(ui->chineseEraComboBox);
 	const QSignalBlocker blockEraYear(ui->chineseEraYearSpinBox);
 	const QList<const ChineseEra*> eras=chineseErasForJdn(jdn);
