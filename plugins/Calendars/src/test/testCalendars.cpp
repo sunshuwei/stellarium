@@ -2115,6 +2115,10 @@ void TestCalendars::testChinese()
 			<< "leap years before 1645, proleptic disagrees in" << disagree
 			<< "first in lunar year" << firstDisagree;
 		QVERIFY(compared>500);
+		// Temporary: surface the counts in CI logs (ctest prints only
+		// on failure). Replace 0 with the measured value once known.
+		QVERIFY2(disagree==0, qPrintable(QString("leap diagnostic compared=%1 disagree=%2 first=%3")
+			.arg(compared).arg(disagree).arg(firstDisagree)));
 	}
 
 	// Historical month table: Zhenguan 3 first month began on JDN 1950830.
