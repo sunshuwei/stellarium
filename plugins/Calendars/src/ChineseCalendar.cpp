@@ -172,22 +172,45 @@ QString ChineseCalendar::getFormattedDateString() const
 				);
 }
 
+static bool chineseUsePingqi=false;
+void ChineseCalendar::setUsePingqiBefore1645(bool use) { chineseUsePingqi=use; }
+bool ChineseCalendar::usePingqiBefore1645() { return chineseUsePingqi; }
+
+// Current major/minor solar term numbers for a day. A term beginning
+// during the day counts as current that day, so evaluation is at the
+// end of the day (Beijing). Before 1645, optionally mean terms
+// (pingqi) instead of true terms (dingqi).
+static QPair<int,int> chineseSolarTermPair(int rd)
+{
+	if (chineseUsePingqi && GregorianCalendar::gregorianYearFromFixed(rd)<1645)
+	{
+		const int solstice=ChineseCalendar::winterSolsticeOnOrBefore(rd+1);
+		const int step=int(std::floor((rd+1-solstice)/(365.242189/24.))); // mean tropical year, CC:UE 14.31
+		// step 0 = winter solstice (major 11), then minor 12, major 12,
+		// minor 1, major 1, ...
+		const int major=StelUtils::amod(11+step/2, 12);
+		const int minor=StelUtils::amod(11+(step+1)/2, 12);
+		return {major, minor};
+	}
+	return {ChineseCalendar::currentMajorSolarTerm(rd+1),
+		ChineseCalendar::currentMinorSolarTerm(rd+1)};
+}
+
 // get a pair of strings for the Solar Terms for a date
 QPair<QString,QString> ChineseCalendar::getSolarTermStrings() const
 {
-	const int rd=fixedFromChinese(parts);
-	return {majorSolarTerms.value(currentMajorSolarTerm(rd)),
-		minorSolarTerms.value(currentMinorSolarTerm(rd))};
+	const QPair<int,int> pair=chineseSolarTermPair(fixedFromChinese(parts));
+	return {majorSolarTerms.value(pair.first), minorSolarTerms.value(pair.second)};
 }
 
 // get a formatted string of the Solar Terms for a date
 QString ChineseCalendar::getFormattedSolarTermsString() const
 {
-	const int rd=fixedFromChinese(parts);
+	const QPair<int,int> pair=chineseSolarTermPair(fixedFromChinese(parts));
 	return QString("%1: <strong>%3</strong> - %2: %4").arg(
 		qc_("Major", "Chinese calendar: Major Solar Term"), qc_("Minor", "Chinese calendar: Minor Solar Term"),
-		majorSolarTerms.value(currentMajorSolarTerm(rd)),
-		minorSolarTerms.value(currentMinorSolarTerm(rd)));
+		majorSolarTerms.value(pair.first),
+		minorSolarTerms.value(pair.second));
 }
 
 // set date from a vector of calendar date elements sorted from the largest to the smallest.

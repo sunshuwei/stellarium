@@ -24,6 +24,7 @@
 #include <QtGlobal>
 #include <QVariantList>
 #include <QMap>
+#include <QSet>
 
 #include "StelUtils.hpp"
 #include "../Calendar.hpp"
@@ -2068,6 +2069,53 @@ void TestCalendars::testChinese()
 	QVERIFY(eras1183.contains(QString::fromUtf8("大定23")));
 	QVERIFY(eras1183.contains(QString::fromUtf8("淳熙10")));
 	QVERIFY(eras1183.contains(QString::fromUtf8("乾佑14")));
+
+	// Diagnostic: how often does the proleptic (dingqi) leap month
+	// disagree with the historical month table before 1645?
+	if (chineseMonths().isEmpty())
+	{
+		const QString sourceData=QString(__FILE__).section('/', 0, -4)+"/data/chinese_months.tsv";
+		QVERIFY2(chineseMonthsLoadFromFile(sourceData), qPrintable(sourceData));
+	}
+	{
+		QMap<int, QSet<int>> historicalLeap; // lunar year -> leap month numbers
+		for (const ChineseMonth &month : chineseMonths())
+		{
+			if (month.leapType!=1 || month.segment>=chineseEras().size())
+				continue;
+			const ChineseEra &era=chineseEras().at(month.segment);
+			const int lunarYear=era.firstLunarYear+(month.eraYear-era.startEraYear);
+			historicalLeap[lunarYear].insert(month.month);
+		}
+		int compared=0, disagree=0, firstDisagree=0;
+		for (int lunarYear=-220; lunarYear<1645; lunarYear++)
+		{
+			if (!historicalLeap.contains(lunarYear))
+				continue;
+			const int yearCount=lunarYear+2696;
+			const int cycle=yearCount/60+1;
+			const int year=yearCount-(cycle-1)*60+1;
+			int prolepticLeap=0;
+			for (int m=1; m<=12; m++)
+			{
+				const QVector<int> check=ChineseCalendar::chineseFromFixed(
+					ChineseCalendar::fixedFromChinese({cycle, year, m, 1, 1}));
+				if (check.at(2)==m && check.at(3)!=0)
+					prolepticLeap=m;
+			}
+			compared++;
+			if (!historicalLeap.value(lunarYear).contains(prolepticLeap))
+			{
+				disagree++;
+				if (!firstDisagree)
+					firstDisagree=lunarYear;
+			}
+		}
+		qInfo() << "Chinese leap month diagnostic: compared" << compared
+			<< "leap years before 1645, proleptic disagrees in" << disagree
+			<< "first in lunar year" << firstDisagree;
+		QVERIFY(compared>500);
+	}
 
 	// Historical month table: Zhenguan 3 first month began on JDN 1950830.
 	if (chineseMonths().isEmpty())

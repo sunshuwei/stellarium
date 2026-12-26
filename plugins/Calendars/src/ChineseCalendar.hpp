@@ -61,6 +61,14 @@ public slots:
 	//! get a pair of strings for the Solar Terms for a date
 	virtual QPair<QString,QString> getSolarTermStrings() const;
 
+	//! Before 1645 the historical calendar used mean solar terms
+	//! (pingqi: the tropical year divided equally from the winter
+	//! solstice); the 1645 Shixian calendar switched to true solar
+	//! terms (dingqi: every 15 degrees of solar longitude). When
+	//! enabled, displayed solar terms before 1645 follow pingqi.
+	static void setUsePingqiBefore1645(bool use);
+	static bool usePingqiBefore1645();
+
 	//! get a formatted string of the Solar Terms for a date
 	virtual QString getFormattedSolarTermsString() const;
 

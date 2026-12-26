@@ -190,6 +190,11 @@ void CalendarsDialog::createDialogContent()
 	connect(ui->chineseYearSpinBox,  qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
 	connect(ui->chineseMonthComboBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &CalendarsDialog::chineseChanged);
 	connect(ui->chineseDaySpinBox,   qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
+	connect(ui->chinesePingqiCheckBox, &QCheckBox::toggled, this, [this](bool checked){
+		ChineseCalendar::setUsePingqiBefore1645(checked);
+		populateChineseParts(cal->getCal("Chinese")->getDate());
+		StelApp::getInstance().getCore()->addSolarDays(0.); // refresh info panel
+	});
 	connect(ui->previousChineseMonthButton, &QPushButton::clicked, this, [=](){ stepChineseMonth(-1);});
 	connect(ui->nextChineseMonthButton,     &QPushButton::clicked, this, [=](){ stepChineseMonth(1);});
 	connect(ui->previousChineseYearButton,  &QPushButton::clicked, this, [=](){ stepChineseYear(-1);});

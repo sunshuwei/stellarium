@@ -960,28 +960,38 @@
            </property>
           </widget>
          </item>
-         <item row="5" column="0">
+         <item row="5" column="0" colspan="6">
+          <widget class="QCheckBox" name="chinesePingqiCheckBox">
+           <property name="text">
+            <string comment="calendar">Mean solar terms (pingqi) before 1645</string>
+           </property>
+           <property name="toolTip">
+            <string comment="calendar">Before the 1645 Shixian calendar, solar terms were mean terms (pingqi): the year divided equally from the winter solstice. True terms (dingqi) follow every 15 degrees of solar longitude and can differ by up to about two days.</string>
+           </property>
+          </widget>
+         </item>
+         <item row="6" column="0">
           <widget class="QLabel" name="labelChineseDate">
            <property name="text">
             <string>Date</string>
            </property>
           </widget>
          </item>
-         <item row="5" column="1" colspan="5">
+         <item row="6" column="1" colspan="5">
           <widget class="QLabel" name="chineseDateLabel">
            <property name="wordWrap">
             <bool>true</bool>
            </property>
           </widget>
          </item>
-         <item row="6" column="0">
+         <item row="7" column="0">
           <widget class="QLabel" name="labelChineseEra">
            <property name="text">
             <string comment="calendar">Era name</string>
            </property>
           </widget>
          </item>
-         <item row="6" column="1" colspan="3">
+         <item row="7" column="1" colspan="3">
           <widget class="QComboBox" name="chineseEraComboBox">
            <property name="editable">
             <bool>true</bool>
@@ -991,7 +1001,7 @@
            </property>
           </widget>
          </item>
-         <item row="6" column="4">
+         <item row="7" column="4">
           <widget class="QSpinBox" name="chineseEraYearSpinBox">
            <property name="alignment">
             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1007,28 +1017,28 @@
            </property>
           </widget>
          </item>
-         <item row="6" column="5">
+         <item row="7" column="5">
           <widget class="QPushButton" name="chineseEraGoButton">
            <property name="text">
             <string comment="calendar">Set year</string>
            </property>
           </widget>
          </item>
-         <item row="7" column="0">
+         <item row="8" column="0">
           <widget class="QLabel" name="labelChineseEraDate">
            <property name="text">
             <string comment="calendar">Era date</string>
            </property>
           </widget>
          </item>
-         <item row="7" column="1" colspan="2">
+         <item row="8" column="1" colspan="2">
           <widget class="QComboBox" name="chineseEraMonthComboBox">
            <property name="maxVisibleItems">
             <number>13</number>
            </property>
           </widget>
          </item>
-         <item row="7" column="3">
+         <item row="8" column="3">
           <widget class="QSpinBox" name="chineseEraDaySpinBox">
            <property name="alignment">
             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1044,17 +1054,17 @@
            </property>
           </widget>
          </item>
-         <item row="8" column="0" colspan="6">
+         <item row="9" column="0" colspan="6">
           <widget class="QLabel" name="chineseEraLabel">
            <property name="wordWrap">
             <bool>true</bool>
            </property>
           </widget>
          </item>
-         <item row="9" column="0" colspan="6">
+         <item row="10" column="0" colspan="6">
           <widget class="QLabel" name="chineseProlepticNoteLabel">
            <property name="text">
-            <string comment="calendar">Before 1645, dates follow the 1645 calendar rules proleptically and may differ from the historical calendar by a day or in the leap month. The era line gives the historical date from the month table.</string>
+            <string comment="calendar">Before 1645, dates follow the 1645 calendar rules proleptically and may differ from the historical calendar by a day or in the leap month. The era line gives the historical date from the month table. Solar terms are true terms (dingqi, every 15 degrees of solar longitude); before 1645 the historical calendar used mean terms (pingqi, the year divided equally from the winter solstice), differing by up to about two days.</string>
            </property>
            <property name="wordWrap">
             <bool>true</bool>
