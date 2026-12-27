@@ -782,24 +782,13 @@
       <layout class="QVBoxLayout" name="chineseVerticalLayout">
        <item>
         <layout class="QGridLayout" name="chineseGridLayout">
-         <item row="0" column="0" colspan="4">
+         <item row="0" column="0" colspan="6">
           <widget class="QLabel" name="labelChineseReverseHeader">
            <property name="text">
             <string>Astronomical calendar (proleptic, true sun and moon)</string>
            </property>
           </widget>
-         </item><item row="0" column="4" colspan="2">
-          <widget class="QPushButton" name="chineseAstronomicalButton">
-           <property name="text">
-            <string comment="calendar">Astronomical proleptic</string>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         
-         <item row="1" column="1">
+         </item><item row="1" column="1">
           <widget class="QLabel" name="labelChineseCycle">
            <property name="text">
             <string comment="calendar">Cycle</string>

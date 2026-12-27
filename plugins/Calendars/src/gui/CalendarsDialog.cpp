@@ -191,11 +191,6 @@ void CalendarsDialog::createDialogContent()
 	connect(ui->chineseYearSpinBox,  qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
 	connect(ui->chineseMonthComboBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &CalendarsDialog::chineseChanged);
 	connect(ui->chineseDaySpinBox,   qOverload<int>(&QSpinBox::valueChanged), this, &CalendarsDialog::chineseChanged);
-	connect(ui->chineseAstronomicalButton, &QPushButton::toggled, this, [this](bool checked){
-		chineseForceAstronomical=checked;
-		chineseEraSyncedJdn=0; // resync era selector in the new mode
-		populateChineseParts(cal->getCal("Chinese")->getDate());
-	});
 	connect(ui->previousChineseMonthButton, &QPushButton::clicked, this, [=](){ stepChineseMonth(-1);});
 	connect(ui->nextChineseMonthButton,     &QPushButton::clicked, this, [=](){ stepChineseMonth(1);});
 	connect(ui->previousChineseYearButton,  &QPushButton::clicked, this, [=](){ stepChineseYear(-1);});
@@ -511,56 +506,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	const QSignalBlocker blockMonth(ui->chineseMonthComboBox);
 	const QSignalBlocker blockDay(ui->chineseDaySpinBox);
 
-	const int astroLunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2696;
-	const int jdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
-	const QList<const ChineseEra*> coveringEras=chineseErasForJdn(jdn);
-	const ChineseMonth *histMonth=nullptr;
-	int histSegment=-1;
-	if (!chineseForceAstronomical && !coveringEras.isEmpty())
-	{
-		histSegment=int(coveringEras.first()-chineseEras().constData());
-		histMonth=chineseMonthForJdn(histSegment, jdn);
-	}
-	chineseHistoricalMode=(histMonth!=nullptr);
-	ui->labelChineseReverseHeader->setText(chineseHistoricalMode
-		? qc_("Historical calendar (era and month tables)", "Chinese calendar")
-		: qc_("Astronomical calendar (proleptic, true sun and moon)", "Chinese calendar"));
-	// Era controls belong to the historical calendar only.
-	for (QWidget *w : {static_cast<QWidget*>(ui->labelChineseEra), static_cast<QWidget*>(ui->chineseEraComboBox),
-			static_cast<QWidget*>(ui->chineseEraYearSpinBox), static_cast<QWidget*>(ui->chineseEraGoButton),
-			static_cast<QWidget*>(ui->labelChineseEraDate), static_cast<QWidget*>(ui->chineseEraMonthComboBox),
-			static_cast<QWidget*>(ui->chineseEraDaySpinBox), static_cast<QWidget*>(ui->chineseEraLabel)})
-		w->setVisible(chineseHistoricalMode);
-	ui->labelChineseHistoricalHeader->setVisible(false);
-	ui->labelChineseHistoricalTerms->setVisible(false);
-	ui->chineseHistoricalTermsLineEdit->setVisible(false);
-	ui->labelChineseHistoricalGanzhi->setVisible(false);
-	ui->chineseHistoricalGanzhiLineEdit->setVisible(false);
-
-	if (chineseHistoricalMode)
-	{
-		const ChineseEra *era=coveringEras.first();
-		const int segLunarYear=era->firstLunarYear+(histMonth->eraYear-era->startEraYear);
-		const int ordinal=segLunarYear+2697; // Huangdi year
-		const int cycle=(ordinal-1)/60+1;
-		ui->chineseCycleSpinBox->setValue(cycle);
-		ui->chineseYearSpinBox->setValue(ordinal-(cycle-1)*60);
-		ui->chineseDaySpinBox->setValue(jdn-histMonth->firstJdn+1);
-		ui->chineseHuangdiYearLineEdit->setText(QString::number(ordinal));
-		ui->chineseMonthComboBox->clear();
-		for (const ChineseMonth &month : chineseMonths())
-		{
-			if (month.segment!=histSegment || month.eraYear!=histMonth->eraYear)
-				continue;
-			ui->chineseMonthComboBox->addItem(month.monthName+QString::fromUtf8("月"),
-				month.month*2+(month.leapType!=0 ? 1 : 0));
-			if (month.firstJdn==histMonth->firstJdn)
-				ui->chineseMonthComboBox->setCurrentIndex(ui->chineseMonthComboBox->count()-1);
-		}
-	}
-	else
-	{
-	ui->chineseCycleSpinBox->setValue(parts.at(0));
+		ui->chineseCycleSpinBox->setValue(parts.at(0));
 	ui->chineseYearSpinBox->setValue(parts.at(1));
 	ui->chineseDaySpinBox->setValue(parts.at(4));
 	ui->chineseHuangdiYearLineEdit->setText(QString::number((parts.at(0)-1)*60+parts.at(1)));
@@ -580,7 +526,6 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	}
 	ui->chineseMonthComboBox->setCurrentIndex(
 		ui->chineseMonthComboBox->findData(parts.at(2)*2+(parts.at(3)!=0 ? 1 : 0)));
-	}
 
 	ChineseCalendar *chinese=dynamic_cast<ChineseCalendar*>(cal->getCal("Chinese"));
 	if (!chinese)
@@ -588,19 +533,16 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 
 	// {Chinese year, cycle, year, year name, month, month name, "leap"|"", day, day name}
 	const QStringList strings=chinese->getDateStrings();
-	if (strings.size()>=9 && !chineseHistoricalMode)
+	if (strings.size()>=9)
 	{
 		ui->chineseYearNameLineEdit->setText(strings.at(3));
 		ui->chineseMonthNameLineEdit->setText(strings.at(6).isEmpty() ? strings.at(5)
 									 : QString("%1 %2").arg(strings.at(6), strings.at(5)));
 		ui->chineseDayNameLineEdit->setText(strings.at(8));
 	}
-	ui->chineseDateLabel->setText(chineseHistoricalMode
-		? chineseHistoricalDateString(jdn, astroLunarYear)
-		: chinese->getFormattedDateString());
+	ui->chineseDateLabel->setText(chinese->getFormattedDateString());
 
-	const QPair<QString,QString> terms=chineseHistoricalMode
-		? chinese->getHistoricalSolarTermStrings() : chinese->getSolarTermStrings();
+	const QPair<QString,QString> terms=chinese->getSolarTermStrings();
 	ui->chineseSolarTermsLineEdit->setText(QString("%1: %2 - %3: %4").arg(
 		qc_("Major", "Chinese calendar: Major Solar Term"), terms.first,
 		qc_("Minor", "Chinese calendar: Minor Solar Term"), terms.second));
@@ -608,7 +550,8 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	// Era names covering this date, with the historical month and day
 	// from the month table. Parallel regimes and mid-year era changes
 	// can give several; list them all.
-	const int lunarYear=astroLunarYear;
+	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2696;
+	const int jdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
 	const QString eraString=chineseHistoricalDateString(jdn, lunarYear);
 	// Historical calendar section: terms as issued (pingqi before
 	// 1645) and the historical year/month/day sexagenary names from
@@ -642,16 +585,6 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 				ganzhi(jdn+49), QString::fromUtf8("日"));
 		}
 		ui->chineseHistoricalGanzhiLineEdit->setText(lines.join(QString::fromUtf8("；")));
-		if (chineseHistoricalMode && !lines.isEmpty())
-		{
-			const QStringList fields=lines.first().split(' ');
-			if (fields.size()>=4)
-			{
-				ui->chineseYearNameLineEdit->setText(fields.at(1));
-				ui->chineseMonthNameLineEdit->setText(fields.at(2));
-				ui->chineseDayNameLineEdit->setText(fields.at(3));
-			}
-		}
 	}
 
 	ui->chineseEraLabel->setText(eraString.isEmpty()
@@ -692,25 +625,6 @@ void CalendarsDialog::chineseChanged()
 	const int monthData=ui->chineseMonthComboBox->currentData().toInt();
 	if (monthData<2)
 		return;
-	if (chineseHistoricalMode)
-	{
-		// Inputs are historical: jump by the month table within the
-		// selected era segment.
-		const int segment=ui->chineseEraComboBox->currentData().toInt();
-		if (segment<0 || segment>=chineseEras().size())
-			return;
-		const ChineseEra &era=chineseEras().at(segment);
-		const int ordinal=(ui->chineseCycleSpinBox->value()-1)*60+ui->chineseYearSpinBox->value();
-		const int segLunarYear=ordinal-2697;
-		const int eraYear=era.startEraYear+(segLunarYear-era.firstLunarYear);
-		const ChineseMonth *month=chineseMonthForDate(segment, eraYear, monthData/2, monthData%2!=0);
-		if (!month)
-			return;
-		const int currentJdn=ChineseCalendar::fixedFromChinese(cal->getCal("Chinese")->getDate())+1721425;
-		const int targetJdn=month->firstJdn+qBound(1, ui->chineseDaySpinBox->value(), month->days)-1;
-		StelApp::getInstance().getCore()->addSolarDays(double(targetJdn-currentJdn));
-		return;
-	}
 	cal->getCal("Chinese")->setDate({ui->chineseCycleSpinBox->value(),
 					 ui->chineseYearSpinBox->value(),
 					 monthData/2,
