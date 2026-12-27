@@ -61,7 +61,8 @@ struct ChineseMonth
 	int leapType;   //!< 0 normal, 1 leap month, 2 intercalary ninth month
 	QString monthName; //!< e.g. 正, 闰六, 后九
 	int firstJdn;   //!< Julian Day Number of the month's first day
-	int days;       //!< month length in days
+	int days;       //!< days of this month within the segment
+	int startDay;   //!< day-of-month of firstJdn (not 1 when an era change splits the month)
 };
 
 //! All historical months, loaded on first use from the data file

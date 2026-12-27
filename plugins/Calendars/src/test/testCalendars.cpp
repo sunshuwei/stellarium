@@ -2144,6 +2144,9 @@ void TestCalendars::testChinese()
 	QVERIFY(zhenguan3!=nullptr);
 	QCOMPARE(zhenguan3->firstJdn, 1950830);
 	QCOMPARE(zhenguan3->days, 30);
+	// Era change splitting a month: Liu Song Jinghe 1, month 11 starts
+	// at day 30 of the month (JDN 1891266), not day 1.
+	QVERIFY(chineseHistoricalDateString(1891266, 465).contains(QString::fromUtf8("景和 1年十一月30日")));
 	const ChineseMonth *covering=chineseMonthForJdn(zhenguanSegment, 1950830+14);
 	QVERIFY(covering!=nullptr);
 	QCOMPARE(covering->eraYear, 3);

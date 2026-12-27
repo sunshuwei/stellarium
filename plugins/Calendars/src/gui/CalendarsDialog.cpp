@@ -729,7 +729,7 @@ void CalendarsDialog::rebuildChineseEraMonths(int segment, int eraYear, int sele
 	if (selectJdn>0 && selectIndex>=0)
 	{
 		const ChineseMonth &month=chineseMonths().at(ui->chineseEraMonthComboBox->currentData().toInt());
-		ui->chineseEraDaySpinBox->setValue(qBound(1, selectJdn-month.firstJdn+1, month.days));
+		ui->chineseEraDaySpinBox->setValue(month.startDay+selectJdn-month.firstJdn);
 	}
 }
 
@@ -747,8 +747,8 @@ void CalendarsDialog::chineseEraGo()
 		? &chineseMonths().at(eraMonthIndex) : nullptr;
 	if (month)
 	{
-		const int day=qBound(1, ui->chineseEraDaySpinBox->value(), month->days);
-		const int targetJdn=month->firstJdn+day-1;
+		const int day=qBound(month->startDay, ui->chineseEraDaySpinBox->value(), month->startDay+month->days-1);
+		const int targetJdn=month->firstJdn+day-month->startDay;
 		const QVector<int> parts=cal->getCal("Chinese")->getDate();
 		const int currentJdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
 		StelApp::getInstance().getCore()->addSolarDays(double(targetJdn-currentJdn));

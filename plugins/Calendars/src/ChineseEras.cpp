@@ -135,6 +135,7 @@ bool loadMonthFile(const QString &fileName)
 		month.monthName=fields.at(4);
 		month.firstJdn=fields.at(5).toInt();
 		month.days=fields.at(6).toInt();
+		month.startDay=(fields.size()>7) ? fields.at(7).toInt() : 1;
 		loaded.append(month);
 	}
 	if (loaded.isEmpty())
@@ -203,7 +204,7 @@ QString chineseHistoricalDateString(int jdn, int lunarYear)
 		else
 			text=QString("%1 · %2").arg(era->polity, era->era);
 		if (month)
-			text+=QString::fromUtf8(" %1年%2月%3日").arg(month->eraYear).arg(month->monthName).arg(jdn-month->firstJdn+1);
+			text+=QString::fromUtf8(" %1年%2月%3日").arg(month->eraYear).arg(month->monthName).arg(month->startDay+jdn-month->firstJdn);
 		else
 			text+=QString(" %1").arg(chineseEraYear(*era, lunarYear));
 		eraStrings << text;
