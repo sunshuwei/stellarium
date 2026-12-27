@@ -982,20 +982,30 @@
           </widget>
          </item>
          <item row="7" column="0" colspan="6">
+          <widget class="QLabel" name="chineseAstronomicalNoteLabel">
+           <property name="text">
+            <string comment="Chinese calendar note">Astronomical calendar: proleptic calculation from the true sun and moon (dingqi solar terms, true new moons, Beijing meridian), with years counted from the Huangdi epoch. It is a mathematical calendar, not the calendar issued in any period: before 1645 its months can differ from the historical calendar by a day or a leap month.</string>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="8" column="0" colspan="6">
           <widget class="QLabel" name="labelChineseHistoricalHeader">
            <property name="text">
             <string>Historical calendar (era and month tables)</string>
            </property>
           </widget>
          </item>
-         <item row="8" column="0">
+         <item row="9" column="0">
           <widget class="QLabel" name="labelChineseEra">
            <property name="text">
             <string comment="calendar">Era name</string>
            </property>
           </widget>
          </item>
-         <item row="8" column="1" colspan="3">
+         <item row="9" column="1" colspan="3">
           <widget class="QComboBox" name="chineseEraComboBox">
            <property name="editable">
             <bool>true</bool>
@@ -1005,7 +1015,7 @@
            </property>
           </widget>
          </item>
-         <item row="8" column="4">
+         <item row="9" column="4">
           <widget class="QSpinBox" name="chineseEraYearSpinBox">
            <property name="alignment">
             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1022,21 +1032,21 @@
           </widget>
          </item>
          
-         <item row="9" column="0">
+         <item row="10" column="0">
           <widget class="QLabel" name="labelChineseEraDate">
            <property name="text">
             <string comment="calendar">Era date</string>
            </property>
           </widget>
          </item>
-         <item row="9" column="1" colspan="2">
+         <item row="10" column="1" colspan="2">
           <widget class="QComboBox" name="chineseEraMonthComboBox">
            <property name="maxVisibleItems">
             <number>13</number>
            </property>
           </widget>
          </item>
-         <item row="9" column="3">
+         <item row="10" column="3">
           <widget class="QSpinBox" name="chineseEraDaySpinBox">
            <property name="alignment">
             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1051,14 +1061,14 @@
             <number>1</number>
            </property>
           </widget>
-         </item><item row="9" column="4" colspan="2">
+         </item><item row="10" column="4" colspan="2">
           <widget class="QPushButton" name="chineseEraGoButton">
            <property name="text">
             <string comment="calendar">Go to date</string>
            </property>
           </widget>
          </item>
-         <item row="10" column="0" colspan="6">
+         <item row="11" column="0" colspan="6">
           <widget class="QLabel" name="chineseEraLabel">
            <property name="wordWrap">
             <bool>true</bool>
@@ -1069,61 +1079,61 @@
          
          
          
-         <item row="11" column="0">
+         <item row="12" column="0">
           <widget class="QLabel" name="labelChineseHistoricalYearName">
            <property name="text">
             <string comment="calendar">Year name</string>
            </property>
           </widget>
          </item>
-         <item row="11" column="1" colspan="2">
+         <item row="12" column="1" colspan="2">
           <widget class="QLineEdit" name="chineseHistoricalYearNameLineEdit">
            <property name="readOnly">
             <bool>true</bool>
            </property>
           </widget>
          </item>
-         <item row="11" column="3">
+         <item row="12" column="3">
           <widget class="QLabel" name="labelChineseHistoricalMonthName">
            <property name="text">
             <string comment="calendar">Month name</string>
            </property>
           </widget>
          </item>
-         <item row="11" column="4" colspan="2">
+         <item row="12" column="4" colspan="2">
           <widget class="QLineEdit" name="chineseHistoricalMonthNameLineEdit">
            <property name="readOnly">
             <bool>true</bool>
            </property>
           </widget>
          </item>
-         <item row="12" column="0">
+         <item row="13" column="0">
           <widget class="QLabel" name="labelChineseHistoricalDayName">
            <property name="text">
             <string comment="calendar">Day name</string>
            </property>
           </widget>
          </item>
-         <item row="12" column="1" colspan="2">
+         <item row="13" column="1" colspan="2">
           <widget class="QLineEdit" name="chineseHistoricalDayNameLineEdit">
            <property name="readOnly">
             <bool>true</bool>
            </property>
           </widget>
          </item>
-         <item row="12" column="3">
+         <item row="13" column="3">
           <widget class="QLabel" name="labelChineseHistoricalTerms">
            <property name="text">
             <string>Historical solar terms</string>
            </property>
           </widget>
-         </item><item row="12" column="4" colspan="2">
+         </item><item row="13" column="4" colspan="2">
           <widget class="QLineEdit" name="chineseHistoricalTermsLineEdit">
            <property name="readOnly">
             <bool>true</bool>
            </property>
           </widget>
-         </item><item row="13" column="0" colspan="6">
+         </item><item row="14" column="0" colspan="6">
           <widget class="QLabel" name="chineseProlepticNoteLabel">
            <property name="text">
             <string comment="Chinese calendar note">From the tenth month of the 27th year of Qin Shi Huang (221 BCE) the historical section gives the calendar as issued, from the era and month tables.</string>
