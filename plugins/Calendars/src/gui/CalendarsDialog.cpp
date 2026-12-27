@@ -548,6 +548,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	ui->chineseSolarTermsLineEdit->setText(QString("%1: %2 - %3: %4").arg(
 		qc_("Major", "Chinese calendar: Major Solar Term"), terms.first,
 		qc_("Minor", "Chinese calendar: Minor Solar Term"), terms.second));
+	ui->chineseSolarTermsLineEdit->setCursorPosition(0);
 
 	// Era names covering this date, with the historical month and day
 	// from the month table. Parallel regimes and mid-year era changes
@@ -562,6 +563,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	ui->chineseHistoricalTermsLineEdit->setText(QString("%1: %2 - %3: %4").arg(
 		qc_("Major", "Chinese calendar: Major Solar Term"), histTerms.first,
 		qc_("Minor", "Chinese calendar: Minor Solar Term"), histTerms.second));
+	ui->chineseHistoricalTermsLineEdit->setCursorPosition(0);
 	{
 		// Historical year/month/day names in the same format as the
 		// astronomical section: stem-branch plus element and animal.

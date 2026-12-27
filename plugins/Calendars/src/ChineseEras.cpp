@@ -125,7 +125,7 @@ bool loadMonthFile(const QString &fileName)
 		if (line.isEmpty() || line.startsWith('#'))
 			continue;
 		const QStringList fields=line.split('\t');
-		if (fields.size()!=7)
+		if (fields.size()<7)
 			continue;
 		ChineseMonth month;
 		month.segment=fields.at(0).toInt();
