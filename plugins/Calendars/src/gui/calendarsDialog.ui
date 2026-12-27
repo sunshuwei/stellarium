@@ -1021,13 +1021,7 @@
            </property>
           </widget>
          </item>
-         <item row="8" column="5">
-          <widget class="QPushButton" name="chineseEraGoButton">
-           <property name="text">
-            <string comment="calendar">Set year</string>
-           </property>
-          </widget>
-         </item>
+         
          <item row="9" column="0">
           <widget class="QLabel" name="labelChineseEraDate">
            <property name="text">
@@ -1057,6 +1051,12 @@
             <number>1</number>
            </property>
           </widget>
+         </item><item row="9" column="4" colspan="2">
+          <widget class="QPushButton" name="chineseEraGoButton">
+           <property name="text">
+            <string comment="calendar">Go to date</string>
+           </property>
+          </widget>
          </item>
          <item row="10" column="0" colspan="6">
           <widget class="QLabel" name="chineseEraLabel">
@@ -1065,35 +1065,65 @@
            </property>
           </widget>
          </item>
+         
+         
+         
+         
          <item row="11" column="0">
-          <widget class="QLabel" name="labelChineseHistoricalTerms">
+          <widget class="QLabel" name="labelChineseHistoricalYearName">
            <property name="text">
-            <string>Historical solar terms</string>
+            <string comment="calendar">Year name</string>
            </property>
           </widget>
          </item>
-         <item row="11" column="1" colspan="5">
-          <widget class="QLineEdit" name="chineseHistoricalTermsLineEdit">
+         <item row="11" column="1" colspan="2">
+          <widget class="QLineEdit" name="chineseHistoricalYearNameLineEdit">
+           <property name="readOnly">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item row="11" column="3">
+          <widget class="QLabel" name="labelChineseHistoricalMonthName">
+           <property name="text">
+            <string comment="calendar">Month name</string>
+           </property>
+          </widget>
+         </item>
+         <item row="11" column="4" colspan="2">
+          <widget class="QLineEdit" name="chineseHistoricalMonthNameLineEdit">
            <property name="readOnly">
             <bool>true</bool>
            </property>
           </widget>
          </item>
          <item row="12" column="0">
-          <widget class="QLabel" name="labelChineseHistoricalGanzhi">
+          <widget class="QLabel" name="labelChineseHistoricalDayName">
            <property name="text">
-            <string>Historical sexagenary</string>
+            <string comment="calendar">Day name</string>
            </property>
           </widget>
          </item>
-         <item row="12" column="1" colspan="5">
-          <widget class="QLineEdit" name="chineseHistoricalGanzhiLineEdit">
+         <item row="12" column="1" colspan="2">
+          <widget class="QLineEdit" name="chineseHistoricalDayNameLineEdit">
            <property name="readOnly">
             <bool>true</bool>
            </property>
           </widget>
          </item>
-         <item row="13" column="0" colspan="6">
+         <item row="12" column="3">
+          <widget class="QLabel" name="labelChineseHistoricalTerms">
+           <property name="text">
+            <string>Historical solar terms</string>
+           </property>
+          </widget>
+         </item><item row="12" column="4" colspan="2">
+          <widget class="QLineEdit" name="chineseHistoricalTermsLineEdit">
+           <property name="readOnly">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item><item row="13" column="0" colspan="6">
           <widget class="QLabel" name="chineseProlepticNoteLabel">
            <property name="text">
             <string comment="calendar">Before 1645, dates follow the 1645 calendar rules proleptically and may differ from the historical calendar by a day or in the leap month. The era line gives the historical date from the month table. Solar terms are true terms (dingqi, every 15 degrees of solar longitude); before 1645 the historical calendar used mean terms (pingqi, the year divided equally from the winter solstice), differing by up to about two days.</string>
@@ -1134,7 +1164,21 @@
            <string>Next month</string>
           </property>
          </widget>
+        </item><item>
+         <widget class="QPushButton" name="previousChineseDayButton">
+          <property name="text">
+           <string>Previous day</string>
+          </property>
+         </widget>
         </item>
+        <item>
+         <widget class="QPushButton" name="nextChineseDayButton">
+          <property name="text">
+           <string>Next day</string>
+          </property>
+         </widget>
+        </item>
+        
         </layout>
        </item>
        <item>

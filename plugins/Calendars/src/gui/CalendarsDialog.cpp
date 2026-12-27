@@ -195,6 +195,8 @@ void CalendarsDialog::createDialogContent()
 	connect(ui->nextChineseMonthButton,     &QPushButton::clicked, this, [=](){ stepChineseMonth(1);});
 	connect(ui->previousChineseYearButton,  &QPushButton::clicked, this, [=](){ stepChineseYear(-1);});
 	connect(ui->nextChineseYearButton,      &QPushButton::clicked, this, [=](){ stepChineseYear(1);});
+	connect(ui->previousChineseDayButton,   &QPushButton::clicked, this, [=](){ core->addSolarDays(-1.);});
+	connect(ui->nextChineseDayButton,       &QPushButton::clicked, this, [=](){ core->addSolarDays(1.);});
 	connectIntProperty(ui->mayaCorrelationSpinBox, "Calendars.mayaCorrelationJD");
 
 	// Fill the era name combo box. Era and polity names are proper nouns and
@@ -561,39 +563,65 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 		qc_("Major", "Chinese calendar: Major Solar Term"), histTerms.first,
 		qc_("Minor", "Chinese calendar: Minor Solar Term"), histTerms.second));
 	{
+		// Historical year/month/day names in the same format as the
+		// astronomical section: stem-branch plus element and animal.
 		static const QString stems=QString::fromUtf8("甲乙丙丁戊己庚辛壬癸");
 		static const QString branches=QString::fromUtf8("子丑寅卯辰巳午未申酉戌亥");
-		const auto ganzhi=[&](int index){ return QString(stems.at(StelUtils::amod(index,10)))+branches.at(StelUtils::amod(index,12)); };
-		QStringList lines;
-		QStringList plainLines;
+		static const QStringList elements={
+			qc_("Tree, male", "Chinese calendar, celestial stem element"),
+			qc_("Tree, female", "Chinese calendar, celestial stem element"),
+			qc_("Fire, male", "Chinese calendar, celestial stem element"),
+			qc_("Fire, female", "Chinese calendar, celestial stem element"),
+			qc_("Earth, male", "Chinese calendar, celestial stem element"),
+			qc_("Earth, female", "Chinese calendar, celestial stem element"),
+			qc_("Metal, male", "Chinese calendar, celestial stem element"),
+			qc_("Metal, female", "Chinese calendar, celestial stem element"),
+			qc_("Water, male", "Chinese calendar, celestial stem element"),
+			qc_("Water, female", "Chinese calendar, celestial stem element")};
+		static const QStringList animals={
+			qc_("Rat", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Ox", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Tiger", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Hare", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Dragon", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Snake", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Horse", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Sheep", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Monkey", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Fowl", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Dog", "Chinese calendar, terrestrial branch animal totem"),
+			qc_("Pig", "Chinese calendar, terrestrial branch animal totem")};
+		const auto name=[&](int stem, int branch){
+			return QString("%1%2 (%3, %4)").arg(stems.at(stem), branches.at(branch),
+				elements.at(stem), animals.at(branch)); };
+		QStringList yearNames, monthNames, dayNames;
 		for (const ChineseEra *era : chineseErasForJdn(jdn))
 		{
 			const int segment=int(era-chineseEras().constData());
 			const ChineseMonth *month=chineseMonthForJdn(segment, jdn);
 			if (!month)
 				continue;
-			const int eraYear=month->eraYear;
-			const int segLunarYear=era->firstLunarYear+(eraYear-era->startEraYear);
+			const int segLunarYear=era->firstLunarYear+(month->eraYear-era->startEraYear);
 			const int yearIndex=StelUtils::amod(segLunarYear-4, 60);
 			int monthNumber=month->month;
 			if (monthNumber==-1) monthNumber=12; // la month
 			if (monthNumber==-2) monthNumber=1;
 			const int monthStem=StelUtils::amod((yearIndex%10%5)*2+2+(monthNumber-1), 10);
 			const int monthBranch=StelUtils::amod(monthNumber+1, 12);
-			const QString plain=QString("%1%2 %3%4 %5%6").arg(
-				ganzhi(yearIndex), QString::fromUtf8("年"),
-				QString(stems.at(monthStem))+branches.at(monthBranch), QString::fromUtf8("月"),
-				ganzhi(jdn+49), QString::fromUtf8("日"));
-			plainLines << plain;
-			lines << QString("%1 %2").arg(era->polity, plain);
+			const int dayIndex=StelUtils::amod(jdn+49, 60);
+			yearNames << name(yearIndex%10, yearIndex%12);
+			monthNames << name(monthStem, monthBranch);
+			dayNames << name(dayIndex%10, dayIndex%12);
 		}
-		// Day sexagenary never differs between regimes; year and month
-		// can, when calendars disagree on the year start or leap month.
-		// List per regime only then, otherwise once.
-		plainLines.removeDuplicates();
-		ui->chineseHistoricalGanzhiLineEdit->setText(plainLines.size()<=1
-			? plainLines.join(QString())
-			: lines.join(QString::fromUtf8("；")));
+		// Day name never differs between regimes; year and month can
+		// when calendars disagree on year start or leap placement.
+		// Identical values are listed once.
+		yearNames.removeDuplicates();
+		monthNames.removeDuplicates();
+		dayNames.removeDuplicates();
+		ui->chineseHistoricalYearNameLineEdit->setText(yearNames.join(QString::fromUtf8("；")));
+		ui->chineseHistoricalMonthNameLineEdit->setText(monthNames.join(QString::fromUtf8("；")));
+		ui->chineseHistoricalDayNameLineEdit->setText(dayNames.join(QString::fromUtf8("；")));
 	}
 
 	ui->chineseEraLabel->setText(eraString.isEmpty()
