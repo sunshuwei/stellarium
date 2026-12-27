@@ -210,6 +210,15 @@ QPair<QString,QString> ChineseCalendar::getHistoricalSolarTermStrings() const
 }
 
 // get a formatted string of the Solar Terms for a date
+QString ChineseCalendar::getFormattedHistoricalSolarTermsString() const
+{
+	const QPair<int,int> pair=chineseSolarTermPair(fixedFromChinese(parts), true);
+	return QString("%1: <strong>%3</strong> - %2: %4").arg(
+		qc_("Major", "Chinese calendar: Major Solar Term"), qc_("Minor", "Chinese calendar: Minor Solar Term"),
+		majorSolarTerms.value(pair.first),
+		minorSolarTerms.value(pair.second));
+}
+
 QString ChineseCalendar::getFormattedSolarTermsString() const
 {
 	const QPair<int,int> pair=chineseSolarTermPair(fixedFromChinese(parts));

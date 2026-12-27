@@ -555,7 +555,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	// can give several; list them all.
 	const int lunarYear=(parts.at(0)-1)*60+parts.at(1)-1-2696;
 	const int jdn=ChineseCalendar::fixedFromChinese(parts)+1721425;
-	const QString eraString=chineseHistoricalDateString(jdn, lunarYear);
+	const QString eraString=chineseHistoricalDateString(jdn, lunarYear, parts.at(2), parts.at(4), parts.at(3)!=0);
 	// Historical calendar section: terms as issued (pingqi before
 	// 1645) and the historical year/month/day sexagenary names from
 	// the month table, per covering regime.
@@ -601,11 +601,11 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 		{
 			const int segment=int(era-chineseEras().constData());
 			const ChineseMonth *month=chineseMonthForJdn(segment, jdn);
-			if (!month)
-				continue;
-			const int segLunarYear=era->firstLunarYear+(month->eraYear-era->startEraYear);
+			// Regnal-year segments (Zhou/Qin) have no month table:
+			// names follow the astronomical reverse computation.
+			const int segLunarYear=month ? era->firstLunarYear+(month->eraYear-era->startEraYear) : lunarYear;
 			const int yearIndex=StelUtils::amod(segLunarYear-4, 60);
-			int monthNumber=month->month;
+			int monthNumber=month ? month->month : parts.at(2);
 			if (monthNumber==-1) monthNumber=12; // la month
 			if (monthNumber==-2) monthNumber=1;
 			const int monthStem=StelUtils::amod((yearIndex%10%5)*2+2+(monthNumber-1), 10);
@@ -626,6 +626,9 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 		ui->chineseHistoricalDayNameLineEdit->setText(dayNames.join(QString::fromUtf8("；")));
 	}
 
+	ui->chineseProlepticNoteLabel->setText(jdn<1641025
+		? qc_("Before the tenth month of the 27th year of Qin Shi Huang (221 BCE), Zhou and Qin regnal years are shown with months and days from the astronomical proleptic calendar. Only the year is certain: month and day may not match the calendar then in use, solar terms may differ by up to two days, and leap-month placement may differ by a month.", "Chinese calendar note")
+		: qc_("From the tenth month of the 27th year of Qin Shi Huang (221 BCE) the historical section gives the calendar as issued, from the era and month tables, with mean solar terms (pingqi) before 1645 and true solar terms (dingqi) from 1645. The astronomical section is reverse computation with true sun and moon and may differ from the historical calendar by a day or in the leap month before 1645.", "Chinese calendar note"));
 	ui->chineseEraLabel->setText(eraString.isEmpty()
 		? (jdn<chineseEraTableFirstJdn() ? qc_("Before era table", "Chinese calendar") : qc_("No era name", "Chinese calendar"))
 		: eraString);
@@ -753,6 +756,36 @@ void CalendarsDialog::rebuildChineseEraMonths(int segment, int eraYear, int sele
 		if (selectJdn>=month.firstJdn && selectJdn<month.firstJdn+month.days)
 			selectIndex=ui->chineseEraMonthComboBox->count()-1;
 	}
+	if (ui->chineseEraMonthComboBox->count()==0 && segment>=0 && segment<chineseEras().size())
+	{
+		// Regnal-year segment without a month table: list the
+		// astronomical months of that year. Item data is the negative
+		// of month*2+leap, distinguishing it from month-table indices.
+		const ChineseEra &era=chineseEras().at(segment);
+		const int segLunarYear=era.firstLunarYear+(eraYear-era.startEraYear);
+		const int ordinal=segLunarYear+2697;
+		const int cycle=(ordinal-1)/60+1;
+		const int yearInCycle=ordinal-(cycle-1)*60;
+		static const QStringList monthNames={QString::fromUtf8("正"), QString::fromUtf8("二"),
+			QString::fromUtf8("三"), QString::fromUtf8("四"), QString::fromUtf8("五"),
+			QString::fromUtf8("六"), QString::fromUtf8("七"), QString::fromUtf8("八"),
+			QString::fromUtf8("九"), QString::fromUtf8("十"), QString::fromUtf8("十一"),
+			QString::fromUtf8("十二")};
+		for (int month=1; month<=12; month++)
+		{
+			ui->chineseEraMonthComboBox->addItem(monthNames.at(month-1)+QString::fromUtf8("月"), -(month*2));
+			const QVector<int> check=ChineseCalendar::chineseFromFixed(
+				ChineseCalendar::fixedFromChinese({cycle, yearInCycle, month, 1, 1}));
+			if (check.at(2)==month && check.at(3)!=0)
+				ui->chineseEraMonthComboBox->addItem(QString::fromUtf8("闰")+monthNames.at(month-1)+QString::fromUtf8("月"), -(month*2+1));
+		}
+		if (selectJdn>0)
+		{
+			const QVector<int> astro=ChineseCalendar::chineseFromFixed(selectJdn-1721425);
+			selectIndex=ui->chineseEraMonthComboBox->findData(-(astro.at(2)*2+(astro.at(3)!=0 ? 1 : 0)));
+			ui->chineseEraDaySpinBox->setValue(astro.at(4));
+		}
+	}
 	if (selectIndex<0 && previousData>=0 && previousData<chineseMonths().size())
 	{
 		// Keep the same month number and leap state where possible.
@@ -765,7 +798,7 @@ void CalendarsDialog::rebuildChineseEraMonths(int segment, int eraYear, int sele
 		}
 	}
 	ui->chineseEraMonthComboBox->setCurrentIndex(qMax(selectIndex, 0));
-	if (selectJdn>0 && selectIndex>=0)
+	if (selectJdn>0 && selectIndex>=0 && ui->chineseEraMonthComboBox->currentData().toInt()>=0)
 	{
 		const ChineseMonth &month=chineseMonths().at(ui->chineseEraMonthComboBox->currentData().toInt());
 		ui->chineseEraDaySpinBox->setValue(month.startDay+selectJdn-month.firstJdn);
@@ -781,6 +814,19 @@ void CalendarsDialog::chineseEraGo()
 	// Prefer the historical calendar: month and day from the panel are
 	// read as the recorded date in this era segment's calendar.
 	const int eraMonthIndex=ui->chineseEraMonthComboBox->currentData().toInt();
+	if (eraMonthIndex<0)
+	{
+		// Regnal-year segment: jump by astronomical reverse computation.
+		const int segLunarYear=era.firstLunarYear+(ui->chineseEraYearSpinBox->value()-era.startEraYear);
+		const int ordinal=segLunarYear+2697;
+		const int cycle=(ordinal-1)/60+1;
+		const int monthData=-eraMonthIndex;
+		const int targetRd=ChineseCalendar::fixedFromChinese(
+			{cycle, ordinal-(cycle-1)*60, monthData/2, monthData%2, qBound(1, ui->chineseEraDaySpinBox->value(), 30)});
+		const int currentRd=ChineseCalendar::fixedFromChinese(cal->getCal("Chinese")->getDate());
+		StelApp::getInstance().getCore()->addSolarDays(double(targetRd-currentRd));
+		return;
+	}
 	const ChineseMonth *month=(eraMonthIndex>=0 && eraMonthIndex<chineseMonths().size()
 			&& chineseMonths().at(eraMonthIndex).segment==index)
 		? &chineseMonths().at(eraMonthIndex) : nullptr;

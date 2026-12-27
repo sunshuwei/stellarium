@@ -2147,6 +2147,9 @@ void TestCalendars::testChinese()
 	// Era change splitting a month: Liu Song Jinghe 1, month 11 starts
 	// at day 30 of the month (JDN 1891266), not day 1.
 	QVERIFY(chineseHistoricalDateString(1891266, 465).contains(QString::fromUtf8("景和 1年十一月30日")));
+	// Regnal years: Zhou Xuan Wang year 5 (823 BCE) with Qin Duke Wen
+	// year 58 in parallel; month/day are reverse computed.
+	QVERIFY(chineseHistoricalDateString(1421000, -822, 1, 1, false).contains(QString::fromUtf8("周 · 宣王 5年正月1日")));
 	const ChineseMonth *covering=chineseMonthForJdn(zhenguanSegment, 1950830+14);
 	QVERIFY(covering!=nullptr);
 	QCOMPARE(covering->eraYear, 3);

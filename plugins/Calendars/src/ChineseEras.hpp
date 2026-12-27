@@ -86,7 +86,12 @@ const ChineseMonth* chineseMonthForDate(int segment, int eraYear, int month, boo
 //! lunarYear (astronomical year of the current Chinese New Year) is only
 //! used when the month table does not cover the date. Empty if no era
 //! segment covers the date.
-QString chineseHistoricalDateString(int jdn, int lunarYear);
+QString chineseHistoricalDateString(int jdn, int lunarYear, int astroMonth=0, int astroDay=0, bool astroLeap=false);
+
+//! Historical date with year/month/day sexagenary names for the info
+//! panel. Regimes whose names agree are combined; regimes whose names
+//! differ are listed separately.
+QString chineseHistoricalInfoString(int jdn, int lunarYear, int astroMonth, int astroDay, bool astroLeap);
 
 //! First JDN covered by the era table (221 B.C.); earlier dates used
 //! regnal years, which the table does not yet include. 0 if unloaded.

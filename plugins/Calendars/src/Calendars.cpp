@@ -468,14 +468,15 @@ QString Calendars::createTableToDraw()
 	if (flagShowAstroHinduLunar)    oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Hindu Astro Lunisolar", "calendar"), getCal("AstroHinduLunar")->getFormattedDateString());
 	if (flagShowTibetan)            oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Tibetan",               "calendar"), getCal("Tibetan")->getFormattedDateString());
 	if (flagShowChinese) {
-					oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese",               "calendar"), getCal("Chinese")->getFormattedDateString());
-					const QVector<int> chineseParts=getCal("Chinese")->getDate();
-					const int chineseLunarYear=(chineseParts.at(0)-1)*60+chineseParts.at(1)-1-2696;
-					const int chineseJdn=ChineseCalendar::fixedFromChinese(chineseParts)+1721425;
-					const QString chineseEra=chineseHistoricalDateString(chineseJdn, chineseLunarYear);
-					oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese Era",           "calendar"),
-						chineseEra.isEmpty() ? (chineseJdn<chineseEraTableFirstJdn() ? qc_("Before era table", "Chinese calendar") : qc_("No era name", "Chinese calendar")) : chineseEra);
-					oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese Solar Terms",   "calendar"), static_cast<ChineseCalendar*>(getCal("Chinese"))->getFormattedSolarTermsString());
+				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese (astronomical)", "calendar"), getCal("Chinese")->getFormattedDateString());
+				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese Solar Terms (astronomical)", "calendar"), static_cast<ChineseCalendar*>(getCal("Chinese"))->getFormattedSolarTermsString());
+				const QVector<int> chineseParts=getCal("Chinese")->getDate();
+				const int chineseLunarYear=(chineseParts.at(0)-1)*60+chineseParts.at(1)-1-2696;
+				const int chineseJdn=ChineseCalendar::fixedFromChinese(chineseParts)+1721425;
+				const QString chineseHistorical=chineseHistoricalInfoString(chineseJdn, chineseLunarYear, chineseParts.at(2), chineseParts.at(4), chineseParts.at(3)!=0);
+				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese (historical)", "calendar"),
+					chineseHistorical.isEmpty() ? (chineseJdn<chineseEraTableFirstJdn() ? qc_("Before era table", "Chinese calendar") : qc_("No era name", "Chinese calendar")) : chineseHistorical);
+				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese Solar Terms (historical)", "calendar"), static_cast<ChineseCalendar*>(getCal("Chinese"))->getFormattedHistoricalSolarTermsString());
 	}
 	if (flagShowJapanese) {
 					oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Japanese",              "calendar"), getCal("Japanese")->getFormattedDateString());

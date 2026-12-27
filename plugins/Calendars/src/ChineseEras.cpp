@@ -17,6 +17,7 @@
 
 #include "ChineseEras.hpp"
 #include "StelFileMgr.hpp"
+#include "StelTranslator.hpp"
 
 #include <QFile>
 #include <QTextStream>
@@ -191,8 +192,49 @@ const ChineseMonth* chineseMonthForDate(int segment, int eraYear, int month, boo
 	return nullptr;
 }
 
-QString chineseHistoricalDateString(int jdn, int lunarYear)
+namespace
 {
+QString sexagenaryName(int stem, int branch)
+{
+	static const QString stems=QString::fromUtf8("甲乙丙丁戊己庚辛壬癸");
+	static const QString branches=QString::fromUtf8("子丑寅卯辰巳午未申酉戌亥");
+	static const QStringList elements={
+		qc_("Tree, male", "Chinese calendar, celestial stem element"),
+		qc_("Tree, female", "Chinese calendar, celestial stem element"),
+		qc_("Fire, male", "Chinese calendar, celestial stem element"),
+		qc_("Fire, female", "Chinese calendar, celestial stem element"),
+		qc_("Earth, male", "Chinese calendar, celestial stem element"),
+		qc_("Earth, female", "Chinese calendar, celestial stem element"),
+		qc_("Metal, male", "Chinese calendar, celestial stem element"),
+		qc_("Metal, female", "Chinese calendar, celestial stem element"),
+		qc_("Water, male", "Chinese calendar, celestial stem element"),
+		qc_("Water, female", "Chinese calendar, celestial stem element")};
+	static const QStringList animals={
+		qc_("Rat", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Ox", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Tiger", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Hare", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Dragon", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Snake", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Horse", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Sheep", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Monkey", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Fowl", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Dog", "Chinese calendar, terrestrial branch animal totem"),
+		qc_("Pig", "Chinese calendar, terrestrial branch animal totem")};
+	return QString("%1%2 (%3, %4)").arg(stems.at(stem), branches.at(branch),
+		elements.at(stem), animals.at(branch));
+}
+int amod60(int n) { const int r=n%60; return r<0 ? r+60 : r; }
+}
+
+QString chineseHistoricalDateString(int jdn, int lunarYear, int astroMonth, int astroDay, bool astroLeap)
+{
+	static const QStringList monthNames={QString::fromUtf8("正"), QString::fromUtf8("二"),
+		QString::fromUtf8("三"), QString::fromUtf8("四"), QString::fromUtf8("五"),
+		QString::fromUtf8("六"), QString::fromUtf8("七"), QString::fromUtf8("八"),
+		QString::fromUtf8("九"), QString::fromUtf8("十"), QString::fromUtf8("十一"),
+		QString::fromUtf8("十二")};
 	QStringList eraStrings;
 	for (const ChineseEra *era : chineseErasForJdn(jdn))
 	{
@@ -205,11 +247,50 @@ QString chineseHistoricalDateString(int jdn, int lunarYear)
 			text=QString("%1 · %2").arg(era->polity, era->era);
 		if (month)
 			text+=QString::fromUtf8(" %1年%2月%3日").arg(month->eraYear).arg(month->monthName).arg(month->startDay+jdn-month->firstJdn);
+		else if (astroMonth>=1 && astroMonth<=12 && astroDay>=1)
+			// Regnal-year segment without a month table (Zhou/Qin):
+			// month and day are astronomical reverse computation.
+			text+=QString::fromUtf8(" %1年%2%3月%4日").arg(chineseEraYear(*era, lunarYear))
+				.arg(astroLeap ? QString::fromUtf8("闰") : QString())
+				.arg(monthNames.at(astroMonth-1)).arg(astroDay);
 		else
 			text+=QString(" %1").arg(chineseEraYear(*era, lunarYear));
 		eraStrings << text;
 	}
 	return eraStrings.join(QString::fromUtf8("；"));
+}
+
+QString chineseHistoricalInfoString(int jdn, int lunarYear, int astroMonth, int astroDay, bool astroLeap)
+{
+	const QStringList dates=chineseHistoricalDateString(jdn, lunarYear, astroMonth, astroDay, astroLeap)
+		.split(QString::fromUtf8("；"));
+	QStringList names;
+	for (const ChineseEra *era : chineseErasForJdn(jdn))
+	{
+		const int segment=int(era-chineseEras().constData());
+		const ChineseMonth *month=chineseMonthForJdn(segment, jdn);
+		const int segLunarYear=month ? era->firstLunarYear+(month->eraYear-era->startEraYear) : lunarYear;
+		const int yearIndex=amod60(segLunarYear-4);
+		int monthNumber=month ? month->month : astroMonth;
+		if (monthNumber==-1) monthNumber=12;
+		if (monthNumber==-2) monthNumber=1;
+		const int monthStem=((yearIndex%10%5)*2+2+(monthNumber-1))%10;
+		const int monthBranch=(monthNumber+1)%12;
+		const int dayIndex=amod60(jdn+49);
+		names << QString("%1 %2 %3").arg(sexagenaryName(yearIndex%10, yearIndex%12),
+			sexagenaryName(monthStem, monthBranch),
+			sexagenaryName(dayIndex%10, dayIndex%12));
+	}
+	if (dates.isEmpty() || dates.size()!=names.size())
+		return dates.join(QString::fromUtf8("；"));
+	QStringList uniqueNames=names;
+	uniqueNames.removeDuplicates();
+	if (uniqueNames.size()<=1)
+		return QString("%1 %2").arg(dates.join(QString::fromUtf8("；")), uniqueNames.join(QString()));
+	QStringList lines;
+	for (int i=0; i<dates.size(); i++)
+		lines << QString("%1 %2").arg(dates.at(i), names.at(i));
+	return lines.join(QString::fromUtf8("；"));
 }
 
 int chineseEraTableFirstJdn()
