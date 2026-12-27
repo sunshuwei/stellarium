@@ -984,7 +984,7 @@
          <item row="7" column="0" colspan="6">
           <widget class="QLabel" name="chineseAstronomicalNoteLabel">
            <property name="text">
-            <string comment="Chinese calendar note">Astronomical calendar: proleptic calculation from the true sun and moon (dingqi solar terms, true new moons, Beijing meridian), with years counted from the Huangdi epoch. It is a mathematical calendar, not the calendar issued in any period: before 1645 its months can differ from the historical calendar by a day or a leap month.</string>
+            <string comment="Chinese calendar note">Astronomical calendar: the rules of the present-day Chinese calendar (dingqi solar terms, true new moons, 120 degrees east meridian) computed from the true sun and moon, with years counted from the Huangdi epoch. From 1645 it agrees with the calendar as issued; extended backwards before 1645 it is reverse computation and its months can differ from the historical calendar by a day or a leap month. Far in the future, the day a new moon or solar term falls on depends on the accuracy of the astronomical data and of Earth rotation prediction.</string>
            </property>
            <property name="wordWrap">
             <bool>true</bool>
