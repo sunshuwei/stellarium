@@ -76,7 +76,6 @@ public slots:
 	//! get a formatted string of the Solar Terms for a date
 	virtual QString getFormattedSolarTermsString() const;
 	QString getFormattedHistoricalSolarTermsString() const;
-	QString getFormattedHistoricalSolarTermsString() const;
 
 
 	//! find RD number for date in the Chinese calendar (CC:UE 19.17)
