@@ -93,6 +93,11 @@ private:
 	// every time would overwrite the user's selection before they can
 	// press Set year, so sync only when the displayed day changes.
 	int chineseEraSyncedJdn=0;
+	// Merged Chinese tab: by default dates from 221 BCE show the
+	// historical calendar; this toggle forces the astronomical
+	// proleptic calendar for all dates.
+	bool chineseForceAstronomical=false;
+	bool chineseHistoricalMode=false;
 };
 
 #endif /* CALENDARSDIALOG_HPP */
