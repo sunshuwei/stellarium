@@ -565,6 +565,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 		static const QString branches=QString::fromUtf8("子丑寅卯辰巳午未申酉戌亥");
 		const auto ganzhi=[&](int index){ return QString(stems.at(StelUtils::amod(index,10)))+branches.at(StelUtils::amod(index,12)); };
 		QStringList lines;
+		QStringList plainLines;
 		for (const ChineseEra *era : chineseErasForJdn(jdn))
 		{
 			const int segment=int(era-chineseEras().constData());
@@ -579,12 +580,20 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 			if (monthNumber==-2) monthNumber=1;
 			const int monthStem=StelUtils::amod((yearIndex%10%5)*2+2+(monthNumber-1), 10);
 			const int monthBranch=StelUtils::amod(monthNumber+1, 12);
-			lines << QString("%1 %2%3 %4%5 %6%7").arg(era->polity,
+			const QString plain=QString("%1%2 %3%4 %5%6").arg(
 				ganzhi(yearIndex), QString::fromUtf8("年"),
 				QString(stems.at(monthStem))+branches.at(monthBranch), QString::fromUtf8("月"),
 				ganzhi(jdn+49), QString::fromUtf8("日"));
+			plainLines << plain;
+			lines << QString("%1 %2").arg(era->polity, plain);
 		}
-		ui->chineseHistoricalGanzhiLineEdit->setText(lines.join(QString::fromUtf8("；")));
+		// Day sexagenary never differs between regimes; year and month
+		// can, when calendars disagree on the year start or leap month.
+		// List per regime only then, otherwise once.
+		plainLines.removeDuplicates();
+		ui->chineseHistoricalGanzhiLineEdit->setText(plainLines.size()<=1
+			? plainLines.join(QString())
+			: lines.join(QString::fromUtf8("；")));
 	}
 
 	ui->chineseEraLabel->setText(eraString.isEmpty()
