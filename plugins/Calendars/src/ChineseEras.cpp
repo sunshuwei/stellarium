@@ -286,11 +286,11 @@ QString chineseHistoricalInfoString(int jdn, int lunarYear, int astroMonth, int 
 	QStringList uniqueNames=names;
 	uniqueNames.removeDuplicates();
 	if (uniqueNames.size()<=1)
-		return QString("%1 %2").arg(dates.join(QString::fromUtf8("；")), uniqueNames.join(QString()));
+		return QString("%1 %2").arg(dates.join(QString::fromUtf8("；<br/>")), uniqueNames.join(QString()));
 	QStringList lines;
 	for (int i=0; i<dates.size(); i++)
 		lines << QString("%1 %2").arg(dates.at(i), names.at(i));
-	return lines.join(QString::fromUtf8("；"));
+	return lines.join(QString::fromUtf8("；<br/>"));
 }
 
 int chineseEraTableFirstJdn()
