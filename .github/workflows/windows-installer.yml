@@ -1,6 +1,6 @@
 name: "Windows installer (x64)"
 
-# Build a Windows x64 Inno Setup installer (.exe) for the/now today-again retry
+# Build a Windows x64 Inno Setup installer (.exe) for the/now today-again retry again
 # chinese-calendar-panel branch (master + Chinese calendar panel
 # tab) and upload it as an artifact.(retrigger)retrigger
 # Runs when this workflow file changes on that branch, or manually
