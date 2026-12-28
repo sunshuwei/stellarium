@@ -223,7 +223,7 @@ void CalendarsDialog::createDialogContent()
 		this, &CalendarsDialog::chineseEraSelectionChanged);
 	connect(ui->chineseEraGoButton, &QPushButton::clicked, this, &CalendarsDialog::chineseEraGo);
 	connect(ui->chineseEraYearSpinBox, qOverload<int>(&QSpinBox::valueChanged), this,
-		[this](int eraYear){ rebuildChineseEraMonths(ui->chineseEraComboBox->currentData().toInt(), eraYear); });
+		[this](int eraYear){ if (ui->chineseEraComboBox->currentIndex()>=0) rebuildChineseEraMonths(ui->chineseEraComboBox->currentData().toInt(), eraYear); });
 	// Preselect the era of the current date, if any.
 	{
 		const QVector<int> parts=cal->getCal("Chinese")->getDate();
@@ -733,8 +733,10 @@ void CalendarsDialog::stepChineseYear(int step)
 
 void CalendarsDialog::chineseEraSelectionChanged(int index)
 {
+	if (index<0)
+		return;
 	const int segment=ui->chineseEraComboBox->itemData(index).toInt();
-	if (index<0 || segment<0 || segment>=chineseEras().size())
+	if (segment<0 || segment>=chineseEras().size())
 		return;
 	const ChineseEra &era=chineseEras().at(segment);
 	const QSignalBlocker blockEraYear(ui->chineseEraYearSpinBox);
@@ -817,6 +819,8 @@ void CalendarsDialog::rebuildChineseEraMonths(int segment, int eraYear, int sele
 
 void CalendarsDialog::chineseEraGo()
 {
+	if (ui->chineseEraComboBox->currentIndex()<0)
+		return;
 	const int index=ui->chineseEraComboBox->currentData().toInt();
 	if (index<0 || index>=chineseEras().size())
 		return;
