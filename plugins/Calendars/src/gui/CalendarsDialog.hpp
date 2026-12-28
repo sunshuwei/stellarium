@@ -93,6 +93,7 @@ private:
 	// every time would overwrite the user's selection before they can
 	// press Set year, so sync only when the displayed day changes.
 	int chineseEraSyncedJdn=0;
+	QVector<int> chinesePopulatedParts;
 };
 
 #endif /* CALENDARSDIALOG_HPP */

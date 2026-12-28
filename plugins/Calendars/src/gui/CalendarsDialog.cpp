@@ -506,6 +506,11 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	// parts={cycle, year, month, leap-month, day}
 	if (parts.size()<5)
 		return;
+	// partsChanged fires every frame while time flows; the conversion
+	// checks below are expensive for distant dates, so skip repeats.
+	if (parts==chinesePopulatedParts)
+		return;
+	chinesePopulatedParts=parts;
 
 	// Block signals while filling the widgets: intermediate combinations
 	// (e.g. new year with old month) must not jump the program date around.
