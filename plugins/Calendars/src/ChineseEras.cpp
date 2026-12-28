@@ -283,10 +283,6 @@ QString chineseHistoricalInfoString(int jdn, int lunarYear, int astroMonth, int 
 	}
 	if (dates.isEmpty() || dates.size()!=names.size())
 		return dates.join(QString::fromUtf8("；"));
-	QStringList uniqueNames=names;
-	uniqueNames.removeDuplicates();
-	if (uniqueNames.size()<=1)
-		return QString("%1 %2").arg(dates.join(QString::fromUtf8("；<br/>")), uniqueNames.join(QString()));
 	QStringList lines;
 	for (int i=0; i<dates.size(); i++)
 		lines << QString("%1 %2").arg(dates.at(i), names.at(i));

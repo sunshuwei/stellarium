@@ -476,7 +476,7 @@ QString Calendars::createTableToDraw()
 				const QString chineseHistorical=chineseHistoricalInfoString(chineseJdn, chineseLunarYear, chineseParts.at(2), chineseParts.at(4), chineseParts.at(3)!=0);
 				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese (historical)", "calendar"),
 					chineseHistorical.isEmpty() ? (chineseJdn<chineseEraTableFirstJdn() ? qc_("Before era table", "Chinese calendar") : qc_("No era name", "Chinese calendar")) : chineseHistorical);
-				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese Solar Terms (historical)", "calendar"), static_cast<ChineseCalendar*>(getCal("Chinese"))->getFormattedHistoricalSolarTermsString());
+				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese Solar Terms (historical)", "calendar"), (chineseJdn>=1641025 && chineseJdn<=2419445) ? static_cast<ChineseCalendar*>(getCal("Chinese"))->getFormattedHistoricalSolarTermsString() : QString::fromUtf8("—"));
 	}
 	if (flagShowJapanese) {
 					oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Japanese",              "calendar"), getCal("Japanese")->getFormattedDateString());
