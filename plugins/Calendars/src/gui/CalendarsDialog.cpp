@@ -573,11 +573,13 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	const QPair<QString,QString> histTerms=chinese->getHistoricalSolarTermStrings();
 	// Historical terms apply only while the month table runs:
 	// tenth month of Qin Shi Huang 27 to Xuantong 3.
-	ui->chineseHistoricalTermsLineEdit->setText((jdn>=1641025 && jdn<=2419445)
-		? QString("%1: %2 - %3: %4").arg(
+	const bool histTermsInRange=(jdn>=1641025 && jdn<=2419445);
+	ui->labelChineseHistoricalTerms->setVisible(histTermsInRange);
+	ui->chineseHistoricalTermsLineEdit->setVisible(histTermsInRange);
+	if (histTermsInRange)
+		ui->chineseHistoricalTermsLineEdit->setText(QString("%1: %2 - %3: %4").arg(
 			qc_("Major", "Chinese calendar: Major Solar Term"), histTerms.first,
-			qc_("Minor", "Chinese calendar: Minor Solar Term"), histTerms.second)
-		: QString::fromUtf8("—"));
+			qc_("Minor", "Chinese calendar: Minor Solar Term"), histTerms.second));
 	ui->chineseHistoricalTermsLineEdit->setCursorPosition(0);
 	{
 		// Historical year/month/day names in the same format as the
