@@ -2147,6 +2147,27 @@ void TestCalendars::testChinese()
 	// Era change splitting a month: Liu Song Jinghe 1, month 11 starts
 	// at day 30 of the month (JDN 1891266), not day 1.
 	QVERIFY(chineseHistoricalDateString(1891266, 465).contains(QString::fromUtf8("景和 1年十一月30日")));
+	// Source-data corrections: Liao Tianzan 1 is 922 (not 921), beginning
+	// on day 22 of month 2 (JDN 2057900) after Shence 7 month 2 day 21;
+	// Northern Song Shaosheng 1 begins on day 12 of month 4
+	// (JDN 2120760), the month having 29 days before the leap month.
+	for (const ChineseEra &era : chineseEras())
+	{
+		if (era.polity==QString::fromUtf8("辽") && era.era==QString::fromUtf8("天赞"))
+		{
+			QCOMPARE(era.firstLunarYear, 922);
+			QCOMPARE(era.startJdn, 2057900);
+		}
+		if (era.polity==QString::fromUtf8("北宋") && era.era==QString::fromUtf8("绍圣"))
+			QCOMPARE(era.startJdn, 2120760);
+	}
+	QVERIFY(chineseHistoricalDateString(2057899, 922).contains(QString::fromUtf8("神册 7年二月21日")));
+	QVERIFY(chineseHistoricalDateString(2057900, 922).contains(QString::fromUtf8("天赞 1年二月22日")));
+	QVERIFY(chineseHistoricalDateString(2057908, 922).contains(QString::fromUtf8("天赞 1年三月1日")));
+	QVERIFY(chineseHistoricalDateString(2120759, 1094).contains(QString::fromUtf8("元佑 9年四月11日")));
+	QVERIFY(!chineseHistoricalDateString(2120759, 1094).contains(QString::fromUtf8("绍圣")));
+	QVERIFY(chineseHistoricalDateString(2120760, 1094).contains(QString::fromUtf8("绍圣 1年四月12日")));
+	QVERIFY(chineseHistoricalDateString(2120777, 1094).contains(QString::fromUtf8("绍圣 1年四月29日")));
 	// Regnal years: Zhou Xuan Wang year 5 (823 BCE) with Qin Duke Wen
 	// year 58 in parallel; month/day are reverse computed.
 	QVERIFY(chineseHistoricalDateString(1421000, -822, 1, 1, false).contains(QString::fromUtf8("周 · 宣王 5年正月1日")));
