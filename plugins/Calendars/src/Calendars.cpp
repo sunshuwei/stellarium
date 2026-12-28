@@ -124,6 +124,7 @@ Calendars::Calendars():
 	flagShowCoptic(false),
 	flagShowEthiopic(false),
 	flagShowChinese(true),
+	flagShowChineseHistorical(true),
 	flagShowJapanese(true),
 	flagShowKorean(true),
 	flagShowVietnamese(true),
@@ -355,6 +356,7 @@ void Calendars::loadSettings()
 	showCoptic(	        conf->value("Calendars/show_coptic", false).toBool());
 	showEthiopic(	        conf->value("Calendars/show_ethiopic", false).toBool());
 	showChinese(            conf->value("Calendars/show_chinese", false).toBool());
+	showChineseHistorical(  conf->value("Calendars/show_chinese_historical", true).toBool());
 	showJapanese(           conf->value("Calendars/show_japanese", false).toBool());
 	showKorean(             conf->value("Calendars/show_korean", false).toBool());
 	showVietnamese(         conf->value("Calendars/show_vietnamese", false).toBool());
@@ -470,12 +472,15 @@ QString Calendars::createTableToDraw()
 	if (flagShowChinese) {
 				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese (astronomical)", "calendar"), getCal("Chinese")->getFormattedDateString());
 				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese Solar Terms (astronomical)", "calendar"), static_cast<ChineseCalendar*>(getCal("Chinese"))->getFormattedSolarTermsString());
+	}
+	if (flagShowChineseHistorical) {
 				const QVector<int> chineseParts=getCal("Chinese")->getDate();
 				const int chineseLunarYear=(chineseParts.at(0)-1)*60+chineseParts.at(1)-1-2696;
 				const int chineseJdn=ChineseCalendar::fixedFromChinese(chineseParts)+1721425;
 				const QString chineseHistorical=chineseHistoricalInfoString(chineseJdn, chineseLunarYear, chineseParts.at(2), chineseParts.at(4), chineseParts.at(3)!=0);
-				oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese (historical)", "calendar"),
-					chineseHistorical.isEmpty() ? (chineseJdn<chineseEraTableFirstJdn() ? qc_("Before era table", "Chinese calendar") : qc_("No era name", "Chinese calendar")) : chineseHistorical);
+				// Outside Gonghe to Xuantong the historical line is absent.
+				if (!chineseHistorical.isEmpty())
+					oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese (historical)", "calendar"), chineseHistorical);
 				if (chineseJdn>=1641025 && chineseJdn<=2419445)
 					oss << QString("<tr><td>%1&nbsp;</td><td>%2</td></tr>").arg(qc_("Chinese Solar Terms (historical)", "calendar"), static_cast<ChineseCalendar*>(getCal("Chinese"))->getFormattedHistoricalSolarTermsString());
 	}
@@ -699,6 +704,17 @@ void Calendars::showChinese(bool b)
 		flagShowChinese=b;
 		conf->setValue("Calendars/show_chinese", b);
 		emit showChineseChanged(b);
+	}
+}
+
+bool Calendars::isChineseHistoricalDisplayed() const { return flagShowChineseHistorical;}
+void Calendars::showChineseHistorical(bool b)
+{
+	if (b!=flagShowChineseHistorical)
+	{
+		flagShowChineseHistorical=b;
+		conf->setValue("Calendars/show_chinese_historical", b);
+		emit showChineseHistoricalChanged(b);
 	}
 }
 

@@ -236,7 +236,17 @@
          <item row="12" column="0">
           <widget class="QCheckBox" name="chineseCheckBox">
            <property name="text">
-            <string comment="calendar">Chinese</string>
+            <string comment="calendar">Chinese (astronomical)</string>
+           </property>
+          </widget>
+         </item>
+         <item row="13" column="0">
+          <widget class="QCheckBox" name="chineseHistoricalCheckBox">
+           <property name="toolTip">
+            <string comment="calendar">Regnal and era years from Gonghe (841 BCE) to Xuantong; historical solar terms from the tenth month of Qin Shi Huang 27 (221 BCE) to Xuantong</string>
+           </property>
+           <property name="text">
+            <string comment="calendar">Chinese (historical)</string>
            </property>
           </widget>
          </item>

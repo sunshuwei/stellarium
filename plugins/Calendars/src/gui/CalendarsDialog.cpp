@@ -122,6 +122,7 @@ void CalendarsDialog::createDialogContent()
 	connectBoolProperty(ui->ethiopicCheckBox,           "Calendars.flagShowEthiopic");
 	connectBoolProperty(ui->icelandicCheckBox,          "Calendars.flagShowIcelandic");
 	connectBoolProperty(ui->chineseCheckBox,            "Calendars.flagShowChinese");
+	connectBoolProperty(ui->chineseHistoricalCheckBox,  "Calendars.flagShowChineseHistorical");
 	connectBoolProperty(ui->japaneseCheckBox,           "Calendars.flagShowJapanese");
 	connectBoolProperty(ui->koreanCheckBox,             "Calendars.flagShowKorean");
 	connectBoolProperty(ui->vietnameseCheckBox,         "Calendars.flagShowVietnamese");
@@ -577,7 +578,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 		? QString("%1: %2 - %3: %4").arg(
 			qc_("Major", "Chinese calendar: Major Solar Term"), histTerms.first,
 			qc_("Minor", "Chinese calendar: Minor Solar Term"), histTerms.second)
-		: QString::fromUtf8("—"));
+		: QString());
 	ui->chineseHistoricalTermsLineEdit->setCursorPosition(0);
 	{
 		// Historical year/month/day names in the same format as the
@@ -612,8 +613,19 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 			return QString("%1%2 (%3, %4)").arg(stems.at(stem), branches.at(branch),
 				elements.at(stem), animals.at(branch)); };
 		QStringList yearNames, monthNames, dayNames;
+		// Names follow the era selected in the era box, so parallel
+		// regimes do not mix in one field.
+		int selectedSegment=ui->chineseEraComboBox->currentIndex()>=0
+			? ui->chineseEraComboBox->currentData().toInt() : -1;
+		bool selectedCovers=false;
+		for (const ChineseEra *era : chineseErasForJdn(jdn))
+			if (int(era-chineseEras().constData())==selectedSegment) selectedCovers=true;
+		if (!selectedCovers && !chineseErasForJdn(jdn).isEmpty())
+			selectedSegment=int(chineseErasForJdn(jdn).first()-chineseEras().constData());
 		for (const ChineseEra *era : chineseErasForJdn(jdn))
 		{
+			if (selectedSegment>=0 && int(era-chineseEras().constData())!=selectedSegment)
+				continue;
 			const int segment=int(era-chineseEras().constData());
 			const ChineseMonth *month=chineseMonthForJdn(segment, jdn);
 			// Regnal-year segments (Zhou/Qin) have no month table:

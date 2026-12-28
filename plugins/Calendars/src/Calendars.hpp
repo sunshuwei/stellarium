@@ -95,6 +95,7 @@ class Calendars : public StelModule
 	Q_PROPERTY(bool flagShowCoptic        READ isCopticDisplayed        WRITE showCoptic        NOTIFY showCopticChanged)
 	Q_PROPERTY(bool flagShowEthiopic      READ isEthiopicDisplayed      WRITE showEthiopic      NOTIFY showEthiopicChanged)
 	Q_PROPERTY(bool flagShowChinese       READ isChineseDisplayed       WRITE showChinese       NOTIFY showChineseChanged)
+	Q_PROPERTY(bool flagShowChineseHistorical READ isChineseHistoricalDisplayed WRITE showChineseHistorical NOTIFY showChineseHistoricalChanged)
 	Q_PROPERTY(bool flagShowJapanese      READ isJapaneseDisplayed      WRITE showJapanese      NOTIFY showJapaneseChanged)
 	Q_PROPERTY(bool flagShowKorean        READ isKoreanDisplayed        WRITE showKorean        NOTIFY showKoreanChanged)
 	Q_PROPERTY(bool flagShowVietnamese    READ isVietnameseDisplayed    WRITE showVietnamese    NOTIFY showVietnameseChanged)
@@ -183,6 +184,7 @@ signals:
 	void showCopticChanged(bool b);
 	void showEthiopicChanged(bool b);
 	void showChineseChanged(bool b);
+	void showChineseHistoricalChanged(bool b);
 	void showJapaneseChanged(bool b);
 	void showKoreanChanged(bool b);
 	void showVietnameseChanged(bool b);
@@ -251,6 +253,8 @@ public slots:
 	void showEthiopic(bool b);		//!< activate display of Ethiopic Calendar
 	bool isChineseDisplayed() const;	//!< display Chinese Calendar?
 	void showChinese(bool b);		//!< activate display of Chinese Calendar
+	bool isChineseHistoricalDisplayed() const;
+	void showChineseHistorical(bool b);
 	bool isJapaneseDisplayed() const;	//!< display Japanese Calendar?
 	void showJapanese(bool b);		//!< activate display of Japanese Calendar
 	bool isKoreanDisplayed() const;	//!< display Korean Calendar?
@@ -339,6 +343,7 @@ private:
 	bool flagShowCoptic;
 	bool flagShowEthiopic;
 	bool flagShowChinese;
+	bool flagShowChineseHistorical;
 	bool flagShowJapanese;
 	bool flagShowKorean;
 	bool flagShowVietnamese;

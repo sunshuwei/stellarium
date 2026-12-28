@@ -277,9 +277,9 @@ QString chineseHistoricalInfoString(int jdn, int lunarYear, int astroMonth, int 
 		const int monthStem=((yearIndex%10%5)*2+2+(monthNumber-1))%10;
 		const int monthBranch=(monthNumber+1)%12;
 		const int dayIndex=amod60(jdn+49);
-		names << QString("%1 %2 %3").arg(sexagenaryName(yearIndex%10, yearIndex%12),
-			sexagenaryName(monthStem, monthBranch),
-			sexagenaryName(dayIndex%10, dayIndex%12));
+		names << QString("%1: %2, %3: %4, %5: %6").arg(qc_("Year", "Chinese calendar sexagenary"), sexagenaryName(yearIndex%10, yearIndex%12),
+			qc_("Month", "Chinese calendar sexagenary"), sexagenaryName(monthStem, monthBranch),
+			qc_("Day", "Chinese calendar sexagenary"), sexagenaryName(dayIndex%10, dayIndex%12));
 	}
 	if (dates.isEmpty() || dates.size()!=names.size())
 		return dates.join(QString::fromUtf8("；"));
