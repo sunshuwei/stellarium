@@ -2115,10 +2115,12 @@ void TestCalendars::testChinese()
 			<< "leap years before 1645, proleptic disagrees in" << disagree
 			<< "first in lunar year" << firstDisagree;
 		QVERIFY(compared>500);
-		// Measured baseline (CI, commit b047e96): of 649 leap years
+		// Measured baseline (CI, commit 7a9f953): of 647 leap years
 		// before 1645, the proleptic dingqi leap month disagrees with
-		// the historical month table in 508, first in lunar year -101.
-		QVERIFY2(disagree==508, qPrintable(QString("leap diagnostic compared=%1 disagree=%2 first=%3")
+		// the historical month table in 506, first in lunar year -101.
+		// (Was 649/508 before the Liao Tianzan firstLunarYear and
+		// Song Shaosheng month-record corrections in that commit.)
+		QVERIFY2(disagree==506, qPrintable(QString("leap diagnostic compared=%1 disagree=%2 first=%3")
 			.arg(compared).arg(disagree).arg(firstDisagree)));
 	}
 
