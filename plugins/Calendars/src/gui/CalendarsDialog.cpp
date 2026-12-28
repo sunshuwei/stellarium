@@ -22,6 +22,7 @@
 
 #include "Calendars.hpp"
 #include "CalendarsDialog.hpp"
+#include <algorithm>
 #include "ui_calendarsDialog.h"
 
 #include "StelApp.hpp"
@@ -201,7 +202,12 @@ void CalendarsDialog::createDialogContent()
 
 	// Fill the era name combo box. Era and polity names are proper nouns and
 	// stay in Chinese characters. Typing filters the list.
+	QVector<int> eraOrder;
 	for (int i=0; i<chineseEras().size(); i++)
+		eraOrder.append(i);
+	std::sort(eraOrder.begin(), eraOrder.end(), [](int a, int b){
+		return chineseEras().at(a).startJdn<chineseEras().at(b).startJdn; });
+	for (int i : eraOrder)
 	{
 		const ChineseEra &era=chineseEras().at(i);
 		const int firstYear=(era.firstLunarYear<0) ? era.firstLunarYear-1 : era.firstLunarYear;
@@ -225,7 +231,7 @@ void CalendarsDialog::createDialogContent()
 		{
 			const QList<const ChineseEra*> eras=chineseErasForJdn(ChineseCalendar::fixedFromChinese(parts)+1721425);
 			if (!eras.isEmpty())
-				ui->chineseEraComboBox->setCurrentIndex(int(eras.first()-chineseEras().constData()));
+				ui->chineseEraComboBox->setCurrentIndex(ui->chineseEraComboBox->findData(int(eras.first()-chineseEras().constData())));
 		}
 	}
 	chineseEraSelectionChanged(ui->chineseEraComboBox->currentIndex());
@@ -654,7 +660,7 @@ void CalendarsDialog::populateChineseParts(QVector<int> parts)
 	{
 		const ChineseEra *era=eras.first();
 		const int segment=int(era-chineseEras().constData());
-		ui->chineseEraComboBox->setCurrentIndex(segment);
+		ui->chineseEraComboBox->setCurrentIndex(ui->chineseEraComboBox->findData(segment));
 		ui->chineseEraYearSpinBox->setRange(era->startEraYear, era->endEraYear);
 		const int eraYear=qBound(era->startEraYear, chineseEraYear(*era, lunarYear), era->endEraYear);
 		ui->chineseEraYearSpinBox->setValue(eraYear);
@@ -727,13 +733,14 @@ void CalendarsDialog::stepChineseYear(int step)
 
 void CalendarsDialog::chineseEraSelectionChanged(int index)
 {
-	if (index<0 || index>=chineseEras().size())
+	const int segment=ui->chineseEraComboBox->itemData(index).toInt();
+	if (index<0 || segment<0 || segment>=chineseEras().size())
 		return;
-	const ChineseEra &era=chineseEras().at(index);
+	const ChineseEra &era=chineseEras().at(segment);
 	const QSignalBlocker blockEraYear(ui->chineseEraYearSpinBox);
 	ui->chineseEraYearSpinBox->setRange(era.startEraYear, era.endEraYear);
 	ui->chineseEraYearSpinBox->setValue(qBound(era.startEraYear, 1, era.endEraYear));
-	rebuildChineseEraMonths(index, ui->chineseEraYearSpinBox->value());
+	rebuildChineseEraMonths(segment, ui->chineseEraYearSpinBox->value());
 }
 
 void CalendarsDialog::rebuildChineseEraMonths(int segment, int eraYear, int selectJdn)
@@ -743,7 +750,7 @@ void CalendarsDialog::rebuildChineseEraMonths(int segment, int eraYear, int sele
 	// Jianchou year beginning, era changes inside a month), so the era
 	// row carries its own month and day fields. Item data is the index
 	// into chineseMonths().
-	const int previousData=ui->chineseEraMonthComboBox->currentData().toInt();
+	const int previousData=(ui->chineseEraMonthComboBox->currentIndex()>=0) ? ui->chineseEraMonthComboBox->currentData().toInt() : -1;
 	const QSignalBlocker blockMonth(ui->chineseEraMonthComboBox);
 	ui->chineseEraMonthComboBox->clear();
 	int selectIndex=-1;
@@ -792,7 +799,10 @@ void CalendarsDialog::rebuildChineseEraMonths(int segment, int eraYear, int sele
 		const ChineseMonth &previous=chineseMonths().at(previousData);
 		for (int i=0; i<ui->chineseEraMonthComboBox->count(); i++)
 		{
-			const ChineseMonth &month=chineseMonths().at(ui->chineseEraMonthComboBox->itemData(i).toInt());
+			const int data=ui->chineseEraMonthComboBox->itemData(i).toInt();
+			if (data<0 || data>=chineseMonths().size())
+				continue;
+			const ChineseMonth &month=chineseMonths().at(data);
 			if (month.month==previous.month && month.leapType==previous.leapType)
 				selectIndex=i;
 		}
