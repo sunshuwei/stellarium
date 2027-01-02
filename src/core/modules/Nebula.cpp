@@ -367,15 +367,18 @@ QString Nebula::getInfoString(const StelCore *core, const InfoStringGroup& flags
 
 	if (flags&Distance)
 	{
-		if (qAbs(parallax)>0.f)
+		if (parallax>0.f && parallax<99.f && nType>NebQSO)
 		{
 			QString dx;
-			// distance in light years from parallax
-			float distance = 1000.f*static_cast<float>(PARSEC_LY)/qAbs(parallax);
+			// Distance in light years from parallax. The catalogue contains a few
+			// implausible parallax values (negative, the 99 mas sentinel, thousands
+			// of mas, and values attached to galaxies); do not derive a distance
+			// or show a parallax for those. See issue #5335.
+			float distance = 1000.f*static_cast<float>(PARSEC_LY)/parallax;
 			float distanceErr = 0.f;
 
 			if (parallaxErr>0.f)
-				distanceErr = qAbs(1000.f*static_cast<float>(PARSEC_LY)/qAbs(parallaxErr + parallax) - distance);
+				distanceErr = qAbs(1000.f*static_cast<float>(PARSEC_LY)/(parallaxErr + parallax) - distance);
 
 			if (distanceErr>0.f)
 				dx = QString("%1%2%3").arg(QString::number(distance, 'f', 3)).arg(QChar(0x00B1)).arg(QString::number(distanceErr, 'f', 3));
@@ -449,13 +452,13 @@ QString Nebula::getInfoString(const StelCore *core, const InfoStringGroup& flags
 
 			oss << QString("%1: %2").arg(q_("Redshift"), z) << "<br/>";
 		}
-		if (qAbs(parallax)>0.f)
+		if (parallax>0.f && parallax<99.f && nType>NebQSO)
 		{
 			QString px;
 			if (parallaxErr>0.f)
-				px = QString("%1%2%3").arg(QString::number(qAbs(parallax), 'f', 3)).arg(QChar(0x00B1)).arg(QString::number(parallaxErr, 'f', 3));
+				px = QString("%1%2%3").arg(QString::number(parallax, 'f', 3)).arg(QChar(0x00B1)).arg(QString::number(parallaxErr, 'f', 3));
 			else
-				px = QString("%1").arg(QString::number(qAbs(parallax), 'f', 3));
+				px = QString("%1").arg(QString::number(parallax, 'f', 3));
 
 			oss << QString("%1: %2 %3").arg(q_("Parallax"), px, qc_("mas", "parallax")) << "<br/>";
 		}
@@ -1756,15 +1759,15 @@ QString Nebula::getNarration(const StelCore *core, const InfoStringGroup &flags)
 
 	if (flags&Distance)// Distance. Taken from getInfoString. Maybe move that to a private method...
 	{
-		if (qAbs(parallax)>0.f)
+		if (parallax>0.f && parallax<99.f && nType>NebQSO)
 		{
 			QString dx;
 			// distance in light years from parallax
-			float distance = 1000.f*static_cast<float>(PARSEC_LY)/qAbs(parallax);
+			float distance = 1000.f*static_cast<float>(PARSEC_LY)/parallax;
 			float distanceErr = 0.f;
 
 			if (parallaxErr>0.f)
-				distanceErr = qAbs(1000.f*static_cast<float>(PARSEC_LY)/qAbs(parallaxErr + parallax) - distance);
+				distanceErr = qAbs(1000.f*static_cast<float>(PARSEC_LY)/(parallaxErr + parallax) - distance);
 
 			if (distanceErr>0.f)
 				dx = QString("%1%2%3").arg(StelUtils::narrateDecimal(distance, 3)).arg(QChar(0x00B1)).arg(StelUtils::narrateDecimal(distanceErr, 3));
@@ -1842,13 +1845,13 @@ QString Nebula::getNarration(const StelCore *core, const InfoStringGroup &flags)
 
 			res += QString("%1 %2").arg(qc_("Its redshift is", "object narration"), z);
 		}
-		if (qAbs(parallax)>0.5f)
+		if (parallax>0.5f && parallax<99.f && nType>NebQSO)
 		{
 			QString px;
 			if (parallaxErr>0.f)
-				px = QString("%1 %2 %3").arg(StelUtils::narrateDecimal(qAbs(parallax), 3), qc_("plus minus", "object narration"), StelUtils::narrateDecimal(parallaxErr, 3));
+				px = QString("%1 %2 %3").arg(StelUtils::narrateDecimal(parallax, 3), qc_("plus minus", "object narration"), StelUtils::narrateDecimal(parallaxErr, 3));
 			else
-				px = QString("%1").arg(StelUtils::narrateDecimal(qAbs(parallax), 3));
+				px = QString("%1").arg(StelUtils::narrateDecimal(parallax, 3));
 
 			res += QString("%1 %2 %3").arg(qc_("Its Parallax", "object narration"), px, qc_("milli-arcseconds", "parallax"));
 		}
