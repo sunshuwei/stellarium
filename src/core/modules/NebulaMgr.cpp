@@ -1386,13 +1386,15 @@ void NebulaMgr::convertDSOCatalog(const QString &in, const QString &out, bool de
 			QString mType          = list.at(6).trimmed();  // Morphological type of object
 			float majorAxisSize    = list.at(7).toFloat();  // major axis size (arcmin)
 			float minorAxisSize    = list.at(8).toFloat();  // minor axis size (arcmin)
-			int orientationAngle   = list.at(9).toInt();    // orientation angle (degrees)
+			int orientationAngle   = qRound(list.at(9).toFloat()); // orientation angle (degrees); the binary catalogue stores whole degrees, so round instead of truncating fractional values
+			if (orientationAngle<0 || orientationAngle>180) // ellipse PA is modulo 180 degrees; 0 means unknown
+				orientationAngle = ((orientationAngle % 180) + 180) % 180;
 			float z                = list.at(10).toFloat(); // redshift
 			float zErr             = list.at(11).toFloat(); // error of redshift
 			float plx              = list.at(12).toFloat(); // parallax (mas)
 			float plxErr           = list.at(13).toFloat(); // error of parallax (mas)
-			float dist             = list.at(14).toFloat(); // distance (Mpc for galaxies, kpc for other objects)
-			float distErr          = list.at(15).toFloat(); // distance error (Mpc for galaxies, kpc for other objects)
+			float dist             = list.at(14).toFloat(); // distance (kpc)
+			float distErr          = list.at(15).toFloat(); // distance error (kpc)
 			// -----------------------------------------------
 			// cross-identification data
 			// -----------------------------------------------
@@ -1454,6 +1456,10 @@ void NebulaMgr::convertDSOCatalog(const QString &in, const QString &out, bool de
 				raRad  *= M_PIf/12.f;	// Convert from hours to rad
 				decRad *= M_PIf/180.f;    // Convert from deg to rad
 			}
+
+			// A few records have RA outside [0, 360) degrees; wrap into range.
+			raRad = std::fmod(raRad, 2.f*M_PIf);
+			if (raRad<0.f) raRad += 2.f*M_PIf;
 
 			majorAxisSize /= 60.f;	// Convert from arcmin to degrees
 			minorAxisSize /= 60.f;	// Convert from arcmin to degrees
